@@ -1,4 +1,4 @@
 documentation/
 
 How to start the project
--> ai-service  -> uvicorn main:app --reload --port 8000
+-> ai-service  -> .\.venv\Scripts\Activate.ps1 & uvicorn main:app --reload --port 8000
