@@ -1,4 +1,20 @@
 documentation/
 
+colab_bundle.zip
+models_out/
+
+
+
+
+
+
+##### Personal Extra
 How to start the project
--> ai-service  -> .\.venv\Scripts\Activate.ps1 & uvicorn main:app --reload --port 8000
+short cut - 
+ctrl + shift + p -> Tasks: run task ->  QuantAI: start all services
+
+long cut -
+to activate venv -> .\.venv\Scripts\Activate.ps1
+to activate ai-service -> uvicorn main:app --reload --port 8000
+to activate backend -> cd backend -> npm run dev
+to activate frontend -> cd frontend -> npm run dev

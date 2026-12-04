@@ -5,3 +5,5 @@ __pycache__/
 .env
 # Generated training datasets
 training_data/
+colab_bundle.zip
+models_out/
