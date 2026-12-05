@@ -1,0 +1,145 @@
+{
+  "params": {
+    "n_estimators": 600,
+    "learning_rate": 0.03,
+    "max_depth": 3,
+    "min_child_weight": 20,
+    "subsample": 0.7,
+    "colsample_bytree": 0.7,
+    "reg_lambda": 5.0,
+    "early_stopping_rounds": 40,
+    "seed": 42
+  },
+  "best_iteration": {
+    "trend": 17,
+    "vol": 66
+  },
+  "tabular_feature_names": [
+    "ret_1d__last",
+    "ret_5d__last",
+    "ret_20d__last",
+    "rsi_14__last",
+    "macd_norm__last",
+    "macd_signal_norm__last",
+    "macd_hist_norm__last",
+    "sma_ratio_10__last",
+    "sma_ratio_20__last",
+    "sma_ratio_50__last",
+    "vol_20d__last",
+    "volume_z_20__last",
+    "hl_range__last",
+    "ret_1d__mean",
+    "ret_5d__mean",
+    "ret_20d__mean",
+    "rsi_14__mean",
+    "macd_norm__mean",
+    "macd_signal_norm__mean",
+    "macd_hist_norm__mean",
+    "sma_ratio_10__mean",
+    "sma_ratio_20__mean",
+    "sma_ratio_50__mean",
+    "vol_20d__mean",
+    "volume_z_20__mean",
+    "hl_range__mean",
+    "ret_1d__std",
+    "ret_5d__std",
+    "ret_20d__std",
+    "rsi_14__std",
+    "macd_norm__std",
+    "macd_signal_norm__std",
+    "macd_hist_norm__std",
+    "sma_ratio_10__std",
+    "sma_ratio_20__std",
+    "sma_ratio_50__std",
+    "vol_20d__std",
+    "volume_z_20__std",
+    "hl_range__std"
+  ],
+  "vol_target": "log(fwd_vol / vol_20d); prediction = vol_20d * exp(output)",
+  "data_generated_at": "2026-11-05T10:16:15.479025+00:00",
+  "importances": {
+    "trend": {
+      "sma_ratio_10__mean": 0.048725444823503494,
+      "volume_z_20__std": 0.047009628266096115,
+      "hl_range__mean": 0.04686423018574715,
+      "sma_ratio_20__mean": 0.04578737914562225,
+      "ret_20d__mean": 0.04563025012612343,
+      "ret_5d__mean": 0.04408101364970207,
+      "rsi_14__mean": 0.04011160135269165,
+      "ret_1d__std": 0.03978549689054489,
+      "macd_signal_norm__last": 0.03937053307890892,
+      "sma_ratio_50__mean": 0.037962839007377625,
+      "macd_hist_norm__std": 0.037156473845243454,
+      "ret_20d__std": 0.0356738306581974,
+      "rsi_14__std": 0.03366142511367798,
+      "macd_hist_norm__last": 0.03296224772930145,
+      "macd_signal_norm__mean": 0.03274090588092804
+    },
+    "vol": {
+      "vol_20d__last": 0.06939160078763962,
+      "volume_z_20__mean": 0.061238422989845276,
+      "ret_1d__std": 0.05565814673900604,
+      "hl_range__mean": 0.0425531342625618,
+      "vol_20d__mean": 0.04177498444914818,
+      "volume_z_20__std": 0.04154466465115547,
+      "ret_20d__std": 0.04054981470108032,
+      "hl_range__std": 0.037712130695581436,
+      "vol_20d__std": 0.03338351845741272,
+      "macd_norm__std": 0.03250672668218613,
+      "sma_ratio_20__mean": 0.031142672523856163,
+      "macd_signal_norm__mean": 0.031047316268086433,
+      "sma_ratio_20__std": 0.03007928840816021,
+      "sma_ratio_50__std": 0.029917096719145775,
+      "ret_5d__last": 0.028514059260487556
+    }
+  },
+  "results": {
+    "val": {
+      "n_samples": 1412,
+      "n_dates": 183,
+      "trend": {
+        "accuracy": 0.5361189801699717,
+        "acc_ci_low": 0.42121812386156643,
+        "acc_ci_high": 0.6622251496226905,
+        "majority_accuracy": 0.5361189801699717,
+        "auc": 0.5359514757933587,
+        "ic": 0.03376499230944736,
+        "brier": 0.24862026852794086,
+        "brier_base_rate": 0.2495169491068548,
+        "pred_up_share": 1.0
+      },
+      "momentum_direction": {
+        "accuracy": 0.5304532577903682,
+        "acc_ci_low": 0.4442156193078325,
+        "acc_ci_high": 0.5852637913088733
+      },
+      "vol": {
+        "train_mean": {
+          "ic": null,
+          "mae": 0.09141689604436247,
+          "rmse": 0.10673867777057533,
+          "r2_vs_train_mean": 0.0
+        },
+        "persistence_20d": {
+          "ic": 0.7089276975823394,
+          "mae": 0.05247697102726426,
+          "rmse": 0.07628191629313781,
+          "r2_vs_train_mean": 0.4892603768599355
+        },
+        "xgb": {
+          "ic": 0.6914742204414271,
+          "mae": 0.048871298173774336,
+          "rmse": 0.06973305853205038,
+          "r2_vs_train_mean": 0.5731907817864366
+        }
+      },
+      "vol_vs_persistence": {
+        "r2_vs_persistence": 0.16433110164919407,
+        "mae_gain": 0.003605672853489923,
+        "mae_gain_ci_low": -0.0006607713278361823,
+        "mae_gain_ci_high": 0.005777305044122764,
+        "beats_persistence": false
+      }
+    }
+  }
+}

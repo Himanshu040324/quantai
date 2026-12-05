@@ -32,7 +32,7 @@ logger = logging.getLogger("quantai.forecasting.train")
 def _parse_args() -> argparse.Namespace:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--data-dir", type=Path, default=Path("training_data"))
-    p.add_argument("--out-dir", type=Path, default=Path("models_out"))
+    p.add_argument("--out-dir", type=Path, default=Path("models_out_lstm"))
     p.add_argument("--epochs", type=int, default=60)
     p.add_argument("--batch-size", type=int, default=128)
     p.add_argument("--hidden", type=int, default=32)

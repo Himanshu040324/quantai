@@ -10,5 +10,6 @@ httpx
 tenacity
 feedparser
 cvxpy
+xgboost>=2.0
 pytest
 pytest-asyncio>=0.24
