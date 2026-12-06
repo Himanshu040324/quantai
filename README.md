@@ -44,7 +44,7 @@ Each backend module exposes a public contract through its `__init__` / `index.js
 
 | Component | Status |
 |---|---|
-| 2-layer LSTM (return/volatility), XGBoost trend + volatility, Ridge meta-model | **Trained here** on 5 years of eight tickers; exported as small arrays and served in NumPy (no PyTorch at runtime) |
+| 2-layer LSTM (return/volatility), XGBoost trend + volatility, Ridge meta-model | **Trained here** on 5 years of eight tickers; exported as small arrays and served in NumPy (no PyTorch at runtime). The XGBoost volatility model is used because it beat the persistence baseline in repeated walk-forward tests (95% CI of the error reduction above zero, recorded in `models/manifest.json`). The return forecast showed no skill, so it is shown as a labelled historical average, never as a prediction |
 | FinBERT sentiment (`ProsusAI/finbert`) | **Pre-built**, inference only. Run offline; scores are stored in MongoDB. Not deployed (does not fit 512 MB) |
 | Language model (Groq `openai/gpt-oss-20b`) | **Pre-built API**, narration and request parsing only |
 | Black-Litterman, optimizers, Monte Carlo, backtest | **Mathematics**, nothing is learned |
@@ -106,7 +106,7 @@ The first simulation or backtest downloads about 16 years of prices and takes a 
 
 | Suite | Command | Needs |
 |---|---|---|
-| AI service (offline, 361 tests) | `cd ai-service && python -m pytest` | MongoDB (uses the `quantai_test` database only) |
+| AI service (offline, 380 tests) | `cd ai-service && python -m pytest` | MongoDB (uses the `quantai_test` database only) |
 | AI service, real Groq | `python -m pytest -m llm` | Groq key; sends synthetic data only |
 | Gateway + auth | `cd backend && npm test` | nothing |
 | Full user journey on the live stack | `cd backend && E2E=1 npx jest tests/e2e.live.test.js --runInBand` | both servers running, Groq key |
@@ -120,7 +120,8 @@ Free-tier deployment (Vercel + Render + Atlas M0 + Groq) is in [docs/Deployment.
 
 - Expected returns are the equilibrium prior plus gentle sentiment views; the ML forecaster does not move them (no measured skill).
 - Equal weights stand in for market-cap weights in the Black-Litterman prior.
-- Sentiment keeps only the latest score per ticker; there is no sentiment history.
+- Sentiment is scored offline from your machine (`python -m scripts.score_sentiment --refresh-news`). Scores older than 3 days are flagged stale and ignored by the optimizer; daily snapshots are kept in `sentiment_history`.
+- The 20-day forecast cone on the price chart is a model range, not a promise; its centre line is a historical average.
 - Explanations cover the Black-Litterman allocation only. The number check cannot catch a loosely worded causal claim that uses correct numbers.
 - No taxes, fees beyond the backtest's flat cost, inflation, or currency conversion.
 - Free-tier services sleep after 15 idle minutes; the first request takes up to a minute.
