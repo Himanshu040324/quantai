@@ -5,7 +5,7 @@
     {
       "label": "QuantAI: AI Service",
       "type": "shell",
-      "command": ".\\.venv\\Scripts\\Activate.ps1; uvicorn main:app --port 8000",
+      "command": ".\\.venv\\Scripts\\Activate.ps1; uvicorn main:app --port 8000 --loop asyncio:SelectorEventLoop",
       "options": {
         "cwd": "${workspaceFolder}/ai-service"
       },

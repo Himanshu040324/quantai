@@ -31,6 +31,61 @@
   --color-math: #1f7a3d;
   --color-ml: #b85c00;
   --color-genai: #6a1b9a;
+
+  /* Category colours used AS TEXT: lighter tints of the same hues, because the fill colours above
+     are too dark to read on the dark theme. (Fills keep the Master_Prompt values.) */
+  --color-math-text: #4ade80;
+  --color-ml-text: #fb923c;
+  --color-genai-text: #c084fc;
+
+  /* Text on a saturated fill (primary buttons, category badges): stays light in both themes */
+  --color-on-accent: #f8fafc;
+}
+
+/*
+  Light theme: same token names, different values, so no component changes.
+  Status colours are darkened because the dark-theme yellow/green fail contrast on white.
+*/
+:root[data-theme='light'] {
+  --color-secondary: #1d5a94;
+  --color-background: #f1f5f9;
+  --color-surface: #ffffff;
+  --color-text-main: #0f172a;
+  --color-text-muted: #475569;
+  --color-border: #cbd5e1;
+  --color-success: #15803d;
+  --color-warning: #a16207;
+  --color-error: #b91c1c;
+  /* On a light surface the fill colours themselves have enough contrast */
+  --color-math-text: #1f7a3d;
+  --color-ml-text: #b85c00;
+  --color-genai-text: #6a1b9a;
+}
+
+:root {
+  color-scheme: dark;
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+/* Keyboard focus must always be visible; mouse clicks stay clean. */
+:focus-visible {
+  outline: 2px solid var(--color-secondary);
+  outline-offset: 2px;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 body {

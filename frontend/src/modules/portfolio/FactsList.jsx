@@ -13,7 +13,7 @@ export default function FactsList({ facts }) {
       <ul className="mt-2 space-y-1">
         {facts.map((f) => (
           <li key={f.id}>
-            <span className="mr-1 font-mono text-genai">[{f.id}]</span>
+            <span className="mr-1 font-mono text-genai-text">[{f.id}]</span>
             {f.text}
           </li>
         ))}

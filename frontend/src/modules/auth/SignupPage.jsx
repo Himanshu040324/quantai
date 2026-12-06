@@ -3,13 +3,39 @@
 
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import { Button, ErrorBanner, Field, inputClass } from '../../lib/ui';
+import AuthLayout from './AuthLayout';
+import PasswordField from './PasswordField';
 import { useAuth } from './authContext';
 
 const RISK_OPTIONS = [
-  { value: 'conservative', label: 'Conservative' },
-  { value: 'moderate', label: 'Moderate' },
-  { value: 'aggressive', label: 'Aggressive' },
+  {
+    value: 'conservative',
+    label: 'Conservative',
+    blurb: 'Penalises ups and downs heavily: steadier, lower-volatility mix.',
+  },
+  { value: 'moderate', label: 'Moderate', blurb: 'A balance between growth and smoothness.' },
+  {
+    value: 'aggressive',
+    label: 'Aggressive',
+    blurb: 'Tolerates bigger swings in exchange for a higher expected return.',
+  },
 ];
+
+// Mirrors the server's rules so people see the problem before submitting; the server still decides.
+function validate(form) {
+  const errors = {};
+  if (form.password && (form.password.length < 8 || !/[A-Za-z]/.test(form.password) || !/\d/.test(form.password))) {
+    errors.password = 'Use at least 8 characters, including a letter and a number.';
+  }
+  const capital = Number(form.capitalDisplay);
+  if (form.capitalDisplay !== '' && !(capital > 0)) errors.capital = 'Enter an amount greater than zero.';
+  const horizon = Number(form.timeHorizonYears);
+  if (form.timeHorizonYears !== '' && !(Number.isInteger(horizon) && horizon >= 1 && horizon <= 50)) {
+    errors.horizon = 'Enter a whole number of years from 1 to 50.';
+  }
+  return errors;
+}
 
 export default function SignupPage() {
   const { signup } = useAuth();
@@ -24,6 +50,10 @@ export default function SignupPage() {
   });
   const [errors, setErrors] = useState([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [touched, setTouched] = useState({});
+  const fieldErrors = validate(form);
+  const touch = (name) => setTouched((t) => ({ ...t, [name]: true }));
+  const shown = (name) => (touched[name] ? fieldErrors[name] : undefined);
 
   function updateField(field, value) {
     setForm((f) => ({ ...f, [field]: value }));
@@ -31,6 +61,10 @@ export default function SignupPage() {
 
   async function handleSubmit(e) {
     e.preventDefault();
+    if (Object.keys(fieldErrors).length > 0) {
+      setTouched({ password: true, capital: true, horizon: true });
+      return;
+    }
     setErrors([]);
     setIsSubmitting(true);
 
@@ -56,74 +90,68 @@ export default function SignupPage() {
     }
   }
 
+  const selectedRisk = RISK_OPTIONS.find((o) => o.value === form.riskLabel);
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="w-full max-w-md rounded-lg border border-border bg-surface p-8">
-        <h1 className="mb-1 text-2xl font-semibold text-text-main">Create your account</h1>
-        <p className="mb-6 text-sm text-text-muted">
-          Tell us a bit about your investing goals to get started.
-        </p>
+    <AuthLayout
+      title="Create your account"
+      subtitle="Tell us a bit about your investing goals to get started."
+      footer={
+        <>
+          Already have an account?{' '}
+          <Link to="/login" className="text-secondary hover:underline">
+            Log in
+          </Link>
+        </>
+      }
+    >
+      {errors.length > 0 && <ErrorBanner className="mb-4" message={errors.join(' ')} />}
 
-        {errors.length > 0 && (
-          <div className="mb-4 rounded-md border border-error/40 bg-error/10 p-3 text-sm text-error">
-            {errors.map((err) => (
-              <p key={err}>{err}</p>
-            ))}
-          </div>
-        )}
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <Field label="Email">
+          <input
+            id="email"
+            type="email"
+            required
+            autoComplete="email"
+            value={form.email}
+            onChange={(e) => updateField('email', e.target.value)}
+            className={inputClass}
+          />
+        </Field>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="mb-1 block text-sm text-text-muted" htmlFor="email">
-              Email
-            </label>
-            <input
-              id="email"
-              type="email"
-              required
-              value={form.email}
-              onChange={(e) => updateField('email', e.target.value)}
-              className="w-full rounded-md border border-border bg-background px-3 py-2 text-text-main outline-none focus:border-secondary"
-            />
-          </div>
+        <PasswordField
+          id="password"
+          autoComplete="new-password"
+          value={form.password}
+          onChange={(e) => updateField('password', e.target.value)}
+          onBlur={() => touch('password')}
+          error={shown('password')}
+          hint="At least 8 characters, with a letter and a number."
+        />
 
-          <div>
-            <label className="mb-1 block text-sm text-text-muted" htmlFor="password">
-              Password
-            </label>
-            <input
-              id="password"
-              type="password"
-              required
-              minLength={8}
-              value={form.password}
-              onChange={(e) => updateField('password', e.target.value)}
-              className="w-full rounded-md border border-border bg-background px-3 py-2 text-text-main outline-none focus:border-secondary"
-            />
-            <p className="mt-1 text-xs text-text-muted">At least 8 characters, with a letter and a number.</p>
-          </div>
-
-          <div>
-            <label className="mb-1 block text-sm text-text-muted" htmlFor="capital">
-              Starting capital
-            </label>
+        <div>
+          <Field label="Starting capital (INR)">
             <input
               id="capital"
               type="number"
               min="0"
               step="0.01"
               required
+              inputMode="decimal"
               value={form.capitalDisplay}
               onChange={(e) => updateField('capitalDisplay', e.target.value)}
+              onBlur={() => touch('capital')}
               placeholder="e.g. 50000"
-              className="w-full rounded-md border border-border bg-background px-3 py-2 text-text-main outline-none focus:border-secondary"
+              aria-invalid={shown('capital') ? true : undefined}
+              className={`${inputClass} ${shown('capital') ? 'border-error' : ''}`}
             />
-          </div>
+          </Field>
+          {shown('capital') && <p className="mt-1 text-xs text-error">{shown('capital')}</p>}
+        </div>
 
-          <div>
-            <label className="mb-1 block text-sm text-text-muted" htmlFor="horizon">
-              Time horizon (years)
-            </label>
+        <div>
+          <Field label="Time horizon (years)">
             <input
               id="horizon"
               type="number"
@@ -131,49 +159,49 @@ export default function SignupPage() {
               max="50"
               step="1"
               required
+              inputMode="numeric"
               value={form.timeHorizonYears}
               onChange={(e) => updateField('timeHorizonYears', e.target.value)}
+              onBlur={() => touch('horizon')}
               placeholder="e.g. 5"
-              className="w-full rounded-md border border-border bg-background px-3 py-2 text-text-main outline-none focus:border-secondary"
+              aria-invalid={shown('horizon') ? true : undefined}
+              className={`${inputClass} ${shown('horizon') ? 'border-error' : ''}`}
             />
+          </Field>
+          {shown('horizon') && <p className="mt-1 text-xs text-error">{shown('horizon')}</p>}
+        </div>
+
+        <fieldset>
+          <legend className="mb-1 text-sm text-text-muted">Risk appetite</legend>
+          <div className="flex gap-2" role="radiogroup" aria-label="Risk appetite">
+            {RISK_OPTIONS.map((opt) => (
+              <button
+                key={opt.value}
+                type="button"
+                role="radio"
+                aria-checked={form.riskLabel === opt.value}
+                onClick={() => updateField('riskLabel', opt.value)}
+                className={`flex-1 rounded-md border px-2 py-2 text-sm transition-colors ${
+                  form.riskLabel === opt.value
+                    ? 'border-secondary bg-secondary/20 text-text-main'
+                    : 'border-border text-text-muted hover:border-secondary/50'
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
           </div>
+          <p className="mt-2 text-xs text-text-muted">
+            {selectedRisk.blurb} All eight assets are stocks, so even &ldquo;aggressive&rdquo; stays an
+            equity-only portfolio; this setting changes how much volatility the optimizer accepts, not the
+            asset classes.
+          </p>
+        </fieldset>
 
-          <div>
-            <span className="mb-1 block text-sm text-text-muted">Risk appetite</span>
-            <div className="flex gap-2">
-              {RISK_OPTIONS.map((opt) => (
-                <button
-                  key={opt.value}
-                  type="button"
-                  onClick={() => updateField('riskLabel', opt.value)}
-                  className={`flex-1 rounded-md border px-3 py-2 text-sm transition-colors ${
-                    form.riskLabel === opt.value
-                      ? 'border-secondary bg-secondary/20 text-text-main'
-                      : 'border-border text-text-muted hover:border-secondary/50'
-                  }`}
-                >
-                  {opt.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <button
-            type="submit"
-            disabled={isSubmitting}
-            className="w-full rounded-md bg-primary py-2 font-medium text-text-main transition-opacity hover:opacity-90 disabled:opacity-50"
-          >
-            {isSubmitting ? 'Creating account...' : 'Sign up'}
-          </button>
-        </form>
-
-        <p className="mt-4 text-center text-sm text-text-muted">
-          Already have an account?{' '}
-          <Link to="/login" className="text-secondary hover:underline">
-            Log in
-          </Link>
-        </p>
-      </div>
-    </div>
+        <Button type="submit" loading={isSubmitting} loadingLabel="Creating account..." className="w-full py-2.5">
+          Sign up
+        </Button>
+      </form>
+    </AuthLayout>
   );
 }

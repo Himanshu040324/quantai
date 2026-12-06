@@ -6,17 +6,7 @@
 // know or care whether they came from Markowitz or CVaR.
 
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts';
-
-// Distinct per-slice colors, generated around the Math accent token
-// so slices are distinguishable while staying in the project's dark
-// palette. Recharts needs literal hex per Cell — CSS variables aren't
-// resolvable inside SVG fill props reliably across browsers, so this
-// is the one place a fixed palette is declared rather than referencing
-// --color-math directly for every slice.
-const SLICE_COLORS = [
-  '#1f7a3d', '#2e74b5', '#22c55e', '#94a3b8',
-  '#b85c00', '#6a1b9a', '#eab308', '#334155',
-];
+import { SLICE_COLORS } from '../../lib/ui';
 
 function formatPercent(weight) {
   return `${(weight * 100).toFixed(1)}%`;
@@ -42,7 +32,7 @@ export default function AllocationChart({ allocations, expectedReturn, expectedV
       <div className="mb-4 flex flex-wrap gap-4">
         <div>
           <p className="text-xs uppercase tracking-wide text-text-muted">Expected Return</p>
-          <p className="text-lg font-semibold text-math">{formatPercent(expectedReturn)}</p>
+          <p className="text-lg font-semibold text-success">{formatPercent(expectedReturn)}</p>
         </div>
         <div>
           <p className="text-xs uppercase tracking-wide text-text-muted">Expected Volatility</p>
@@ -60,7 +50,11 @@ export default function AllocationChart({ allocations, expectedReturn, expectedV
               cx="50%"
               cy="50%"
               outerRadius={100}
-              label={({ ticker, weight }) => `${ticker} ${formatPercent(weight)}`}
+              label={({ x, y, textAnchor, ticker, weight }) => (
+                <text x={x} y={y} textAnchor={textAnchor} dominantBaseline="central" fill="var(--color-text-main)" fontSize={12}>
+                  {`${ticker} ${formatPercent(weight)}`}
+                </text>
+              )}
               labelLine={false}
             >
               {nonZero.map((entry, index) => (

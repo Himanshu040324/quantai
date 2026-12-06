@@ -5,6 +5,7 @@
 // allocation next to three naive alternatives on the SAME out-of-sample months, then says in
 // plain words whether the differences are statistically real, and lists every caveat.
 
+import { Button, Section, ErrorBanner, SlowHint } from '../../lib/ui';
 import BacktestChart from './BacktestChart';
 import { useBacktest } from './internal/useBacktest';
 
@@ -33,7 +34,7 @@ function MetricsTable({ strategies }) {
           <tr className="border-b border-border text-left text-text-muted">
             <th className="px-3 py-2 font-medium">Metric</th>
             {strategies.map((s) => (
-              <th key={s.id} className={`px-3 py-2 font-medium ${s.is_recommended ? 'text-math' : ''}`}>
+              <th key={s.id} className={`px-3 py-2 font-medium ${s.is_recommended ? 'text-math-text' : ''}`}>
                 {s.name}
               </th>
             ))}
@@ -82,33 +83,18 @@ export default function BacktestPanel() {
   const r = bt.result;
 
   return (
-    <div className="mt-10">
-      <div className="mb-1 flex items-center gap-2">
-        <h2 className="text-lg font-semibold text-text-main">Historical Backtest</h2>
-        <span className="rounded bg-math px-2 py-0.5 text-xs font-medium text-text-main">Math</span>
-      </div>
-      <p className="mb-4 text-sm text-text-muted">
-        Replays how your allocation method would have performed month by month, using only the data
-        available at each date, against equal weight, a mean-return optimizer and the Nifty 50.
-      </p>
+    <Section id="backtest" title="Historical backtest" category="math" description={"Replays how your allocation method would have performed month by month, using only the data available at each date, against equal weight, a mean-return optimizer and the Nifty 50."}>
 
-      <button
-        onClick={bt.run}
-        disabled={bt.status === 'loading'}
-        className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-text-main transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
-      >
-        {bt.status === 'loading' ? 'Running backtest...' : 'Run backtest'}
-      </button>
+      <Button onClick={bt.run} loading={bt.status === 'loading'} loadingLabel="Running backtest...">
+        Run backtest
+      </Button>
+      <SlowHint active={bt.status === 'loading'} />
       {bt.status === 'loading' && (
         <p className="mt-2 text-xs text-text-muted">
           The first run downloads about 16 years of prices for eight assets and can take a minute or two.
         </p>
       )}
-      {bt.status === 'error' && (
-        <p role="alert" className="mt-3 text-sm text-error">
-          {bt.error}
-        </p>
-      )}
+      {bt.status === 'error' && <ErrorBanner className="mt-3" message={bt.error} onRetry={bt.run} />}
 
       {r && (
         <div className="mt-6 space-y-6">
@@ -129,6 +115,6 @@ export default function BacktestPanel() {
           </div>
         </div>
       )}
-    </div>
+    </Section>
   );
 }

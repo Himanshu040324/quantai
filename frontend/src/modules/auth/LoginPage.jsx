@@ -1,8 +1,11 @@
 // frontend/src/modules/auth/LoginPage.jsx
-// NEW FILE
+// REPLACING EXISTING FILE (Phase 8: shared layout, labelled fields, show/hide password)
 
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import { Button, ErrorBanner, inputClass } from '../../lib/ui';
+import AuthLayout from './AuthLayout';
+import PasswordField from './PasswordField';
 import { useAuth } from './authContext';
 
 export default function LoginPage() {
@@ -31,64 +34,47 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="w-full max-w-md rounded-lg border border-border bg-surface p-8">
-        <h1 className="mb-1 text-2xl font-semibold text-text-main">Welcome back</h1>
-        <p className="mb-6 text-sm text-text-muted">Log in to view your portfolio.</p>
-
-        {errors.length > 0 && (
-          <div className="mb-4 rounded-md border border-error/40 bg-error/10 p-3 text-sm text-error">
-            {errors.map((err) => (
-              <p key={err}>{err}</p>
-            ))}
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="mb-1 block text-sm text-text-muted" htmlFor="email">
-              Email
-            </label>
-            <input
-              id="email"
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="w-full rounded-md border border-border bg-background px-3 py-2 text-text-main outline-none focus:border-secondary"
-            />
-          </div>
-
-          <div>
-            <label className="mb-1 block text-sm text-text-muted" htmlFor="password">
-              Password
-            </label>
-            <input
-              id="password"
-              type="password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full rounded-md border border-border bg-background px-3 py-2 text-text-main outline-none focus:border-secondary"
-            />
-          </div>
-
-          <button
-            type="submit"
-            disabled={isSubmitting}
-            className="w-full rounded-md bg-primary py-2 font-medium text-text-main transition-opacity hover:opacity-90 disabled:opacity-50"
-          >
-            {isSubmitting ? 'Logging in...' : 'Log in'}
-          </button>
-        </form>
-
-        <p className="mt-4 text-center text-sm text-text-muted">
+    <AuthLayout
+      title="Welcome back"
+      subtitle="Log in to view your portfolio."
+      footer={
+        <>
           Don&apos;t have an account?{' '}
           <Link to="/signup" className="text-secondary hover:underline">
             Sign up
           </Link>
-        </p>
-      </div>
-    </div>
+        </>
+      }
+    >
+      {errors.length > 0 && <ErrorBanner className="mb-4" message={errors.join(' ')} />}
+
+      <form onSubmit={handleSubmit} className="space-y-4" noValidate={false}>
+        <div>
+          <label className="block text-sm text-text-muted" htmlFor="email">
+            Email
+          </label>
+          <input
+            id="email"
+            type="email"
+            required
+            autoComplete="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className={inputClass}
+          />
+        </div>
+
+        <PasswordField
+          id="password"
+          value={password}
+          autoComplete="current-password"
+          onChange={(e) => setPassword(e.target.value)}
+        />
+
+        <Button type="submit" loading={isSubmitting} loadingLabel="Logging in..." className="w-full py-2.5">
+          Log in
+        </Button>
+      </form>
+    </AuthLayout>
   );
 }

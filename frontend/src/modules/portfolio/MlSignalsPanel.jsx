@@ -9,10 +9,12 @@
 // Sentiment and forecast load independently: one failing does not hide the other.
 
 import { useState } from 'react';
+import { Card, ErrorBanner, Section, Skeleton, SlowHint } from '../../lib/ui';
 import HeadlinesList from './HeadlinesList';
 import { TICKER_UNIVERSE } from './internal/tickerUniverse';
 import { useForecast, useSentiment } from './internal/useMlSignals';
 import { pct, signed, signedPct } from './internal/format';
+import { REGIMES, volatilityRegime } from './internal/regime';
 
 function SentimentBar({ score }) {
   const width = `${Math.min(Math.abs(score), 1) * 50}%`;
@@ -35,17 +37,17 @@ function Badge({ tone, children, title }) {
   const tones = {
     warn: 'bg-warning/15 text-warning',
     muted: 'bg-border text-text-muted',
-    ml: 'bg-ml/20 text-ml',
+    ml: 'bg-ml/20 text-ml-text',
   };
   return (
-    <span title={title} className={`rounded px-1.5 py-0.5 text-xs font-medium ${tones[tone]}`}>
+    <span title={title} className={`inline-block rounded px-1.5 py-0.5 text-xs font-medium leading-snug ${tones[tone]}`}>
       {children}
     </span>
   );
 }
 
 function SentimentSection({ s, state }) {
-  if (state === 'loading') return <div className="h-14 animate-pulse rounded bg-border/60" aria-busy="true" />;
+  if (state === 'loading') return <Skeleton className="h-14" label="Loading" />;
   if (!s) return <p className="text-xs text-text-muted">No sentiment stored for this asset.</p>;
   if (s.score == null) return <p className="text-xs text-text-muted">No headlines in the last 30 days.</p>;
   return (
@@ -75,9 +77,10 @@ function SentimentSection({ s, state }) {
 }
 
 function ForecastSection({ f, state }) {
-  if (state === 'loading') return <div className="h-14 animate-pulse rounded bg-border/60" aria-busy="true" />;
+  if (state === 'loading') return <Skeleton className="h-14" label="Loading" />;
   if (!f) return <p className="text-xs text-text-muted">Forecast unavailable for this asset.</p>;
   const volError = f.volatility_typical_error;
+  const regime = volatilityRegime(f);
   return (
     <dl className="grid grid-cols-2 gap-3 text-sm">
       <div>
@@ -90,6 +93,13 @@ function ForecastSection({ f, state }) {
           <Badge tone={f.volatility_source === 'xgboost' ? 'ml' : 'muted'}>
             {f.volatility_source === 'xgboost' ? 'XGBoost' : 'last observed'}
           </Badge>
+          {regime && (
+            <span className="ml-1">
+              <Badge tone={REGIMES[regime].tone} title={REGIMES[regime].hint}>
+                {REGIMES[regime].label}
+              </Badge>
+            </span>
+          )}
         </dd>
       </div>
       <div>
@@ -112,7 +122,7 @@ function ForecastSection({ f, state }) {
 function AssetCard({ meta, sentiment, sentimentState, forecast, forecastState }) {
   const [open, setOpen] = useState(false);
   return (
-    <div className="rounded-lg border border-border bg-background/40 p-3">
+    <Card className="bg-background/40 p-3">
       <div className="mb-3 flex items-baseline justify-between gap-2">
         <h3 className="text-sm font-semibold text-text-main">{meta.label}</h3>
         <span className="text-xs text-text-muted">{meta.ticker}</span>
@@ -133,7 +143,7 @@ function AssetCard({ meta, sentiment, sentimentState, forecast, forecastState })
           {open && <HeadlinesList ticker={meta.ticker} />}
         </div>
       )}
-    </div>
+    </Card>
   );
 }
 
@@ -171,38 +181,21 @@ export default function MlSignalsPanel() {
   );
 
   return (
-    <div className="mt-10">
-      <div className="mb-1 flex items-center gap-2">
-        <h2 className="text-lg font-semibold text-text-main">Market Signals</h2>
-        <span className="rounded bg-ml px-2 py-0.5 text-xs font-medium text-text-main">ML</span>
-      </div>
-      <p className="mb-4 text-sm text-text-muted">
-        What the machine-learning layer sees for each asset, and how far to trust it. These signals inform the
-        allocation; the optimizer (Math) makes the actual decision.
-      </p>
+    <Section
+      id="signals"
+      title="Market signals"
+      category="ml"
+      description="What the machine-learning layer sees for each asset, and how far to trust it. These signals inform the allocation; the optimizer (Math) makes the actual decision."
+    >
 
       {forecast.state === 'success' && <ModelBanner model={forecast.data.model} />}
       {forecast.state === 'error' && (
-        <p role="alert" className="mb-3 text-sm text-error">
-          Forecasts: {forecast.error}{' '}
-          <button onClick={forecast.reload} className="underline hover:text-text-main">
-            Retry
-          </button>
-        </p>
+        <ErrorBanner className="mb-3" message={`Forecasts: ${forecast.error}`} onRetry={forecast.reload} />
       )}
       {sentiment.state === 'error' && (
-        <p role="alert" className="mb-3 text-sm text-error">
-          Sentiment: {sentiment.error}{' '}
-          <button onClick={sentiment.reload} className="underline hover:text-text-main">
-            Retry
-          </button>
-        </p>
+        <ErrorBanner className="mb-3" message={`Sentiment: ${sentiment.error}`} onRetry={sentiment.reload} />
       )}
-      {forecast.state === 'loading' && (
-        <p className="mb-3 text-xs text-text-muted">
-          Loading forecasts… the first request can take up to a minute while the service wakes up.
-        </p>
-      )}
+      <SlowHint active={forecast.state === 'loading' || sentiment.state === 'loading'} />
 
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
         {TICKER_UNIVERSE.map((meta) => (
@@ -216,6 +209,6 @@ export default function MlSignalsPanel() {
           />
         ))}
       </div>
-    </div>
+    </Section>
   );
 }

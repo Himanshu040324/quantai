@@ -6,6 +6,7 @@
 // answer can show the facts it was given. Ambiguous questions get a clarifying question.
 
 import { useState } from 'react';
+import { CategoryBadge } from '../../lib/ui';
 import FactsList from './FactsList';
 import { useWhatIfChat } from './internal/useWhatIfChat';
 
@@ -18,7 +19,7 @@ function Bubble({ message }) {
       <div
         className={`max-w-[85%] rounded-lg px-3 py-2 text-sm ${
           mine
-            ? 'bg-primary text-text-main'
+            ? 'bg-primary text-on-accent'
             : message.action === 'error'
               ? 'border border-error bg-error/10 text-error'
               : 'border border-genai bg-surface text-text-main'
@@ -51,7 +52,7 @@ export default function WhatIfChat({ allocations, monthlyContribution, targetAmo
     <div className="rounded-lg border border-border bg-surface p-4">
       <div className="mb-1 flex items-center gap-2">
         <h3 className="text-sm font-semibold text-text-main">Ask a what-if</h3>
-        <span className="rounded bg-genai px-2 py-0.5 text-xs font-medium text-text-main">Gen AI</span>
+        <CategoryBadge category="genai" />
       </div>
       <p className="mb-3 text-xs text-text-muted">
         Change your monthly investment, horizon or goal in plain words. The numbers in the reply are
@@ -65,7 +66,7 @@ export default function WhatIfChat({ allocations, monthlyContribution, targetAmo
               <button
                 key={s}
                 onClick={() => submit(s)}
-                className="rounded-full border border-border px-3 py-1 text-xs text-text-muted transition-colors hover:border-genai hover:text-genai"
+                className="rounded-full border border-border px-3 py-1 text-xs text-text-muted transition-colors hover:border-genai hover:text-genai-text"
               >
                 {s}
               </button>
@@ -86,6 +87,7 @@ export default function WhatIfChat({ allocations, monthlyContribution, targetAmo
         }}
       >
         <input
+          aria-label="Your what-if question"
           className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-text-main"
           maxLength={500}
           value={text}
@@ -95,7 +97,7 @@ export default function WhatIfChat({ allocations, monthlyContribution, targetAmo
         <button
           type="submit"
           disabled={chat.sending || !text.trim()}
-          className="rounded-md bg-genai px-4 py-2 text-sm font-medium text-text-main transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+          className="rounded-md bg-genai px-4 py-2 text-sm font-medium text-on-accent transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
         >
           Send
         </button>

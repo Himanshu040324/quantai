@@ -53,7 +53,7 @@ export default function BlackLittermanDetails({ data }) {
                 {views.map((v) => (
                   <tr key={v.ticker} className="border-b border-border/50">
                     <td className="px-3 py-2 text-text-main">{v.ticker}</td>
-                    <td className="px-3 py-2 text-ml">{v.source}</td>
+                    <td className="px-3 py-2 text-ml-text">{v.source}</td>
                     <td className="px-3 py-2 text-right text-text-muted">
                       {v.sentiment_score == null ? '—' : `${v.sentiment_score >= 0 ? '+' : ''}${v.sentiment_score.toFixed(2)} (${v.n_headlines})`}
                     </td>

@@ -83,7 +83,9 @@ Prerequisites: Python 3.12+, Node 20+, a MongoDB Atlas URI, and (for explanation
 cd ai-service
 cp .env.example .env            # fill MONGODB_URI and GROQ_API_KEY
 pip install -r requirements.txt
-python -m uvicorn main:app --port 8000
+python -m uvicorn main:app --port 8000 --loop asyncio:SelectorEventLoop
+# (Windows only: the flag avoids a Python asyncio bug where one reset connection closes the
+#  server's listening socket and every later request fails. On Linux/macOS it is harmless.)
 
 # 2. API gateway
 cd backend

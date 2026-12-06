@@ -8,6 +8,7 @@
 // itself — purely presentational + the two fetch hooks.
 
 import { useState } from 'react';
+import { Button, ErrorBanner, Section, SlowHint } from '../../lib/ui';
 import AllocationChart from './AllocationChart';
 import BlackLittermanDetails from './BlackLittermanDetails';
 import FrontierChart from './FrontierChart';
@@ -15,16 +16,18 @@ import { useOptimize } from './internal/useOptimize';
 import { useFrontier } from './internal/useFrontier';
 
 const STRATEGY_TABS = [
-  { key: 'markowitz', label: 'Markowitz', accentClass: 'border-math text-math' },
-  { key: 'cvar', label: 'CVaR', accentClass: 'border-genai text-genai' },
-  { key: 'black-litterman', label: 'Black-Litterman', accentClass: 'border-ml text-ml' },
+  { key: 'markowitz', label: 'Markowitz', accentClass: 'border-math text-math-text' },
+  { key: 'cvar', label: 'CVaR', accentClass: 'border-genai text-genai-text' },
+  { key: 'black-litterman', label: 'Black-Litterman', accentClass: 'border-ml text-ml-text' },
 ];
 
 function TabButton({ tab, active, onClick }) {
   return (
     <button
+      role="tab"
+      aria-selected={active}
       onClick={onClick}
-      className={`rounded-t-md border-b-2 px-4 py-2 text-sm font-medium transition-colors ${
+      className={`whitespace-nowrap rounded-t-md border-b-2 px-4 py-2 text-sm font-medium transition-colors ${
         active
           ? tab.accentClass
           : 'border-transparent text-text-muted hover:text-text-main'
@@ -32,14 +35,6 @@ function TabButton({ tab, active, onClick }) {
     >
       {tab.label}
     </button>
-  );
-}
-
-function ErrorBanner({ message }) {
-  return (
-    <div className="rounded-md border border-error bg-error/10 px-4 py-3 text-sm text-error">
-      {message}
-    </div>
   );
 }
 
@@ -67,18 +62,19 @@ export default function OptimizationPanel() {
   const resultMatchesActiveTab = optimize.strategy === activeTab;
 
   return (
-    <div className="mt-8">
-      <div className="mb-4 flex items-center justify-between">
-        <h2 className="text-lg font-semibold text-text-main">Portfolio Optimization</h2>
-        <button
-          onClick={handleToggleFrontier}
-          className="rounded-md border border-border px-3 py-1.5 text-sm text-text-muted transition-colors hover:border-secondary hover:text-secondary"
-        >
-          {showFrontier ? 'Hide' : 'Show'} Efficient Frontier
-        </button>
+    <Section
+      id="allocate"
+      title="Portfolio optimization"
+      category="math"
+      description="Choose a method and compute the allocation for your risk profile. Weights are capped at 25% per asset and always sum to 100%. Black-Litterman also blends in the sentiment signals (ML)."
+    >
+      <div className="mb-3 flex justify-end">
+        <Button variant="secondary" onClick={handleToggleFrontier} className="px-3 py-1.5">
+          {showFrontier ? 'Hide' : 'Show'} efficient frontier
+        </Button>
       </div>
 
-      <div className="flex gap-1 border-b border-border">
+      <div role="tablist" aria-label="Optimization method" className="flex gap-1 overflow-x-auto border-b border-border">
         {STRATEGY_TABS.map((tab) => (
           <TabButton
             key={tab.key}
@@ -90,17 +86,12 @@ export default function OptimizationPanel() {
       </div>
 
       <div className="mt-4 space-y-4">
-        <button
-          onClick={handleCompute}
-          disabled={optimize.status === 'loading'}
-          className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-text-main transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          {optimize.status === 'loading'
-            ? 'Computing...'
-            : `Compute ${STRATEGY_TABS.find((t) => t.key === activeTab).label} Allocation`}
-        </button>
+        <Button onClick={handleCompute} loading={optimize.status === 'loading'} loadingLabel="Computing...">
+          {`Compute ${STRATEGY_TABS.find((t) => t.key === activeTab).label} allocation`}
+        </Button>
+        <SlowHint active={optimize.status === 'loading'} />
 
-        {optimize.status === 'error' && <ErrorBanner message={optimize.error} />}
+        {optimize.status === 'error' && <ErrorBanner message={optimize.error} onRetry={handleCompute} />}
 
         {optimize.status === 'success' && resultMatchesActiveTab && (
           <AllocationChart
@@ -126,13 +117,13 @@ export default function OptimizationPanel() {
             {frontier.status === 'loading' && (
               <p className="text-sm text-text-muted">Computing efficient frontier...</p>
             )}
-            {frontier.status === 'error' && <ErrorBanner message={frontier.error} />}
+            {frontier.status === 'error' && <ErrorBanner message={frontier.error} onRetry={frontier.run} />}
             {frontier.status === 'success' && (
               <FrontierChart frontier={frontier.data.frontier} recommended={frontier.data.recommended} />
             )}
           </>
         )}
       </div>
-    </div>
+    </Section>
   );
 }

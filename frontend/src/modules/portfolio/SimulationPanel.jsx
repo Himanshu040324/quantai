@@ -7,6 +7,7 @@
 // (the server enforces this). Results are presented as plain probability statements
 // first, with the fan chart and assumptions behind them.
 
+import { Button, Section, ErrorBanner, Field, inputClass, SlowHint } from '../../lib/ui';
 import { useState } from 'react';
 import { useAuth } from '../auth/authContext';
 import StressTestCards from './StressTestCards';
@@ -21,25 +22,13 @@ const STRATEGIES = [
   { key: 'black-litterman', label: 'Black-Litterman' },
 ];
 
-const inputClass =
-  'mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-text-main';
-
-function Field({ label, children }) {
-  return (
-    <label className="block text-sm text-text-muted">
-      {label}
-      {children}
-    </label>
-  );
-}
-
 function Headline({ simulation, years }) {
   const { probability_of_target: pTarget, probability_of_loss: pLoss, target_amount: target } = simulation;
   return (
     <div className="rounded-lg border border-math bg-surface p-4">
       {pTarget != null && (
         <p className="text-lg text-text-main">
-          <span className="font-semibold text-math">{formatProbability(pTarget)}</span> probability of
+          <span className="font-semibold text-math-text">{formatProbability(pTarget)}</span> probability of
           reaching {formatMoney(target)} in {years} year{years === 1 ? '' : 's'}.
         </p>
       )}
@@ -97,16 +86,7 @@ export default function SimulationPanel() {
   const years = user?.timeHorizonYears;
 
   return (
-    <div className="mt-10">
-      <div className="mb-1 flex items-center gap-2">
-        <h2 className="text-lg font-semibold text-text-main">Future Simulation</h2>
-        <span className="rounded bg-math px-2 py-0.5 text-xs font-medium text-text-main">Math</span>
-      </div>
-      <p className="mb-4 text-sm text-text-muted">
-        Simulates thousands of possible futures for your allocation over your {years}-year horizon,
-        starting from your {user ? formatMoney(user.capital) : 'saved capital'}, and replays past crises
-        against it.
-      </p>
+    <Section id="simulate" title="Future simulation" category="math" description={`Simulates thousands of possible futures for your allocation over your ${years}-year horizon, starting from your ${user ? formatMoney(user.capital) : 'saved capital'}, and replays past crises against it.`}>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <Field label="Strategy to simulate">
@@ -126,23 +106,22 @@ export default function SimulationPanel() {
         </Field>
       </div>
 
-      <button
-        onClick={handleRun}
-        disabled={sim.status === 'loading'}
-        className="mt-4 rounded-md bg-primary px-4 py-2 text-sm font-medium text-text-main transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
-      >
-        {sim.status === 'loading' ? 'Simulating...' : 'Run simulation'}
-      </button>
+      <Button className="mt-4" onClick={handleRun} loading={sim.status === 'loading'} loadingLabel="Simulating...">
+        Run simulation
+      </Button>
       {sim.status === 'loading' && (
         <p className="mt-2 text-xs text-text-muted">
           The first run downloads 2008 and 2020 price history for the stress tests and can take a minute.
         </p>
       )}
+      <SlowHint active={sim.status === 'loading'} />
 
       {(inputError || sim.status === 'error') && (
-        <div className="mt-4 rounded-md border border-error bg-error/10 px-4 py-3 text-sm text-error">
-          {inputError || sim.error}
-        </div>
+        <ErrorBanner
+          className="mt-4"
+          message={inputError || sim.error}
+          onRetry={inputError ? undefined : handleRun}
+        />
       )}
 
       {sim.status === 'success' && (
@@ -164,6 +143,6 @@ export default function SimulationPanel() {
           />
         </div>
       )}
-    </div>
+    </Section>
   );
 }
