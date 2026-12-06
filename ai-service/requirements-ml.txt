@@ -1,0 +1,6 @@
+# Heavy ML dependencies, needed ONLY to run FinBERT inference offline
+# (scripts/score_sentiment.py) or LSTM work. Deliberately kept out of
+# requirements.txt so the deployed FastAPI service stays under the 512 MB cap.
+# CPU-only torch is enough:  pip install torch --index-url https://download.pytorch.org/whl/cpu
+torch
+transformers

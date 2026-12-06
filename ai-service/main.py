@@ -16,6 +16,8 @@ from modules.market_data.internal.fundamentals_repository import (
 from modules.news import router as news_router
 from modules.news.internal.cache_repository import ensure_indexes as ensure_news_indexes
 from modules.optimization import router as optimization_router
+from modules.sentiment import ensure_indexes as ensure_sentiment_indexes
+from modules.sentiment import router as sentiment_router
 from shared.db.connection import close_mongo_connection, connect_to_mongo, get_database
 
 
@@ -26,6 +28,7 @@ async def lifespan(app: FastAPI):
     await ensure_ohlcv_indexes(db)
     await ensure_fundamentals_indexes(db)
     await ensure_news_indexes(db)
+    await ensure_sentiment_indexes(db)
     yield
     await close_mongo_connection()
 
@@ -36,6 +39,7 @@ app.include_router(market_data_router)
 app.include_router(news_router)
 app.include_router(optimization_router)
 app.include_router(forecasting_router)
+app.include_router(sentiment_router)
 
 
 @app.get("/health")
