@@ -16,6 +16,7 @@ import apiClient from '../../../lib/apiClient';
 const ENDPOINTS = {
   markowitz: '/api/ai-gateway/optimize',
   cvar: '/api/ai-gateway/optimize/cvar',
+  'black-litterman': '/api/ai-gateway/optimize/black-litterman',
 };
 
 export function useOptimize() {

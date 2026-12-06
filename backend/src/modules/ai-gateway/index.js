@@ -18,6 +18,7 @@ const {
   getOptimalAllocation,
   getEfficientFrontier,
   getCvarAllocation,
+  getBlackLittermanAllocation,
 } = require('./internal/aiGatewayController');
 
 const router = express.Router();
@@ -39,5 +40,8 @@ router.post('/news/universe/fetch', fetchNewsUniverse);
 router.post('/optimize', getOptimalAllocation);
 router.post('/optimize/frontier', getEfficientFrontier);
 router.post('/optimize/cvar', getCvarAllocation);
+// Phase 4.8 — sentiment (and, when it has skill, forecast) views blended
+// with an equilibrium prior.
+router.post('/optimize/black-litterman', getBlackLittermanAllocation);
 
 module.exports = { router };

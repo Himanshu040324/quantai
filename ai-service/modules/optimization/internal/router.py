@@ -4,11 +4,15 @@ FastAPI routes for the optimization module.
 - POST /optimize: Step 2's single-point Markowitz endpoint.
 - POST /optimize/frontier: Step 3's Efficient Frontier sweep.
 - POST /optimize/cvar: Step 4's CVaR strategy.
+- POST /optimize/black-litterman: Phase 4.8 — sentiment (and, when it has
+  skill, forecast) views blended with an equilibrium prior.
 """
 from fastapi import APIRouter, Depends, HTTPException
 from motor.motor_asyncio import AsyncIOMotorDatabase
 
 from modules.optimization.internal.schemas import (
+    BlackLittermanRequest,
+    BlackLittermanResponse,
     CovarianceMatrixResponse,
     CvarRequest,
     CvarResponse,
@@ -18,6 +22,7 @@ from modules.optimization.internal.schemas import (
     OptimizeResponse,
 )
 from modules.optimization.internal.service import (
+    compute_black_litterman_allocation,
     compute_covariance_matrix,
     compute_cvar_allocation,
     compute_efficient_frontier,
@@ -72,6 +77,19 @@ async def optimize_cvar(
 ) -> CvarResponse:
     try:
         return await compute_cvar_allocation(db, request.risk_lambda, request.years)
+    except OptimizationError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+
+
+@router.post("/black-litterman", response_model=BlackLittermanResponse)
+async def optimize_black_litterman(
+    request: BlackLittermanRequest,
+    db: AsyncIOMotorDatabase = Depends(get_database),
+) -> BlackLittermanResponse:
+    try:
+        return await compute_black_litterman_allocation(db, request.risk_lambda, request.years)
     except OptimizationError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     except ValueError as exc:

@@ -144,6 +144,20 @@ async function getCvarAllocation(req, res, next) {
   }
 }
 
+// Phase 4.8 — Black-Litterman. Same rule as the other optimize handlers:
+// risk_lambda comes from the user's stored profile, never from the client.
+async function getBlackLittermanAllocation(req, res, next) {
+  try {
+    const riskLambda = await getRiskLambdaForRequest(req);
+    const result = await proxyRequest('POST', '/optimize/black-litterman', {
+      body: { risk_lambda: riskLambda, years: req.body.years },
+    });
+    relay(res, result);
+  } catch (err) {
+    next(err);
+  }
+}
+
 module.exports = {
   getOhlcv,
   fetchOhlcvUniverse,
@@ -154,4 +168,5 @@ module.exports = {
   getOptimalAllocation,
   getEfficientFrontier,
   getCvarAllocation,
+  getBlackLittermanAllocation,
 };

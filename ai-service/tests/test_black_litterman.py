@@ -1,0 +1,221 @@
+"""Step 4.8 tests: Black-Litterman maths and POST /optimize/black-litterman."""
+from datetime import datetime, timezone
+
+import numpy as np
+import pytest
+
+from modules.optimization.internal import service as opt_service
+from modules.optimization.internal.black_litterman import (
+    BlackLittermanError,
+    View,
+    combine_views,
+    equilibrium_returns,
+    forecast_view,
+    posterior_returns,
+    sentiment_confidence,
+    sentiment_view,
+)
+from modules.optimization.internal.constants import (
+    BL_MARKET_DELTA,
+    MAX_SINGLE_ASSET_WEIGHT,
+    SENTIMENT_MAX_CONFIDENCE,
+)
+from modules.sentiment.internal import cache_repository as sent_repo
+from modules.sentiment.internal.schemas import TickerSentiment
+from tests.test_optimization import TICKERS, fake_ohlcv_factory
+
+COV = np.array([[0.04, 0.012, 0.0], [0.012, 0.09, 0.0], [0.0, 0.0, 0.0225]])
+
+
+def view(index, q, omega=0.005):
+    return View(index=index, q=q, omega=omega, source="sentiment", confidence=0.4)
+
+
+# ------------------------------------------------------------------ maths
+
+def test_equilibrium_is_delta_sigma_w():
+    pi = equilibrium_returns(COV)
+    assert np.allclose(pi, BL_MARKET_DELTA * COV @ np.full(3, 1 / 3))
+    custom = equilibrium_returns(COV, np.array([0.5, 0.3, 0.2]), delta=3.0)
+    assert np.allclose(custom, 3.0 * COV @ np.array([0.5, 0.3, 0.2]))
+
+
+def test_equilibrium_rejects_bad_weights_or_shape():
+    with pytest.raises(BlackLittermanError):
+        equilibrium_returns(COV, np.array([0.5, 0.6, 0.2]))
+    with pytest.raises(BlackLittermanError):
+        equilibrium_returns(np.ones((2, 3)))
+
+
+def test_no_views_returns_the_prior_exactly():
+    pi = equilibrium_returns(COV)
+    out = posterior_returns(pi, COV, [])
+    assert np.array_equal(out, pi) and out is not pi
+
+
+def test_bullish_view_lifts_and_bearish_view_lowers_the_asset():
+    pi = equilibrium_returns(COV)
+    up = posterior_returns(pi, COV, [view(1, pi[1] + 0.05)])
+    down = posterior_returns(pi, COV, [view(1, pi[1] - 0.05)])
+    assert pi[1] < up[1] < pi[1] + 0.05
+    assert pi[1] - 0.05 < down[1] < pi[1]
+
+
+def test_view_on_one_asset_moves_correlated_assets_in_the_same_direction():
+    pi = equilibrium_returns(COV)
+    up = posterior_returns(pi, COV, [view(1, pi[1] + 0.05)])
+    assert up[0] > pi[0]                       # asset 0 is positively correlated with 1
+    assert up[2] == pytest.approx(pi[2])       # asset 2 is uncorrelated: unchanged
+
+
+def test_confidence_controls_how_far_the_posterior_moves():
+    pi = equilibrium_returns(COV)
+    q = pi[1] + 0.05
+    unsure = posterior_returns(pi, COV, [view(1, q, omega=1.0)])[1]
+    sure = posterior_returns(pi, COV, [view(1, q, omega=1e-8)])[1]
+    assert unsure == pytest.approx(pi[1], abs=1e-3)
+    assert sure == pytest.approx(q, abs=1e-4)
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [[view(5, 0.1)], [view(0, 0.1), view(0, 0.2)], [view(0, 0.1, omega=0.0)]],
+)
+def test_malformed_views_are_rejected(bad):
+    with pytest.raises(BlackLittermanError):
+        posterior_returns(equilibrium_returns(COV), COV, bad)
+
+
+def test_sentiment_view_follows_the_sign_and_scale_of_the_score():
+    pos = sentiment_view(0, 0.6, 30, prior_return=0.05, asset_vol=0.2)
+    neg = sentiment_view(0, -0.6, 30, prior_return=0.05, asset_vol=0.2)
+    neutral = sentiment_view(0, 0.0, 30, prior_return=0.05, asset_vol=0.2)
+    assert pos.q > 0.05 > neg.q and neutral.q == pytest.approx(0.05)
+    assert pos.q - 0.05 == pytest.approx(0.05 - neg.q)
+    assert pos.omega > 0 and pos.source == "sentiment"
+
+
+def test_sentiment_confidence_rises_with_headline_count_and_is_capped():
+    cs = [sentiment_confidence(n) for n in (1, 5, 30, 1000)]
+    assert cs == sorted(cs) and cs[-1] < SENTIMENT_MAX_CONFIDENCE and cs[0] > 0
+    assert sentiment_confidence(0) == 0
+
+
+def test_more_headlines_make_the_view_less_uncertain():
+    few = sentiment_view(0, 0.5, 6, 0.05, 0.2)
+    many = sentiment_view(0, 0.5, 60, 0.05, 0.2)
+    assert many.omega < few.omega
+
+
+def test_sentiment_view_input_validation():
+    with pytest.raises(BlackLittermanError):
+        sentiment_view(0, 1.5, 10, 0.05, 0.2)
+    with pytest.raises(BlackLittermanError):
+        sentiment_view(0, 0.5, 0, 0.05, 0.2)
+    with pytest.raises(BlackLittermanError):
+        forecast_view(0, 0.1, 0.0)
+
+
+def test_combine_views_is_precision_weighted():
+    merged = combine_views([view(0, 0.10, omega=0.01), view(0, 0.20, omega=0.03), view(1, 0.05)])
+    assert [m.index for m in merged] == [0, 1]
+    both = merged[0]
+    assert both.q == pytest.approx((0.10 / 0.01 + 0.20 / 0.03) / (1 / 0.01 + 1 / 0.03))
+    assert both.omega == pytest.approx(1 / (1 / 0.01 + 1 / 0.03)) and both.omega < 0.01
+
+
+# ------------------------------------------------------------------ API
+
+def sentiment_doc(ticker, score, n=20, low_sample=False):
+    return TickerSentiment(
+        ticker=ticker, score=score, raw_mean=score, n_headlines=n, n_positive=0, n_negative=0,
+        n_neutral=0, dispersion=0.1, low_sample=low_sample, window_days=30,
+        model_name="stub", as_of=datetime.now(timezone.utc),
+    )
+
+
+@pytest.fixture
+def bl_env(monkeypatch):
+    monkeypatch.setattr(opt_service, "get_ohlcv_cached", fake_ohlcv_factory())
+
+    def no_models():
+        raise RuntimeError("models not exported")
+
+    monkeypatch.setattr(opt_service, "get_forecast_models", no_models)
+
+
+async def post_bl(client, lam=2.5):
+    return await client.post("/optimize/black-litterman", json={"risk_lambda": lam})
+
+
+def weights_of(body):
+    return {a["ticker"]: a["weight"] for a in body["allocations"]}
+
+
+async def test_without_sentiment_the_result_equals_the_prior(client, db, bl_env):
+    res = await post_bl(client)
+    assert res.status_code == 200
+    body = res.json()
+    assert body["views"] == [] and body["max_abs_shift"] == pytest.approx(0.0, abs=1e-9)
+    assert set(body["skipped_views"]) == set(TICKERS)
+    assert body["forecast_views_enabled"] is False
+
+
+async def test_sentiment_views_shift_weights_in_the_right_direction(client, db, bl_env):
+    await sent_repo.save_aggregate(db, sentiment_doc("TCS.NS", 0.8))
+    await sent_repo.save_aggregate(db, sentiment_doc("INFY.NS", -0.8))
+    body = (await post_bl(client)).json()
+
+    shifts = {s["ticker"]: s["shift"] for s in body["weight_shifts"]}
+    assert shifts["TCS.NS"] > 0 > shifts["INFY.NS"]
+    assert body["max_abs_shift"] > 0.001                    # measurably different from no views
+    assert {v["ticker"] for v in body["views"]} == {"TCS.NS", "INFY.NS"}
+    tcs = next(v for v in body["views"] if v["ticker"] == "TCS.NS")
+    assert tcs["posterior_return"] > tcs["prior_return"] and tcs["sentiment_score"] == 0.8
+
+
+async def test_allocation_satisfies_all_constraints(client, db, bl_env):
+    for t, s in zip(TICKERS, [0.9, -0.9, 0.5, -0.5, 0.2, -0.2, 0.7, -0.7]):
+        await sent_repo.save_aggregate(db, sentiment_doc(t, s))
+    w = np.array(list(weights_of((await post_bl(client)).json()).values()))
+    assert w.sum() == pytest.approx(1.0, abs=1e-5) and (w >= -1e-9).all()
+    assert (w <= MAX_SINGLE_ASSET_WEIGHT + 1e-6).all()
+
+
+async def test_low_sample_and_missing_headline_tickers_get_no_view(client, db, bl_env):
+    await sent_repo.save_aggregate(db, sentiment_doc("AAPL", 0.9, n=3, low_sample=True))
+    await sent_repo.save_aggregate(db, sentiment_doc("MSFT", None, n=0, low_sample=True))
+    body = (await post_bl(client)).json()
+    assert body["views"] == []
+    assert "too few" in body["skipped_views"]["AAPL"]
+    assert "no headlines" in body["skipped_views"]["MSFT"]
+
+
+async def test_views_are_deterministic(client, db, bl_env):
+    await sent_repo.save_aggregate(db, sentiment_doc("NVDA", -0.4, n=30))
+    assert (await post_bl(client)).json() == (await post_bl(client)).json()
+
+
+async def test_stronger_sentiment_gives_a_larger_shift(client, db, bl_env):
+    await sent_repo.save_aggregate(db, sentiment_doc("MSFT", 0.2))
+    small = (await post_bl(client)).json()["max_abs_shift"]
+    await sent_repo.save_aggregate(db, sentiment_doc("MSFT", 0.9))
+    large = (await post_bl(client)).json()["max_abs_shift"]
+    assert large > small > 0
+
+
+async def test_forecast_views_stay_off_when_forecaster_has_no_skill(client, db, monkeypatch):
+    monkeypatch.setattr(opt_service, "get_ohlcv_cached", fake_ohlcv_factory())
+    monkeypatch.setattr(opt_service, "get_forecast_models", lambda: type("M", (), {"meta_has_skill": False})())
+
+    async def must_not_run(*a, **k):
+        raise AssertionError("forecast_tickers must not be called without skill")
+
+    monkeypatch.setattr(opt_service, "forecast_tickers", must_not_run)
+    body = (await post_bl(client)).json()
+    assert body["forecast_views_enabled"] is False
+    assert any("no cross-validated skill" in n for n in body["notes"])
+
+
+async def test_invalid_risk_lambda_is_422(client, db, bl_env):
+    assert (await post_bl(client, lam=0)).status_code == 422

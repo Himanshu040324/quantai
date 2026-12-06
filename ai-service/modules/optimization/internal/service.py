@@ -10,10 +10,24 @@ thin HTTP layer, this is where the actual pipeline logic lives.
 """
 import logging
 
+import numpy as np
 from motor.motor_asyncio import AsyncIOMotorDatabase
 
+from modules.forecasting import forecast_tickers, get_forecast_models
 from modules.market_data import TICKER_UNIVERSE, get_ohlcv_cached
-from modules.optimization.internal.constants import CVAR_CONFIDENCE_LEVEL
+from modules.optimization.internal.black_litterman import (
+    View,
+    combine_views,
+    equilibrium_returns,
+    forecast_view,
+    posterior_returns,
+    sentiment_view,
+)
+from modules.optimization.internal.constants import (
+    BL_MARKET_DELTA,
+    BL_TAU,
+    CVAR_CONFIDENCE_LEVEL,
+)
 from modules.optimization.internal.covariance import (
     align_returns,
     compute_annualized_stats,
@@ -24,6 +38,9 @@ from modules.optimization.internal.frontier import compute_frontier
 from modules.optimization.internal.returns import bars_to_price_series, price_series_to_log_returns
 from modules.optimization.internal.schemas import (
     AssetAllocation,
+    BlackLittermanResponse,
+    ViewInfo,
+    WeightShift,
     CovarianceMatrixResponse,
     CvarResponse,
     FrontierPoint,
@@ -31,6 +48,9 @@ from modules.optimization.internal.schemas import (
     OptimizeResponse,
 )
 from modules.optimization.internal.solver import SolverResult, solve_markowitz
+from modules.sentiment import get_ticker_sentiment_score
+
+MIN_VIEW_HEADLINES = 5  # mirrors the sentiment module's low-sample threshold
 
 logger = logging.getLogger("quantai.optimization.service")
 
@@ -184,5 +204,125 @@ async def compute_cvar_allocation(
         expected_variance=cvar_result.expected_variance,
         cvar=cvar_value,
         confidence_level=CVAR_CONFIDENCE_LEVEL,
+        excluded_tickers=excluded,
+    )
+
+
+async def _collect_views(
+    db: AsyncIOMotorDatabase,
+    tickers: list[str],
+    prior: np.ndarray,
+    vols: np.ndarray,
+    years: int,
+) -> tuple[list[View], dict[str, str], dict[str, tuple[float | None, int | None]], bool, list[str]]:
+    """Sentiment views always; forecast views only when the ML forecaster has
+    demonstrated skill (otherwise it would feed the optimizer an uninformative
+    constant dressed up as a forecast)."""
+    views: list[View] = []
+    skipped: dict[str, str] = {}
+    sentiment_meta: dict[str, tuple[float | None, int | None]] = {}
+    notes: list[str] = []
+
+    for i, ticker in enumerate(tickers):
+        s = await get_ticker_sentiment_score(db, ticker)
+        if s is None:
+            skipped[ticker] = "no sentiment stored (run scripts.score_sentiment)"
+        elif s.score is None or s.n_headlines == 0:
+            skipped[ticker] = "no headlines in the last 30 days"
+        elif s.low_sample or s.n_headlines < MIN_VIEW_HEADLINES:
+            skipped[ticker] = f"only {s.n_headlines} headlines: too few for a view"
+        else:
+            views.append(sentiment_view(i, s.score, s.n_headlines, float(prior[i]), float(vols[i])))
+            sentiment_meta[ticker] = (s.score, s.n_headlines)
+
+    forecast_enabled = False
+    try:
+        models = get_forecast_models()
+        if models.meta_has_skill:
+            forecast_enabled = True
+            response = await forecast_tickers(db, tickers, years, models)
+            error_annual = models.residual_std * 252 / 20
+            for result in response.results:
+                if result.status == "ok" and result.forecast.return_source == "meta_model":
+                    views.append(
+                        forecast_view(
+                            tickers.index(result.ticker),
+                            result.forecast.expected_return_annualised,
+                            error_annual,
+                        )
+                    )
+        else:
+            notes.append(
+                "Forecast views disabled: the meta-model showed no cross-validated skill "
+                "over the historical mean."
+            )
+    except Exception as exc:  # noqa: BLE001 - models not exported must not break sentiment-only BL
+        logger.warning("forecast views unavailable: %s", exc)
+        notes.append(f"Forecast views unavailable: {exc}")
+
+    return combine_views(views), skipped, sentiment_meta, forecast_enabled, notes
+
+
+async def compute_black_litterman_allocation(
+    db: AsyncIOMotorDatabase, risk_lambda: float, years: int = 5
+) -> BlackLittermanResponse:
+    aligned, excluded = await _get_aligned_stats(db, years)
+    if aligned.empty:
+        raise ValueError("No aligned return data available — cannot optimize")
+
+    historical_mean, cov_matrix = compute_annualized_stats(aligned)
+    tickers = list(aligned.columns)
+    vols = np.sqrt(np.diag(cov_matrix))
+
+    prior = equilibrium_returns(cov_matrix)
+    views, skipped, sentiment_meta, forecast_enabled, notes = await _collect_views(
+        db, tickers, prior, vols, years
+    )
+    posterior = posterior_returns(prior, cov_matrix, views)
+
+    bl = solve_markowitz(posterior, cov_matrix, risk_lambda)
+    no_views = solve_markowitz(prior, cov_matrix, risk_lambda)
+    historical = solve_markowitz(historical_mean, cov_matrix, risk_lambda)
+
+    view_infos = [
+        ViewInfo(
+            ticker=tickers[v.index],
+            source=v.source,
+            prior_return=float(prior[v.index]),
+            view_return=float(v.q),
+            posterior_return=float(posterior[v.index]),
+            view_std=float(np.sqrt(v.omega)),
+            sentiment_score=sentiment_meta.get(tickers[v.index], (None, None))[0],
+            n_headlines=sentiment_meta.get(tickers[v.index], (None, None))[1],
+        )
+        for v in views
+    ]
+    shifts = [
+        WeightShift(
+            ticker=t,
+            prior_weight=round(float(no_views.weights[i]), 6),
+            bl_weight=round(float(bl.weights[i]), 6),
+            shift=round(float(bl.weights[i] - no_views.weights[i]), 6),
+            historical_weight=round(float(historical.weights[i]), 6),
+        )
+        for i, t in enumerate(tickers)
+    ]
+    notes.append(
+        "Equilibrium prior uses equal weights as the market portfolio (no market-cap data)."
+    )
+
+    return BlackLittermanResponse(
+        allocations=_to_allocations(tickers, bl),
+        expected_return=bl.expected_return,
+        expected_variance=bl.expected_variance,
+        risk_lambda=risk_lambda,
+        tau=BL_TAU,
+        market_delta=BL_MARKET_DELTA,
+        views=view_infos,
+        skipped_views=skipped,
+        weight_shifts=shifts,
+        max_abs_shift=max((abs(s.shift) for s in shifts), default=0.0),
+        forecast_views_enabled=forecast_enabled,
+        notes=notes,
         excluded_tickers=excluded,
     )

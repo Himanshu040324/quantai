@@ -9,6 +9,7 @@
 
 import { useState } from 'react';
 import AllocationChart from './AllocationChart';
+import BlackLittermanDetails from './BlackLittermanDetails';
 import FrontierChart from './FrontierChart';
 import { useOptimize } from './internal/useOptimize';
 import { useFrontier } from './internal/useFrontier';
@@ -16,6 +17,7 @@ import { useFrontier } from './internal/useFrontier';
 const STRATEGY_TABS = [
   { key: 'markowitz', label: 'Markowitz', accentClass: 'border-math text-math' },
   { key: 'cvar', label: 'CVaR', accentClass: 'border-genai text-genai' },
+  { key: 'black-litterman', label: 'Black-Litterman', accentClass: 'border-ml text-ml' },
 ];
 
 function TabButton({ tab, active, onClick }) {
@@ -95,7 +97,7 @@ export default function OptimizationPanel() {
         >
           {optimize.status === 'loading'
             ? 'Computing...'
-            : `Compute ${activeTab === 'markowitz' ? 'Markowitz' : 'CVaR'} Allocation`}
+            : `Compute ${STRATEGY_TABS.find((t) => t.key === activeTab).label} Allocation`}
         </button>
 
         {optimize.status === 'error' && <ErrorBanner message={optimize.error} />}
@@ -110,9 +112,13 @@ export default function OptimizationPanel() {
 
         {optimize.status === 'success' && resultMatchesActiveTab && activeTab === 'cvar' && (
           <p className="text-sm text-text-muted">
-            CVaR (95% confidence): {(optimize.data.cvar * 100).toFixed(2)}% expected loss in
-            worst-case scenarios
+            Daily CVaR (95% confidence): {(optimize.data.cvar * 100).toFixed(2)}% average one-day
+            loss on the worst 5% of days
           </p>
+        )}
+
+        {optimize.status === 'success' && resultMatchesActiveTab && activeTab === 'black-litterman' && (
+          <BlackLittermanDetails data={optimize.data} />
         )}
 
         {showFrontier && (

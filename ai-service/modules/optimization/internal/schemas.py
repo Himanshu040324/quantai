@@ -83,3 +83,42 @@ class CvarResponse(BaseModel):
     cvar: float
     confidence_level: float
     excluded_tickers: list[str]
+
+class BlackLittermanRequest(BaseModel):
+    risk_lambda: float = Field(gt=0, description="Risk-aversion coefficient, must be positive")
+    years: int = Field(default=5, gt=0)
+
+
+class ViewInfo(BaseModel):
+    ticker: str
+    source: str                   # "sentiment", "forecast" or "forecast+sentiment"
+    prior_return: float           # equilibrium (annual)
+    view_return: float            # Q: what the evidence says (annual)
+    posterior_return: float       # after blending (annual)
+    view_std: float               # sqrt(Omega): how unsure the view is
+    sentiment_score: float | None = None
+    n_headlines: int | None = None
+
+
+class WeightShift(BaseModel):
+    ticker: str
+    prior_weight: float           # Black-Litterman with NO views
+    bl_weight: float              # Black-Litterman with the views
+    shift: float                  # bl - prior: the measurable effect of the views
+    historical_weight: float      # Phase 3 Markowitz on historical mean returns
+
+
+class BlackLittermanResponse(BaseModel):
+    allocations: list[AssetAllocation]
+    expected_return: float        # under the posterior returns
+    expected_variance: float
+    risk_lambda: float
+    tau: float
+    market_delta: float
+    views: list[ViewInfo]
+    skipped_views: dict[str, str]  # ticker -> why it got no view
+    weight_shifts: list[WeightShift]
+    max_abs_shift: float
+    forecast_views_enabled: bool
+    notes: list[str]
+    excluded_tickers: list[str]
