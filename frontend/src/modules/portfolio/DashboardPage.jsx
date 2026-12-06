@@ -16,7 +16,7 @@ export default function DashboardPage() {
   const { user, logout } = useAuth();
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="page-atmosphere min-h-screen bg-background">
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-surface focus:px-3 focus:py-2 focus:text-text-main"
@@ -25,7 +25,7 @@ export default function DashboardPage() {
       </a>
       <DashboardHeader email={user?.email} onLogout={logout} />
 
-      <main id="main" className="mx-auto max-w-5xl px-4 pb-16 sm:px-6">
+      <main id="main" className="mx-auto max-w-6xl px-4 pb-16 sm:px-6">
         <OverviewHero user={user} />
         <ErrorBoundary name="The price chart">
           <PriceChart />

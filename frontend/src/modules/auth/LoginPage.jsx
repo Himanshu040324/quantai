@@ -50,7 +50,7 @@ export default function LoginPage() {
 
       <form onSubmit={handleSubmit} className="space-y-4" noValidate={false}>
         <div>
-          <label className="block text-sm text-text-muted" htmlFor="email">
+          <label className="block text-sm font-medium text-text-main" htmlFor="email">
             Email
           </label>
           <input

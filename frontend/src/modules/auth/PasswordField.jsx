@@ -9,7 +9,7 @@ export default function PasswordField({ id, value, onChange, onBlur, error, hint
   const describedBy = error ? `${id}-error` : hint ? `${id}-hint` : undefined;
   return (
     <div>
-      <label className="block text-sm text-text-muted" htmlFor={id}>
+      <label className="block text-sm font-medium text-text-main" htmlFor={id}>
         Password
       </label>
       <div className="relative">

@@ -31,8 +31,9 @@ export const SLICE_COLORS = [
 export const AXIS_PROPS = { stroke: CHART.axis, fontSize: 12, tickLine: false };
 
 export const TOOLTIP_STYLE = {
-  backgroundColor: 'var(--color-surface)',
+  backgroundColor: 'var(--color-surface-raised)',
   border: '1px solid var(--color-border)',
-  borderRadius: '6px',
+  borderRadius: '12px',
+  boxShadow: '0 10px 30px -12px rgb(0 0 0 / 0.5)',
   color: 'var(--color-text-main)',
 };

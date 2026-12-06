@@ -6,6 +6,7 @@ export { default as CategoryBadge } from './CategoryBadge';
 export { default as EmptyState } from './EmptyState';
 export { default as ErrorBanner } from './ErrorBanner';
 export { default as Field } from './Field';
+export { default as Logo } from './Logo';
 export { default as Section } from './Section';
 export { default as Skeleton } from './Skeleton';
 export { default as SlowHint } from './SlowHint';

@@ -11,55 +11,56 @@
   code — always reference one of these tokens.
 */
 @theme {
-  /* Primary Palette */
-  --color-primary: #1f3864;      /* Deep navy — brand / primary buttons / headers */
-  --color-secondary: #2e74b5;    /* Accent blue — links, secondary actions, chart highlights */
-  --color-background: #0f172a;   /* Main background */
-  --color-surface: #1e293b;      /* Card background */
+  /* Brand: violet -> sky. Used as a gradient on primary actions and highlights. */
+  --color-primary: #6d5efc;
+  --color-secondary: #38bdf8;    /* links, chart line, focus */
+  --color-background: #070b14;   /* page ink */
+  --color-surface: #0f1626;      /* cards */
+  --color-surface-raised: #172036; /* hover / nested */
 
-  /* Neutral Palette */
-  --color-text-main: #f8fafc;
-  --color-text-muted: #94a3b8;
-  --color-border: #334155;
+  --color-text-main: #f1f5ff;
+  --color-text-muted: #94a3c4;
+  --color-border: #243049;
 
-  /* Status Colors */
-  --color-success: #22c55e; /* positive sentiment, gains, "on track" */
-  --color-warning: #eab308; /* elevated risk/volatility flags */
-  --color-error: #ef4444;   /* losses, failed constraints, infeasible optimization */
+  --color-success: #34d399;
+  --color-warning: #fbbf24;
+  --color-error: #f87171;
 
-  /* Category Accent Colors — tag whether a result is Math / ML / Gen AI */
-  --color-math: #1f7a3d;
-  --color-ml: #b85c00;
-  --color-genai: #6a1b9a;
+  /* Layer colours: Math / ML / Gen AI (fills) */
+  --color-math: #0f9d58;
+  --color-ml: #d9770a;
+  --color-genai: #8b5cf6;
+  --color-math-text: #5eead4;
+  --color-ml-text: #fdba74;
+  --color-genai-text: #c4b5fd;
 
-  /* Category colours used AS TEXT: lighter tints of the same hues, because the fill colours above
-     are too dark to read on the dark theme. (Fills keep the Master_Prompt values.) */
-  --color-math-text: #4ade80;
-  --color-ml-text: #fb923c;
-  --color-genai-text: #c084fc;
+  --color-on-accent: #ffffff;
 
-  /* Text on a saturated fill (primary buttons, category badges): stays light in both themes */
-  --color-on-accent: #f8fafc;
+  /* Atmosphere (page glow) */
+  --glow-a: rgb(109 94 252 / 0.22);
+  --glow-b: rgb(56 189 248 / 0.14);
+
+  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Sora', 'Inter', system-ui, sans-serif;
 }
 
-/*
-  Light theme: same token names, different values, so no component changes.
-  Status colours are darkened because the dark-theme yellow/green fail contrast on white.
-*/
 :root[data-theme='light'] {
-  --color-secondary: #1d5a94;
-  --color-background: #f1f5f9;
+  --color-primary: #5b4bdb;
+  --color-secondary: #0b6fb3;
+  --color-background: #f4f5fb;
   --color-surface: #ffffff;
-  --color-text-main: #0f172a;
-  --color-text-muted: #475569;
-  --color-border: #cbd5e1;
-  --color-success: #15803d;
+  --color-surface-raised: #eef0fa;
+  --color-text-main: #12162b;
+  --color-text-muted: #525a78;
+  --color-border: #dcdff0;
+  --color-success: #0f8a5f;
   --color-warning: #a16207;
-  --color-error: #b91c1c;
-  /* On a light surface the fill colours themselves have enough contrast */
-  --color-math-text: #1f7a3d;
-  --color-ml-text: #b85c00;
-  --color-genai-text: #6a1b9a;
+  --color-error: #c0262d;
+  --color-math-text: #0b7a45;
+  --color-ml-text: #b45309;
+  --color-genai-text: #6d3fd1;
+  --glow-a: rgb(109 94 252 / 0.14);
+  --glow-b: rgb(56 189 248 / 0.12);
 }
 
 :root {
@@ -67,6 +68,32 @@
 }
 :root[data-theme='light'] {
   color-scheme: light;
+}
+
+/* Signature surfaces. Gradients are built from the tokens above, never raw colours. */
+.bg-brand-gradient {
+  background-image: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+}
+.text-brand-gradient {
+  background-image: linear-gradient(135deg, var(--color-text-main) 0%, var(--color-secondary) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.page-atmosphere {
+  background-image:
+    radial-gradient(60rem 32rem at 12% -8%, var(--glow-a), transparent 60%),
+    radial-gradient(48rem 28rem at 100% 4%, var(--glow-b), transparent 60%);
+  background-repeat: no-repeat;
+}
+.card-surface {
+  background-image: linear-gradient(180deg, color-mix(in srgb, var(--color-surface-raised) 55%, transparent), transparent 55%);
+  box-shadow: 0 1px 0 0 color-mix(in srgb, var(--color-text-main) 6%, transparent) inset,
+    0 10px 30px -18px rgb(0 0 0 / 0.55);
+}
+.grid-dots {
+  background-image: radial-gradient(color-mix(in srgb, var(--color-text-main) 14%, transparent) 1px, transparent 1px);
+  background-size: 22px 22px;
 }
 
 /* Keyboard focus must always be visible; mouse clicks stay clean. */
@@ -88,9 +115,15 @@ html {
   }
 }
 
+h1, h2, h3 {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+}
+
 body {
   margin: 0;
   background-color: var(--color-background);
   color: var(--color-text-main);
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
 }

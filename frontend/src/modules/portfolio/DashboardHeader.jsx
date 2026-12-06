@@ -1,11 +1,10 @@
 // frontend/src/modules/portfolio/DashboardHeader.jsx
-// NEW FILE (Phase 8)
 //
-// Sticky top bar: brand, theme toggle, account, and section navigation. On narrow screens the
+// Sticky glass top bar: brand, theme toggle, account, and pill navigation. On narrow screens the
 // section links become a horizontally scrollable strip under the bar (no hidden menu to find).
 
 import ThemeToggle from '../../lib/theme/ThemeToggle';
-import { Button } from '../../lib/ui';
+import { Button, Logo } from '../../lib/ui';
 import { SECTIONS } from './internal/sections';
 import { useActiveSection } from './internal/useActiveSection';
 
@@ -15,16 +14,14 @@ export default function DashboardHeader({ email, onLogout }) {
   const active = useActiveSection(IDS);
 
   return (
-    <header className="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur">
-      <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-        <div className="flex items-baseline gap-3">
-          <span className="text-lg font-bold tracking-tight text-text-main">
-            Quant<span className="text-secondary">AI</span>
-          </span>
-          <span className="hidden text-xs text-text-muted sm:inline">Explainable portfolio optimization</span>
-        </div>
+    <header className="sticky top-0 z-30 border-b border-border bg-background/75 backdrop-blur-xl">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+        <Logo />
         <div className="flex items-center gap-2">
-          <span className="hidden max-w-48 truncate text-xs text-text-muted md:inline" title={email}>
+          <span
+            className="hidden max-w-48 truncate rounded-full border border-border bg-surface/60 px-3 py-1 text-xs text-text-muted md:inline"
+            title={email}
+          >
             {email}
           </span>
           <ThemeToggle />
@@ -33,8 +30,8 @@ export default function DashboardHeader({ email, onLogout }) {
           </Button>
         </div>
       </div>
-      <nav aria-label="Dashboard sections" className="mx-auto max-w-5xl overflow-x-auto px-4 sm:px-6">
-        <ul className="flex gap-1 whitespace-nowrap">
+      <nav aria-label="Dashboard sections" className="mx-auto max-w-6xl overflow-x-auto px-4 pb-3 sm:px-6">
+        <ul className="flex gap-1.5 whitespace-nowrap">
           {SECTIONS.map((s) => {
             const current = active === s.id;
             return (
@@ -42,10 +39,10 @@ export default function DashboardHeader({ email, onLogout }) {
                 <a
                   href={`#${s.id}`}
                   aria-current={current ? 'location' : undefined}
-                  className={`block border-b-2 px-3 py-2 text-sm transition-colors ${
+                  className={`block rounded-full px-3.5 py-1.5 text-sm transition ${
                     current
-                      ? 'border-secondary font-medium text-text-main'
-                      : 'border-transparent text-text-muted hover:text-text-main'
+                      ? 'bg-brand-gradient font-semibold text-on-accent shadow-md shadow-primary/25'
+                      : 'text-text-muted hover:bg-surface-raised hover:text-text-main'
                   }`}
                 >
                   {s.label}
