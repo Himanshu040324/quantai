@@ -7,6 +7,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
+from modules.forecasting import forecast_router
 from modules.forecasting import router as forecasting_router
 from modules.market_data import router as market_data_router
 from modules.market_data.internal.cache_repository import ensure_indexes as ensure_ohlcv_indexes
@@ -39,6 +40,7 @@ app.include_router(market_data_router)
 app.include_router(news_router)
 app.include_router(optimization_router)
 app.include_router(forecasting_router)
+app.include_router(forecast_router)
 app.include_router(sentiment_router)
 
 

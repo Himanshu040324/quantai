@@ -1,0 +1,81 @@
+{
+  "model": {
+    "feature_names": [
+      "lstm_return",
+      "xgb_trend_edge"
+    ],
+    "x_mean": [
+      0.006911155177531923,
+      0.06631709905420417
+    ],
+    "x_std": [
+      0.01172926682030536,
+      0.02883821791286118
+    ],
+    "coef": [
+      -0.0006173679289556039,
+      0.0014015707148154139
+    ],
+    "intercept": 0.012565349372841464,
+    "alpha": 1412.0
+  },
+  "train_mean_return": 0.012565349372841464,
+  "has_skill_cv": false,
+  "target": "fwd_return (20 trading days)",
+  "fit_on": "validation split, out-of-sample base predictions",
+  "cv": {
+    "folds": 6,
+    "embargo_calendar_days": 30,
+    "alpha_per_sample": 1.0
+  },
+  "results": {
+    "val_cv": {
+      "n_samples": 932,
+      "n_dates": 121,
+      "return": {
+        "train_mean": {
+          "directional_accuracy": 0.5257510729613734,
+          "dir_ci_low": 0.37196280991735536,
+          "dir_ci_high": 0.7258903974813063,
+          "ic": null,
+          "mae": 0.046977959659280866,
+          "rmse": 0.06736267758738043,
+          "r2_vs_train_mean": 0.0
+        },
+        "momentum_20d": {
+          "directional_accuracy": 0.5364806866952789,
+          "dir_ci_low": 0.47534213892168437,
+          "dir_ci_high": 0.627190082644628,
+          "ic": 0.09844047526280793,
+          "mae": 0.05935178370113756,
+          "rmse": 0.07759398590040047,
+          "r2_vs_train_mean": -0.3268365918080105
+        },
+        "lstm": {
+          "directional_accuracy": 0.48497854077253216,
+          "dir_ci_low": 0.4035055096418733,
+          "dir_ci_high": 0.6194514954742227,
+          "ic": -0.10465054108950571,
+          "mae": 0.04890294391284658,
+          "rmse": 0.06762250260658344,
+          "r2_vs_train_mean": -0.0077290901997162376
+        },
+        "meta": {
+          "directional_accuracy": 0.5118025751072961,
+          "dir_ci_low": 0.3716678964974419,
+          "dir_ci_high": 0.7100701003541913,
+          "ic": 0.01787224186251992,
+          "mae": 0.04835541743149277,
+          "rmse": 0.0681971484259956,
+          "r2_vs_train_mean": -0.024928921162332918
+        }
+      },
+      "meta_vs_train_mean": {
+        "mse_gain": -0.00011312072169590717,
+        "mse_gain_ci_low": -0.00017479808849416178,
+        "mse_gain_ci_high": 8.103745635539669e-06,
+        "has_skill": false
+      }
+    }
+  }
+}

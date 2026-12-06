@@ -6,7 +6,10 @@ modules.forecasting.internal.*.
 
 Exposes (lazily, so importing a pure helper such as internal.windows does
 not drag in FastAPI/Motor; this keeps the training code portable to Colab):
-- `router`: FastAPI router (dataset diagnostics now; /forecast in Step 4.7).
+- `router`: FastAPI router for dataset diagnostics (/forecasting/...).
+- `forecast_router`: POST /forecast and GET /forecast/model (Step 4.7).
+- `forecast_tickers`, `get_forecast_models`: programmatic access for the
+  optimizer (Step 4.8).
 - `build_training_bundle`: cache-backed assembly of the labelled training
   dataset and train-only scaler, used by the export script.
 - `TrainingBundle`: the bundle's type.
@@ -15,12 +18,25 @@ from __future__ import annotations
 
 from typing import Any
 
-__all__ = ["router", "build_training_bundle", "TrainingBundle"]
+__all__ = [
+    "router",
+    "forecast_router",
+    "forecast_tickers",
+    "get_forecast_models",
+    "build_training_bundle",
+    "TrainingBundle",
+]
 
 
 def __getattr__(name: str) -> Any:
     if name == "router":
         from modules.forecasting.internal.router import router as value
+    elif name == "forecast_router":
+        from modules.forecasting.internal.forecast_router import router as value
+    elif name == "forecast_tickers":
+        from modules.forecasting.internal.forecast_service import forecast_tickers as value
+    elif name == "get_forecast_models":
+        from modules.forecasting.internal.forecast_service import get_models as value
     elif name == "build_training_bundle":
         from modules.forecasting.internal.service import build_training_bundle as value
     elif name == "TrainingBundle":

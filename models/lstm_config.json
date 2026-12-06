@@ -1,0 +1,39 @@
+{
+  "n_features": 13,
+  "lookback": 60,
+  "hidden_size": 32,
+  "num_layers": 2,
+  "dropout": 0.2,
+  "feature_columns": [
+    "ret_1d",
+    "ret_5d",
+    "ret_20d",
+    "rsi_14",
+    "macd_norm",
+    "macd_signal_norm",
+    "macd_hist_norm",
+    "sma_ratio_10",
+    "sma_ratio_20",
+    "sma_ratio_50",
+    "vol_20d",
+    "volume_z_20",
+    "hl_range"
+  ],
+  "target_columns": [
+    "fwd_return",
+    "fwd_vol"
+  ],
+  "y_mean": [
+    0.012565349372841437,
+    0.25296646383960214
+  ],
+  "y_std": [
+    0.07863803771661966,
+    0.14709383750661942
+  ],
+  "seed": 42,
+  "best_epoch": 4,
+  "lr": 0.001,
+  "weight_decay": 0.0001,
+  "data_generated_at": "2026-11-05T10:16:15.479025+00:00"
+}

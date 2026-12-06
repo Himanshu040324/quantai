@@ -11,6 +11,8 @@ class Settings(BaseSettings):
     mongodb_uri: str
     mongodb_db_name: str = "quantai"
     env: str = "development"
+    # Override for the exported-models folder (default: <repo>/models).
+    models_dir: str | None = None
 
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8")
 
