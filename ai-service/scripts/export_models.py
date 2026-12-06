@@ -20,6 +20,7 @@ from pathlib import Path
 from modules.forecasting.internal.model_export import (
     ExportError,
     convert_lstm_state,
+    decide_vol_gate,
     write_artifacts,
 )
 from modules.forecasting.internal.serving_config import DEFAULT_MODELS_DIR
@@ -33,6 +34,13 @@ def _parse_args() -> argparse.Namespace:
     p.add_argument("--xgb-dir", type=Path, default=Path("models_out_xgb"))
     p.add_argument("--meta-dir", type=Path, default=Path("models_out_meta"))
     p.add_argument("--data-dir", type=Path, default=Path("training_data"))
+    p.add_argument(
+        "--walk-forward-report",
+        type=Path,
+        default=None,
+        help="Opt-in: reports/walk_forward_volatility.json. If it passes the pre-registered "
+        "rule, the volatility gate opens; the evidence is recorded in the manifest.",
+    )
     p.add_argument("--out-dir", type=Path, default=DEFAULT_MODELS_DIR)
     return p.parse_args()
 
@@ -53,7 +61,17 @@ def main() -> int:
 
     if meta_doc["has_skill_cv"] is False:
         logger.warning("Meta-model has NO cross-validated skill: the service will serve the prior mean.")
-    beats = bool(xgb_doc["results"]["val"]["vol_vs_persistence"]["beats_persistence"])
+    val_beats = bool(xgb_doc["results"]["val"]["vol_vs_persistence"]["beats_persistence"])
+    wf_report = None
+    if args.walk_forward_report is not None:
+        wf_report = json.loads(args.walk_forward_report.read_text(encoding="utf-8"))
+    try:
+        gate = decide_vol_gate(val_beats, wf_report)
+    except ExportError as exc:
+        logger.error("%s", exc)
+        return 1
+    beats = gate["beats"]
+    logger.info("volatility gate: %s (source: %s)", "OPEN" if beats else "closed", gate["source"])
     if not beats:
         logger.warning("XGBoost volatility does not beat persistence: the service will use persistence.")
 
@@ -64,6 +82,7 @@ def main() -> int:
         "prior_mean_return": float(meta_doc["train_mean_return"]),
         "meta_has_skill": bool(meta_doc["has_skill_cv"]),
         "xgb_vol_beats_persistence": beats,
+        "xgb_vol_gate": gate,
         # Out-of-sample RMSE of the 20-day return forecast: the interval half-width basis.
         "residual_std_20d": float(meta_doc["results"]["val_cv"]["return"]["meta"]["rmse"]),
     }

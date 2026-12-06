@@ -1,6 +1,6 @@
 {
   "format_version": 1,
-  "exported_at": "2026-12-06T10:13:29.036534+00:00",
+  "exported_at": "2026-12-06T16:25:03.170523+00:00",
   "data_generated_at": "2026-11-05T10:16:15.479025+00:00",
   "files": {
     "lstm.npz": "37b4f465b630e4f90988902d67bb707a9b8e4875b88898a9259c1d6f758e5a63",
@@ -29,6 +29,22 @@
   ],
   "prior_mean_return": 0.012565349372841464,
   "meta_has_skill": false,
-  "xgb_vol_beats_persistence": false,
+  "xgb_vol_beats_persistence": true,
+  "xgb_vol_gate": {
+    "beats": true,
+    "source": "walk_forward_override",
+    "evidence": {
+      "report": "reports/walk_forward_volatility.json",
+      "n_folds": 28,
+      "mae_persistence": 0.08230937532261501,
+      "mae_xgboost": 0.06849496835965357,
+      "mae_gain_ci95": [
+        0.01070192182366176,
+        0.018065712921843433
+      ],
+      "win_fraction": 0.9642857142857143,
+      "min_win_fraction": 0.6
+    }
+  },
   "residual_std_20d": 0.0681971484259956
 }

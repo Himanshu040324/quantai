@@ -266,3 +266,52 @@ def test_real_finbert_separates_obvious_headlines():
     assert good.label == "positive" and bad.label == "negative"
     assert good.signed > 0.5 > -0.5 > bad.signed
     assert sum((good.positive, good.negative, good.neutral)) == pytest.approx(1.0, abs=1e-3)
+
+
+# ---------- Step 8.2: staleness + dated history ----------
+
+def make_sentiment(as_of, ticker="AAPL"):
+    from modules.sentiment.internal.schemas import TickerSentiment
+
+    return TickerSentiment(
+        ticker=ticker, score=0.2, raw_mean=0.2, n_headlines=10, n_positive=5, n_negative=2,
+        n_neutral=3, dispersion=0.1, low_sample=False, window_days=30, model_name="stub",
+        as_of=as_of,
+    )
+
+
+def test_fresh_aggregate_is_not_stale_old_one_is():
+    now = datetime.now(timezone.utc)
+    assert make_sentiment(now - timedelta(hours=5)).stale is False
+    old = make_sentiment(now - timedelta(days=5))
+    assert old.stale is True and 4.9 < old.age_days < 5.1
+
+
+def test_naive_as_of_from_mongo_is_treated_as_utc():
+    naive = (datetime.now(timezone.utc) - timedelta(days=1)).replace(tzinfo=None)
+    assert 0.9 < make_sentiment(naive).age_days < 1.1
+
+
+async def test_staleness_is_never_persisted_so_it_cannot_go_out_of_date(db):
+    await sent_repo.save_aggregate(db, make_sentiment(datetime.now(timezone.utc)))
+    raw = await db[sent_repo.AGGREGATE_COLLECTION].find_one({"ticker": "AAPL"})
+    assert "stale" not in raw and "age_days" not in raw
+
+
+async def test_history_keeps_one_snapshot_per_day_and_overwrites_same_day(db):
+    base = datetime(2026, 12, 1, 9, 0, tzinfo=timezone.utc)
+    await sent_repo.append_history(db, make_sentiment(base))
+    await sent_repo.append_history(db, make_sentiment(base + timedelta(hours=3)))   # same day
+    await sent_repo.append_history(db, make_sentiment(base + timedelta(days=1)))
+    history = await sent_repo.get_history(db, "AAPL")
+    assert len(history) == 2
+    assert history[0].as_of < history[1].as_of              # oldest first
+
+
+async def test_score_ticker_appends_history_and_api_exposes_it(client, db):
+    await seed_news(db, "AAPL", ["good a", "bad b"])
+    await score_ticker(db, "AAPL", StubScorer())
+    body = (await client.get("/sentiment/aapl/history")).json()
+    assert body["count"] == 1 and body["snapshots"][0]["ticker"] == "AAPL"
+    assert body["snapshots"][0]["stale"] is False
+    assert (await client.get("/sentiment/NOPE/history")).status_code == 400

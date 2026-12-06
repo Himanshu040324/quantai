@@ -47,4 +47,5 @@ async def score_ticker(
     in_window = [already[i.link] for i in items if i.link in already]
     sentiment = aggregate(ticker, in_window, model_name=scorer.model_name)
     await cache_repository.save_aggregate(db, sentiment)
+    await cache_repository.append_history(db, sentiment)
     return sentiment

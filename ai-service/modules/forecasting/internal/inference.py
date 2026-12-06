@@ -103,6 +103,8 @@ class ForecastModels:
     meta_has_skill: bool
     xgb_vol_beats_persistence: bool
     residual_std: float
+    vol_gate_source: str = "validation_split"
+    vol_typical_error: float | None = None
 
     @property
     def lookback(self) -> int:
@@ -115,6 +117,8 @@ class ForecastModels:
             data_generated_at=self.manifest.get("data_generated_at"),
             meta_has_skill=self.meta_has_skill,
             xgb_vol_beats_persistence=self.xgb_vol_beats_persistence,
+            xgb_vol_gate_source=self.vol_gate_source,
+            xgb_vol_typical_error=self.vol_typical_error,
             residual_std_20d=self.residual_std,
             prior_mean_return_20d=self.prior_mean_return,
             note=(
@@ -122,6 +126,15 @@ class ForecastModels:
                 "the headline return is the historical train-mean prior, not a model output."
             ),
         )
+
+
+def _vol_typical_error(manifest: dict) -> float | None:
+    """Walk-forward MAE of the served XGBoost vol model, only when its gate is open."""
+    if not manifest.get("xgb_vol_beats_persistence"):
+        return None
+    evidence = (manifest.get("xgb_vol_gate") or {}).get("evidence") or {}
+    mae = evidence.get("mae_xgboost")
+    return float(mae) if mae is not None else None
 
 
 def load_models(models_dir: Path) -> ForecastModels:
@@ -172,6 +185,8 @@ def load_models(models_dir: Path) -> ForecastModels:
         meta_has_skill=bool(manifest["meta_has_skill"]),
         xgb_vol_beats_persistence=bool(manifest["xgb_vol_beats_persistence"]),
         residual_std=float(manifest["residual_std_20d"]),
+        vol_gate_source=str((manifest.get("xgb_vol_gate") or {}).get("source", "validation_split")),
+        vol_typical_error=_vol_typical_error(manifest),
     )
 
 
@@ -221,16 +236,18 @@ def forecast_from_prices(
     warnings: list[str] = []
     if models.meta_has_skill:
         expected, return_source = meta_return, "meta_model"
+        return_reason = "meta_model_has_cv_skill"
     else:
         expected, return_source = models.prior_mean_return, "prior_mean"
+        return_reason = "no_demonstrated_skill_prior_mean"
         warnings.append(
             "Meta-model showed no cross-validated skill over the historical mean; "
             "expected return is the train-mean prior."
         )
     if models.xgb_vol_beats_persistence:
-        vol, vol_source = xgb_vol, "xgboost"
+        vol, vol_source, vol_error = xgb_vol, "xgboost", models.vol_typical_error
     else:
-        vol, vol_source = persistence_vol, "persistence"
+        vol, vol_source, vol_error = persistence_vol, "persistence", None
 
     now = today if today is not None else pd.Timestamp.now().normalize()
     age_days = (now - as_of).days
@@ -246,8 +263,10 @@ def forecast_from_prices(
         expected_return_annualised=expected * TRADING_DAYS_PER_YEAR / HORIZON_DAYS,
         return_interval_95=(expected - half_width, expected + half_width),
         return_source=return_source,
+        return_reason=return_reason,
         volatility_annualised=vol,
         volatility_source=vol_source,
+        volatility_typical_error=vol_error,
         components=ForecastComponents(
             lstm_return=lstm_return,
             lstm_vol=lstm_vol,

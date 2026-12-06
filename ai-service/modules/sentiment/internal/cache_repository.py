@@ -21,6 +21,11 @@ from modules.sentiment.internal.schemas import (
 
 HEADLINES_COLLECTION = "sentiment_headline_scores"
 AGGREGATE_COLLECTION = "sentiment_scores"
+# One immutable snapshot per (ticker, model, UTC day). Sentiment cannot be
+# validated today (about 30 days of headlines), so we start recording a dated
+# history now: it is the only way a future evaluation against returns is possible.
+HISTORY_COLLECTION = "sentiment_history"
+_STORED_EXCLUDE = {"age_days", "stale"}  # computed at read time
 
 
 async def ensure_indexes(db: AsyncIOMotorDatabase) -> None:
@@ -28,6 +33,10 @@ async def ensure_indexes(db: AsyncIOMotorDatabase) -> None:
         [("ticker", ASCENDING), ("link", ASCENDING), ("model_name", ASCENDING)], unique=True
     )
     await db[AGGREGATE_COLLECTION].create_index([("ticker", ASCENDING)], unique=True)
+    await db[HISTORY_COLLECTION].create_index(
+        [("ticker", ASCENDING), ("model_name", ASCENDING), ("snapshot_date", ASCENDING)],
+        unique=True,
+    )
 
 
 async def get_scored_headlines(
@@ -80,8 +89,28 @@ async def upsert_scored_headlines(
 
 async def save_aggregate(db: AsyncIOMotorDatabase, sentiment: TickerSentiment) -> None:
     await db[AGGREGATE_COLLECTION].replace_one(
-        {"ticker": sentiment.ticker}, sentiment.model_dump(), upsert=True
+        {"ticker": sentiment.ticker}, sentiment.model_dump(exclude=_STORED_EXCLUDE), upsert=True
     )
+
+
+async def append_history(db: AsyncIOMotorDatabase, sentiment: TickerSentiment) -> None:
+    """Record today's snapshot; re-running the same day overwrites that day's row."""
+    as_of = sentiment.as_of if sentiment.as_of.tzinfo else sentiment.as_of.replace(tzinfo=timezone.utc)
+    day = as_of.astimezone(timezone.utc).strftime("%Y-%m-%d")
+    await db[HISTORY_COLLECTION].replace_one(
+        {"ticker": sentiment.ticker, "model_name": sentiment.model_name, "snapshot_date": day},
+        {**sentiment.model_dump(exclude=_STORED_EXCLUDE), "snapshot_date": day},
+        upsert=True,
+    )
+
+
+async def get_history(
+    db: AsyncIOMotorDatabase, ticker: str, limit: int = 365
+) -> list[TickerSentiment]:
+    docs = await db[HISTORY_COLLECTION].find(
+        {"ticker": ticker}, projection={"_id": 0, "snapshot_date": 0}
+    ).sort("as_of", -1).limit(limit).to_list(length=None)
+    return [TickerSentiment(**d) for d in reversed(docs)]
 
 
 async def get_aggregate(db: AsyncIOMotorDatabase, ticker: str) -> TickerSentiment | None:

@@ -19,7 +19,11 @@ Exposes:
   fully reverses within days) from a price series and reports each repair.
 """
 from modules.market_data.internal.constants import TICKER_UNIVERSE
-from modules.market_data.internal.data_quality import PriceRepair, repair_price_spikes
+from modules.market_data.internal.data_quality import (
+    PriceRepair,
+    describe_repairs,
+    repair_price_spikes,
+)
 from modules.market_data.internal.router import router
 from modules.market_data.internal.service import get_ohlcv_cached, get_ohlcv_range
 
@@ -29,5 +33,6 @@ __all__ = [
     "get_ohlcv_cached",
     "get_ohlcv_range",
     "repair_price_spikes",
+    "describe_repairs",
     "PriceRepair",
 ]

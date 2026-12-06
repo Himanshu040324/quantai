@@ -1,5 +1,5 @@
 """Step 4.8 tests: Black-Litterman maths and POST /optimize/black-litterman."""
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 import numpy as np
 import pytest
@@ -126,11 +126,11 @@ def test_combine_views_is_precision_weighted():
 
 # ------------------------------------------------------------------ API
 
-def sentiment_doc(ticker, score, n=20, low_sample=False):
+def sentiment_doc(ticker, score, n=20, low_sample=False, age_days=0.0):
     return TickerSentiment(
         ticker=ticker, score=score, raw_mean=score, n_headlines=n, n_positive=0, n_negative=0,
         n_neutral=0, dispersion=0.1, low_sample=low_sample, window_days=30,
-        model_name="stub", as_of=datetime.now(timezone.utc),
+        model_name="stub", as_of=datetime.now(timezone.utc) - timedelta(days=age_days),
     )
 
 
@@ -219,3 +219,56 @@ async def test_forecast_views_stay_off_when_forecaster_has_no_skill(client, db, 
 
 async def test_invalid_risk_lambda_is_422(client, db, bl_env):
     assert (await post_bl(client, lam=0)).status_code == 422
+
+
+async def test_stale_sentiment_gets_no_view(client, db, bl_env):
+    await sent_repo.save_aggregate(db, sentiment_doc("TCS.NS", 0.8, age_days=6))
+    await sent_repo.save_aggregate(db, sentiment_doc("INFY.NS", -0.8))
+    body = (await post_bl(client)).json()
+    assert "stale" in body["skipped_views"]["TCS.NS"]
+    assert {v["ticker"] for v in body["views"]} == {"INFY.NS"}
+
+
+# ------------------------------------------- Step 8.2d: bad-tick repair in the live path
+
+def spiked_ohlcv(ticker_to_spike="TCS.NS", at=200):
+    """The standard fake feed, with a one-day -90% tick that snaps back (a provider glitch)."""
+    base = fake_ohlcv_factory()
+
+    async def fake(db, ticker, years):
+        resp = await base(db, ticker, years)
+        if ticker == ticker_to_spike:
+            bar = resp.bars[at]
+            resp.bars[at] = type(bar)(date=bar.date, adj_close=bar.adj_close * 0.1)
+        return resp
+
+    return fake
+
+
+async def test_corrupt_tick_is_removed_reported_and_does_not_poison_risk(client, db, bl_env, monkeypatch):
+    clean = (await post_bl(client)).json()
+
+    monkeypatch.setattr(opt_service, "get_ohlcv_cached", spiked_ohlcv())
+    spiked = (await post_bl(client)).json()
+
+    assert any("corrupt price tick" in n and "TCS.NS" in n for n in spiked["notes"])
+    assert not any("corrupt price tick" in n for n in clean["notes"])
+    # Without repair a -90% day would multiply TCS variance many times over; with it the
+    # result stays essentially the clean one.
+    assert spiked["expected_variance"] == pytest.approx(clean["expected_variance"], rel=0.05)
+
+
+async def test_genuine_crash_that_does_not_reverse_is_kept(client, db, bl_env, monkeypatch):
+    base = fake_ohlcv_factory()
+
+    async def crash(db, ticker, years):
+        resp = await base(db, ticker, years)
+        if ticker == "TCS.NS":   # a permanent -30% drop is real information, not a glitch
+            for i in range(200, len(resp.bars)):
+                bar = resp.bars[i]
+                resp.bars[i] = type(bar)(date=bar.date, adj_close=bar.adj_close * 0.7)
+        return resp
+
+    monkeypatch.setattr(opt_service, "get_ohlcv_cached", crash)
+    body = (await post_bl(client)).json()
+    assert not any("corrupt price tick" in n for n in body["notes"])

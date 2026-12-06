@@ -16,7 +16,13 @@ import pandas as pd
 from motor.motor_asyncio import AsyncIOMotorDatabase
 
 from modules.forecasting import forecast_tickers, get_forecast_models
-from modules.market_data import TICKER_UNIVERSE, get_ohlcv_cached
+from modules.market_data import (
+    TICKER_UNIVERSE,
+    PriceRepair,
+    describe_repairs,
+    get_ohlcv_cached,
+    repair_price_spikes,
+)
 from modules.optimization.internal.black_litterman import (
     View,
     combine_views,
@@ -75,17 +81,22 @@ class ReturnAssumptions:
     excluded_tickers: list[str]
 
 
-async def _get_aligned_stats(db: AsyncIOMotorDatabase, years: int):
+async def _get_aligned_stats_ex(db: AsyncIOMotorDatabase, years: int):
     """
-    Shared pipeline: fetch cached bars for the universe -> log returns
-    -> align -> annualized mean/covariance. Used by the diagnostic
-    covariance endpoint, the single-point optimizer, and the frontier sweep.
+    Shared pipeline: fetch cached bars for the universe -> remove corrupt provider
+    ticks -> log returns -> align -> annualized mean/covariance inputs.
+
+    The repair is conservative (only a big one-day move that fully reverses within
+    days) and is reported, so a fake -90% day cannot poison the covariance. Returns
+    (aligned returns, excluded tickers, repairs).
     """
     returns_by_ticker = {}
+    repairs: list[PriceRepair] = []
 
     for ticker in TICKER_UNIVERSE:
         response = await get_ohlcv_cached(db, ticker, years)
-        prices = bars_to_price_series(response.bars)
+        prices, found = repair_price_spikes(ticker, bars_to_price_series(response.bars))
+        repairs.extend(found)
         returns_by_ticker[ticker] = price_series_to_log_returns(prices)
         logger.info(
             "Fetched %d bars / %d returns for %s (source=%s)",
@@ -94,9 +105,26 @@ async def _get_aligned_stats(db: AsyncIOMotorDatabase, years: int):
             ticker,
             response.source,
         )
+    if repairs:
+        logger.warning("Removed corrupt price ticks: %s", describe_repairs(repairs))
 
     aligned, excluded = align_returns(returns_by_ticker)
+    return aligned, excluded, repairs
+
+
+async def _get_aligned_stats(db: AsyncIOMotorDatabase, years: int):
+    """Same as `_get_aligned_stats_ex` for callers that do not report repairs."""
+    aligned, excluded, _repairs = await _get_aligned_stats_ex(db, years)
     return aligned, excluded
+
+
+def _repair_note(repairs: list[PriceRepair]) -> list[str]:
+    if not repairs:
+        return []
+    return [
+        f"Data repair: {len(repairs)} corrupt price tick(s) from the data provider were removed "
+        f"before computing risk ({describe_repairs(repairs)})."
+    ]
 
 
 def _to_allocations(included_tickers: list[str], result: SolverResult) -> list[AssetAllocation]:
@@ -249,6 +277,11 @@ async def _collect_views(
             skipped[ticker] = "no sentiment stored (run scripts.score_sentiment)"
         elif s.score is None or s.n_headlines == 0:
             skipped[ticker] = "no headlines in the last 30 days"
+        elif s.stale:
+            skipped[ticker] = (
+                f"sentiment is {s.age_days:.0f} days old: stale "
+                "(refresh with scripts.score_sentiment --refresh-news)"
+            )
         elif s.low_sample or s.n_headlines < MIN_VIEW_HEADLINES:
             skipped[ticker] = f"only {s.n_headlines} headlines: too few for a view"
         else:
@@ -285,7 +318,7 @@ async def _collect_views(
 
 async def get_return_assumptions(db: AsyncIOMotorDatabase, years: int = 5) -> ReturnAssumptions:
     """Black-Litterman posterior returns + covariance for the aligned universe."""
-    aligned, excluded = await _get_aligned_stats(db, years)
+    aligned, excluded, repairs = await _get_aligned_stats_ex(db, years)
     if aligned.empty:
         raise ValueError("No aligned return data available - cannot build return assumptions")
 
@@ -302,7 +335,7 @@ async def get_return_assumptions(db: AsyncIOMotorDatabase, years: int = 5) -> Re
         covariance=cov_matrix,
         historical_mean_returns=historical_mean,
         n_views=len(views),
-        notes=notes,
+        notes=notes + _repair_note(repairs),
         excluded_tickers=excluded,
     )
 
@@ -310,7 +343,7 @@ async def get_return_assumptions(db: AsyncIOMotorDatabase, years: int = 5) -> Re
 async def compute_black_litterman_allocation(
     db: AsyncIOMotorDatabase, risk_lambda: float, years: int = 5
 ) -> BlackLittermanResponse:
-    aligned, excluded = await _get_aligned_stats(db, years)
+    aligned, excluded, repairs = await _get_aligned_stats_ex(db, years)
     if aligned.empty:
         raise ValueError("No aligned return data available — cannot optimize")
 
@@ -354,6 +387,7 @@ async def compute_black_litterman_allocation(
     notes.append(
         "Equilibrium prior uses equal weights as the market portfolio (no market-cap data)."
     )
+    notes.extend(_repair_note(repairs))
 
     return BlackLittermanResponse(
         allocations=_to_allocations(tickers, bl),

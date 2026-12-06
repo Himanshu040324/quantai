@@ -62,6 +62,42 @@ def convert_lstm_state(state: Mapping[str, np.ndarray], num_layers: int) -> dict
     return out
 
 
+def decide_vol_gate(val_beats: bool, walk_forward_report: dict | None) -> dict:
+    """Decide whether the XGBoost volatility forecast is served (vs persistence).
+
+    Default evidence is the single validation split. A walk-forward report may
+    open the gate, but only by passing the pre-registered rule, which is
+    RE-CHECKED here from the report's own numbers (its summary flag is not
+    trusted): the 95% CI of the pooled MAE gain over persistence must exclude 0
+    AND the share of folds won must reach the rule's minimum. Returns the
+    decision plus the evidence that justified it, for the manifest.
+    """
+    if walk_forward_report is None:
+        return {"beats": bool(val_beats), "source": "validation_split", "evidence": None}
+
+    try:
+        ci_low = float(walk_forward_report["mae_gain_ci95"][0])
+        win_fraction = float(walk_forward_report["win_fraction"])
+        min_win = float(walk_forward_report["rule"]["min_win_fraction"])
+        evidence = {
+            "report": "reports/walk_forward_volatility.json",
+            "n_folds": int(walk_forward_report["n_folds"]),
+            "mae_persistence": float(walk_forward_report["mae_persistence"]),
+            "mae_xgboost": float(walk_forward_report["mae_xgboost"]),
+            "mae_gain_ci95": [float(x) for x in walk_forward_report["mae_gain_ci95"]],
+            "win_fraction": win_fraction,
+            "min_win_fraction": min_win,
+        }
+    except (KeyError, TypeError, IndexError, ValueError) as exc:
+        raise ExportError(f"walk-forward report is malformed: {exc!r}") from exc
+
+    passes = ci_low > 0.0 and win_fraction >= min_win
+    if not passes:
+        # Never open the gate on a failing report; keep the stricter validation verdict.
+        return {"beats": bool(val_beats), "source": "validation_split", "evidence": evidence}
+    return {"beats": True, "source": "walk_forward_override", "evidence": evidence}
+
+
 def write_artifacts(
     out_dir: Path,
     lstm_arrays: Mapping[str, np.ndarray],

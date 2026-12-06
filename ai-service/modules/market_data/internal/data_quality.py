@@ -64,3 +64,11 @@ def repair_price_spikes(ticker: str, prices: pd.Series) -> tuple[pd.Series, list
         t += 1
 
     return series[~bad], repairs
+
+
+def describe_repairs(repairs: list[PriceRepair]) -> str:
+    """Human-readable spans, e.g. 'NIFTYBEES.NS 2019-12-19 to 2019-12-20; ...'."""
+    return "; ".join(
+        f"{r.ticker} {r.first_date.date()}" + (f" to {r.last_date.date()}" if r.n_days > 1 else "")
+        for r in repairs
+    )

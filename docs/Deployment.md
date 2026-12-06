@@ -54,6 +54,7 @@ Security properties you get from this setup:
 - **Yahoo Finance from a cloud IP can be rate-limited.** If the first fetch fails, retry after a minute. To avoid doing this live in front of an audience, warm the cache once before a demo: open the dashboard, run the simulation and the backtest.
 - **Groq limits.** On the free tier the daily token cap can be reached. When it is, explanations fall back to the plain computed facts (labelled as such) and the what-if chat shows "Assistant unavailable". Nothing else breaks.
 - **News and sentiment.** Headlines are fetched on demand. FinBERT is not deployed (it needs ~440 MB of model weights and does not fit in 512 MB); sentiment scoring is an offline step (`python -m scripts.score_sentiment`) whose results live in MongoDB.
+- **Sentiment goes stale after 3 days, by design.** Sentiment older than 3 days no longer reflects the news, so Black-Litterman declines to build a view from it (the allocation response lists the ticker under `skipped_views` with the reason) and the API marks it `stale`. Nothing breaks: the allocation falls back to the equilibrium prior for those tickers. To keep sentiment live, run `python -m scripts.score_sentiment --refresh-news` from your own machine against the Atlas database (set `MONGODB_URI` in `ai-service/.env`) at least every 3 days, for example before a demo. Each run also appends a dated snapshot to the `sentiment_history` collection.
 
 ## 5. Verifying a deployment
 

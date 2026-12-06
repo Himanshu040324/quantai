@@ -27,8 +27,12 @@ class TickerForecast(BaseModel):
     expected_return_annualised: float
     return_interval_95: tuple[float, float]
     return_source: Literal["meta_model", "prior_mean"]
+    # Machine-readable reason for the return source, for the UI to explain honestly.
+    return_reason: Literal["meta_model_has_cv_skill", "no_demonstrated_skill_prior_mean"]
     volatility_annualised: float
     volatility_source: Literal["xgboost", "persistence"]
+    # Typical absolute error of the volatility figure (annualised-vol units); None if unmeasured.
+    volatility_typical_error: float | None = None
     components: ForecastComponents
     warnings: list[str] = Field(default_factory=list)
 
@@ -46,6 +50,11 @@ class ModelInfo(BaseModel):
     data_generated_at: str | None
     meta_has_skill: bool
     xgb_vol_beats_persistence: bool
+    # Where the volatility verdict came from: "validation_split" or "walk_forward_override".
+    xgb_vol_gate_source: str = "validation_split"
+    # Walk-forward MAE of the served volatility model, in annualised-vol units
+    # (0.068 = 6.8 vol points). None when the gate is closed.
+    xgb_vol_typical_error: float | None = None
     residual_std_20d: float
     prior_mean_return_20d: float
     note: str

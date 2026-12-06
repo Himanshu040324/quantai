@@ -24,3 +24,7 @@ MIN_HEADLINES = 5         # below this the score is flagged low_sample
 
 # The three labels FinBERT emits; the model's own id2label decides order.
 LABELS = ("positive", "negative", "neutral")
+
+# A stored aggregate older than this no longer reflects the news and is flagged
+# stale; Black-Litterman then declines to build a view from it.
+STALE_AFTER_DAYS = 3.0

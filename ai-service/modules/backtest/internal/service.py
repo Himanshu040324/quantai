@@ -48,7 +48,13 @@ from modules.backtest.internal.schemas import (
     Metrics,
     StrategyResult,
 )
-from modules.market_data import TICKER_UNIVERSE, PriceRepair, get_ohlcv_range, repair_price_spikes
+from modules.market_data import (
+    TICKER_UNIVERSE,
+    PriceRepair,
+    describe_repairs,
+    get_ohlcv_range,
+    repair_price_spikes,
+)
 from modules.optimization import point_in_time_weights
 
 logger = logging.getLogger("quantai.backtest.service")
@@ -95,10 +101,7 @@ async def _load_prices(
 def _repair_notes(repairs: list[PriceRepair]) -> list[str]:
     if not repairs:
         return ["Data check: no corrupt price ticks were found in the price history."]
-    spans = "; ".join(
-        f"{r.ticker} {r.first_date.date()}" + (f" to {r.last_date.date()}" if r.n_days > 1 else "")
-        for r in repairs
-    )
+    spans = describe_repairs(repairs)
     return [
         f"Data repair: {len(repairs)} corrupt price tick(s) from the data provider were removed "
         f"(a one-day move of 10%+ that fully reversed within 5 sessions): {spans}. Left in, one "

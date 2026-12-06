@@ -1,7 +1,9 @@
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timezone
 
-from pydantic import BaseModel
+from pydantic import BaseModel, computed_field
+
+from modules.sentiment.internal.constants import STALE_AFTER_DAYS
 
 
 @dataclass(frozen=True)
@@ -51,7 +53,25 @@ class TickerSentiment(BaseModel):
     model_name: str
     as_of: datetime
 
+    @computed_field  # derived at read time, never stored (it would go out of date)
+    @property
+    def age_days(self) -> float:
+        as_of = self.as_of if self.as_of.tzinfo else self.as_of.replace(tzinfo=timezone.utc)
+        return round(max((datetime.now(timezone.utc) - as_of).total_seconds(), 0.0) / 86400, 2)
+
+    @computed_field
+    @property
+    def stale(self) -> bool:
+        return self.age_days > STALE_AFTER_DAYS
+
 
 class SentimentUniverseResponse(BaseModel):
     count: int
     results: list[TickerSentiment]
+
+
+class SentimentHistoryResponse(BaseModel):
+    ticker: str
+    count: int
+    # One snapshot per day, oldest first.
+    snapshots: list[TickerSentiment]
