@@ -233,6 +233,72 @@ describe('Phase 7 gateway route: POST /backtest', () => {
 });
 
 
+describe('Phase 8 gateway routes: sentiment and forecast', () => {
+  const get = (token, path) =>
+    request(app).get(`/api/ai-gateway${path}`).set('Authorization', `Bearer ${token}`);
+
+  test.each([
+    ['get', '/sentiment'],
+    ['get', '/sentiment/AAPL'],
+    ['get', '/sentiment/AAPL/history'],
+    ['get', '/sentiment/AAPL/headlines'],
+    ['get', '/forecast/model'],
+    ['post', '/forecast'],
+  ])('%s %s requires authentication and never reaches ai-service without it', async (m, path) => {
+    const res = await request(app)[m](`/api/ai-gateway${path}`);
+    expect(res.status).toBe(401);
+    expect(global.fetch).not.toHaveBeenCalled();
+  });
+
+  test('sentiment routes map to the matching ai-service paths', async () => {
+    const token = await signupToken();
+    await get(token, '/sentiment');
+    await get(token, '/sentiment/HDFCBANK.NS');
+    await get(token, '/sentiment/HDFCBANK.NS/history');
+    await get(token, '/sentiment/HDFCBANK.NS/headlines?limit=5');
+    await get(token, '/forecast/model');
+    expect(calls.map((c) => new URL(c.url).pathname)).toEqual([
+      '/sentiment',
+      '/sentiment/HDFCBANK.NS',
+      '/sentiment/HDFCBANK.NS/history',
+      '/sentiment/HDFCBANK.NS/headlines',
+      '/forecast/model',
+    ]);
+  });
+
+  test('a path-traversal ticker is encoded, not interpreted', async () => {
+    const token = await signupToken();
+    await get(token, '/sentiment/..%2F..%2Fadmin');
+    expect(new URL(calls[0].url).pathname).toBe('/sentiment/..%2F..%2Fadmin');
+  });
+
+  test('POST /forecast forwards only tickers and years', async () => {
+    const token = await signupToken();
+    await request(app)
+      .post('/api/ai-gateway/forecast')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ tickers: ['AAPL', 7], years: 3, evil: 'x', risk_lambda: 0.0001 });
+    expect(JSON.parse(calls[0].options.body)).toEqual({ tickers: ['AAPL', '7'], years: 3 });
+  });
+
+  test('relays ai-service errors (unknown ticker) unchanged', async () => {
+    global.fetch = jest.fn(async () => ({ status: 400, json: async () => ({ detail: 'not in universe' }) }));
+    const token = await signupToken();
+    const res = await get(token, '/sentiment/NOPE');
+    expect(res.status).toBe(400);
+    expect(res.body).toEqual({ detail: 'not in universe' });
+  });
+
+  test('a down ai-service surfaces as 502, not a crash', async () => {
+    global.fetch = jest.fn(async () => {
+      throw new Error('connect ECONNREFUSED');
+    });
+    const token = await signupToken();
+    expect((await get(token, '/sentiment')).status).toBe(502);
+  });
+});
+
+
 describe('service-to-service secret', () => {
   test('is sent as X-Internal-Key only when configured', async () => {
     const env = require('../src/shared/env');

@@ -9,6 +9,7 @@ from motor.motor_asyncio import AsyncIOMotorDatabase
 from modules.news import NEWS_UNIVERSE
 from modules.sentiment.internal import cache_repository
 from modules.sentiment.internal.schemas import (
+    HeadlinesResponse,
     SentimentHistoryResponse,
     SentimentUniverseResponse,
     TickerSentiment,
@@ -40,6 +41,29 @@ async def get_ticker_sentiment_history(
         raise HTTPException(status_code=400, detail=f"'{ticker}' is not in the supported universe")
     snapshots = await cache_repository.get_history(db, ticker)
     return SentimentHistoryResponse(ticker=ticker, count=len(snapshots), snapshots=snapshots)
+
+
+@router.get("/{ticker}/headlines", response_model=HeadlinesResponse)
+async def get_ticker_headlines(
+    ticker: str, limit: int = 15, db: AsyncIOMotorDatabase = Depends(get_database)
+):
+    """The newest scored headlines behind a ticker's sentiment, with FinBERT's label for each."""
+    ticker = ticker.upper()
+    if ticker not in NEWS_UNIVERSE:
+        raise HTTPException(status_code=400, detail=f"'{ticker}' is not in the supported universe")
+    aggregate = await cache_repository.get_aggregate(db, ticker)
+    if aggregate is None:
+        raise HTTPException(
+            status_code=404,
+            detail=f"No sentiment stored for {ticker}. Run: python -m scripts.score_sentiment",
+        )
+    limit = max(1, min(limit, 50))
+    headlines = await cache_repository.get_recent_headline_scores(
+        db, ticker, aggregate.model_name, aggregate.window_days, limit
+    )
+    return HeadlinesResponse(
+        ticker=ticker, model_name=aggregate.model_name, count=len(headlines), headlines=headlines
+    )
 
 
 @router.get("/{ticker}", response_model=TickerSentiment)

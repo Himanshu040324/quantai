@@ -46,6 +46,7 @@ export default function BlackLittermanDetails({ data }) {
                   <Th right>Prior</Th>
                   <Th right>View</Th>
                   <Th right>Posterior</Th>
+                  <Th right>Confidence</Th>
                 </tr>
               </thead>
               <tbody>
@@ -59,6 +60,12 @@ export default function BlackLittermanDetails({ data }) {
                     <td className="px-3 py-2 text-right text-text-muted">{pct(v.prior_return)}</td>
                     <td className="px-3 py-2 text-right text-text-muted">{pct(v.view_return)}</td>
                     <td className="px-3 py-2 text-right text-text-main">{pct(v.posterior_return)}</td>
+                    <td
+                      className="px-3 py-2 text-right text-text-muted"
+                      title="The view's own uncertainty (annual return). Smaller means the view is trusted more."
+                    >
+                      ±{pct(v.view_std)}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -66,9 +73,16 @@ export default function BlackLittermanDetails({ data }) {
           </div>
         )}
         {skippedEntries.length > 0 && (
-          <p className="mt-3 text-xs text-warning">
-            No view: {skippedEntries.map(([t, why]) => `${t} (${why})`).join('; ')}
-          </p>
+          <div className="mt-3 text-xs text-warning">
+            <p className="mb-1 font-medium">No sentiment view for {skippedEntries.length} asset{skippedEntries.length === 1 ? '' : 's'} (their weight follows the equilibrium prior):</p>
+            <ul className="list-disc space-y-0.5 pl-5">
+              {skippedEntries.map(([t, why]) => (
+                <li key={t}>
+                  <span className="font-medium">{t}</span>: {why}
+                </li>
+              ))}
+            </ul>
+          </div>
         )}
       </div>
 

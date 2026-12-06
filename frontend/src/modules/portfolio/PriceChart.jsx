@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { TICKER_UNIVERSE } from './internal/tickerUniverse';
 import { useOhlcv } from './internal/useOhlcv';
+import FundamentalsCard from './FundamentalsCard';
 
 function formatDate(isoDate) {
   return new Date(isoDate).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
@@ -92,6 +93,8 @@ export default function PriceChart() {
       <p className="mt-2 text-xs text-text-muted">
         1-year daily close price, served from QuantAI's cached market data pipeline.
       </p>
+
+      <FundamentalsCard ticker={selectedTicker} />
     </div>
   );
 }

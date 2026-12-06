@@ -159,4 +159,27 @@ describeLive('end-to-end user journey (live stack)', () => {
     }
     expect(res.body.comparisons).toHaveLength(3);
   }, 200000);
+
+  test('sentiment is reachable through the gateway, with a staleness flag per ticker', async () => {
+    const res = await api('GET', '/api/ai-gateway/sentiment');
+    expect(res.status).toBe(200);
+    expect(res.body.count).toBeGreaterThan(0);
+    for (const r of res.body.results) expect(typeof r.stale).toBe('boolean');
+    expect((await api('GET', '/api/ai-gateway/sentiment/NOPE')).status).toBe(400);
+  }, 30000);
+
+  test('forecast labels what it is: honest return source and a measured volatility error', async () => {
+    const res = await api('POST', '/api/ai-gateway/forecast', { tickers: ['AAPL', 'TCS.NS'] });
+    expect(res.status).toBe(200);
+    expect(res.body.model.xgb_vol_gate_source).toBeDefined();
+    const ok = res.body.results.filter((r) => r.status === 'ok');
+    expect(ok.length).toBe(2);
+    for (const r of ok) {
+      expect(['meta_model', 'prior_mean']).toContain(r.forecast.return_source);
+      expect(r.forecast.return_reason).toBeDefined();
+      if (r.forecast.volatility_source === 'xgboost') {
+        expect(r.forecast.volatility_typical_error).toBeGreaterThan(0);
+      }
+    }
+  }, 90000);
 });

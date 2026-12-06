@@ -252,7 +252,77 @@ async function runBacktest(req, res, next) {
   }
 }
 
+// Phase 8 — ML outputs (FinBERT sentiment, volatility/return forecasts). All read-only:
+// scores are produced offline and stored, so none of these runs a model on the request path
+// except the lightweight NumPy/XGBoost forecast.
+async function getSentimentUniverse(req, res, next) {
+  try {
+    relay(res, await proxyRequest('GET', '/sentiment'));
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function getTickerSentiment(req, res, next) {
+  try {
+    const { ticker } = req.params;
+    relay(res, await proxyRequest('GET', `/sentiment/${encodeURIComponent(ticker)}`));
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function getTickerSentimentHistory(req, res, next) {
+  try {
+    const { ticker } = req.params;
+    relay(res, await proxyRequest('GET', `/sentiment/${encodeURIComponent(ticker)}/history`));
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function getTickerHeadlines(req, res, next) {
+  try {
+    const { ticker } = req.params;
+    relay(
+      res,
+      await proxyRequest('GET', `/sentiment/${encodeURIComponent(ticker)}/headlines`, {
+        query: { limit: req.query.limit },
+      }),
+    );
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function getForecastModelInfo(req, res, next) {
+  try {
+    relay(res, await proxyRequest('GET', '/forecast/model'));
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function getForecasts(req, res, next) {
+  try {
+    // Forward only the two fields ai-service accepts; anything else in the body is dropped.
+    const { tickers, years } = req.body || {};
+    const body = {};
+    if (Array.isArray(tickers)) body.tickers = tickers.slice(0, 20).map(String);
+    if (years !== undefined) body.years = years;
+    relay(res, await proxyRequest('POST', '/forecast', { body, timeoutMs: 60000 }));
+  } catch (err) {
+    next(err);
+  }
+}
+
 module.exports = {
+  getSentimentUniverse,
+  getTickerSentiment,
+  getTickerSentimentHistory,
+  getTickerHeadlines,
+  getForecastModelInfo,
+  getForecasts,
   getOhlcv,
   fetchOhlcvUniverse,
   getFundamentals,

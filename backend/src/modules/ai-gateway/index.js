@@ -23,6 +23,12 @@ const {
   explainAllocation,
   chatWhatIf,
   runBacktest,
+  getSentimentUniverse,
+  getTickerSentiment,
+  getTickerSentimentHistory,
+  getTickerHeadlines,
+  getForecastModelInfo,
+  getForecasts,
 } = require('./internal/aiGatewayController');
 
 const router = express.Router();
@@ -54,5 +60,12 @@ router.post('/explain/allocation', explainAllocation);
 router.post('/chat/what-if', chatWhatIf);
 // Phase 7 — walk-forward backtest of the platform allocation versus benchmarks.
 router.post('/backtest', runBacktest);
+// Phase 8 — ML outputs made reachable from the browser.
+router.get('/sentiment', getSentimentUniverse);
+router.get('/sentiment/:ticker/history', getTickerSentimentHistory);
+router.get('/sentiment/:ticker/headlines', getTickerHeadlines);
+router.get('/sentiment/:ticker', getTickerSentiment);
+router.get('/forecast/model', getForecastModelInfo);
+router.post('/forecast', getForecasts);
 
 module.exports = { router };

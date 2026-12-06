@@ -315,3 +315,26 @@ async def test_score_ticker_appends_history_and_api_exposes_it(client, db):
     assert body["count"] == 1 and body["snapshots"][0]["ticker"] == "AAPL"
     assert body["snapshots"][0]["stale"] is False
     assert (await client.get("/sentiment/NOPE/history")).status_code == 400
+
+
+# ---------- Step 8.4: scored headlines for display ----------
+
+async def test_headlines_route_returns_labelled_newest_first_and_respects_window(db, client):
+    await seed_news(db, "AAPL", ["good news", "bad news", "plain news"], days_ago=1)
+    await score_ticker(db, "AAPL", StubScorer())
+    body = (await client.get("/sentiment/aapl/headlines")).json()
+    assert body["count"] == 3 and body["model_name"] == "stub-finbert"
+    by_title = {h["title"]: h for h in body["headlines"]}
+    assert by_title["good news"]["label"] == "positive" and by_title["good news"]["score"] > 0.5
+    assert by_title["bad news"]["label"] == "negative" and by_title["bad news"]["score"] < -0.5
+    assert by_title["plain news"]["label"] == "neutral"
+    dates = [h["published_at"] for h in body["headlines"]]
+    assert dates == sorted(dates, reverse=True)
+
+    assert (await client.get("/sentiment/aapl/headlines?limit=1")).json()["count"] == 1
+    assert (await client.get("/sentiment/aapl/headlines?limit=9999")).status_code == 200  # clamped
+
+
+async def test_headlines_route_errors(db, client):
+    assert (await client.get("/sentiment/NOPE/headlines")).status_code == 400
+    assert (await client.get("/sentiment/AAPL/headlines")).status_code == 404   # nothing scored yet

@@ -8,13 +8,14 @@ Two collections:
 - sentiment_scores: one doc per ticker holding the latest aggregate —
   this is what the API and the Black-Litterman step read at runtime.
 """
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from motor.motor_asyncio import AsyncIOMotorDatabase
 from pymongo import ASCENDING, UpdateOne
 
 from modules.sentiment.internal.schemas import (
     HeadlinePrediction,
+    HeadlineScore,
     ScoredHeadline,
     TickerSentiment,
 )
@@ -123,3 +124,27 @@ async def get_all_aggregates(db: AsyncIOMotorDatabase) -> list[TickerSentiment]:
         length=None
     )
     return [TickerSentiment(**d) for d in docs]
+
+
+async def get_recent_headline_scores(
+    db: AsyncIOMotorDatabase, ticker: str, model_name: str, window_days: int, limit: int
+) -> list[HeadlineScore]:
+    """Newest-first scored headlines inside the aggregation window."""
+    since = datetime.now(timezone.utc) - timedelta(days=window_days)
+    docs = (
+        await db[HEADLINES_COLLECTION]
+        .find({"ticker": ticker, "model_name": model_name, "published_at": {"$gte": since}})
+        .sort("published_at", -1)
+        .limit(limit)
+        .to_list(length=None)
+    )
+    return [
+        HeadlineScore(
+            title=d["title"],
+            link=d["link"],
+            published_at=d["published_at"],
+            label=d["label"],
+            score=round(d["p_positive"] - d["p_negative"], 4),
+        )
+        for d in docs
+    ]

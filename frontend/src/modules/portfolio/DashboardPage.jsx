@@ -7,6 +7,7 @@ import OptimizationPanel from './OptimizationPanel';
 import ExplainPanel from './ExplainPanel';
 import SimulationPanel from './SimulationPanel';
 import BacktestPanel from './BacktestPanel';
+import MlSignalsPanel from './MlSignalsPanel';
 import ErrorBoundary from '../../lib/ErrorBoundary';
 
 const RISK_LABEL_DISPLAY = {
@@ -70,6 +71,9 @@ export default function DashboardPage() {
 
         <ErrorBoundary name="The price chart">
           <PriceChart />
+        </ErrorBoundary>
+        <ErrorBoundary name="The market signals panel">
+          <MlSignalsPanel />
         </ErrorBoundary>
         <ErrorBoundary name="The optimization panel">
           <OptimizationPanel />

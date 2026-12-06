@@ -75,3 +75,20 @@ class SentimentHistoryResponse(BaseModel):
     count: int
     # One snapshot per day, oldest first.
     snapshots: list[TickerSentiment]
+
+
+class HeadlineScore(BaseModel):
+    """One stored headline with FinBERT's verdict, for display."""
+
+    title: str
+    link: str
+    published_at: datetime
+    label: str          # positive | negative | neutral
+    score: float        # P(positive) - P(negative), in [-1, 1]
+
+
+class HeadlinesResponse(BaseModel):
+    ticker: str
+    model_name: str
+    count: int
+    headlines: list[HeadlineScore]  # newest first
