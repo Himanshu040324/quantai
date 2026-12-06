@@ -180,7 +180,7 @@ async def simulate_portfolio(
 
     stress_tests = [
         await _run_stress_test(db, scenario, weight_by_ticker, request.initial_amount)
-        for scenario in STRESS_SCENARIOS
+        for scenario in (STRESS_SCENARIOS if request.include_stress else ())
     ]
 
     notes = list(ASSUMPTION_NOTES) + assumptions.notes

@@ -4,6 +4,7 @@
 import { useAuth } from '../auth/authContext';
 import PriceChart from './PriceChart';
 import OptimizationPanel from './OptimizationPanel';
+import ExplainPanel from './ExplainPanel';
 import SimulationPanel from './SimulationPanel';
 
 const RISK_LABEL_DISPLAY = {
@@ -67,6 +68,7 @@ export default function DashboardPage() {
 
         <PriceChart />
         <OptimizationPanel />
+        <ExplainPanel />
         <SimulationPanel />
       </div>
     </div>

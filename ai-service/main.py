@@ -7,6 +7,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
+from modules.explainability import router as explainability_router
 from modules.forecasting import forecast_router
 from modules.forecasting import router as forecasting_router
 from modules.market_data import router as market_data_router
@@ -48,6 +49,7 @@ app.include_router(forecasting_router)
 app.include_router(forecast_router)
 app.include_router(sentiment_router)
 app.include_router(simulation_router)
+app.include_router(explainability_router)
 
 
 @app.get("/health")

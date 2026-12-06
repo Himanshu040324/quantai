@@ -194,6 +194,44 @@ async function simulatePortfolio(req, res, next) {
   }
 }
 
+// Phase 6 — explanations and the what-if assistant. The LLM key lives in ai-service only;
+// the browser never sees it. Profile-derived values (risk_lambda, starting capital, horizon)
+// come from the stored user, never from the client.
+async function explainAllocation(req, res, next) {
+  try {
+    const riskLambda = await getRiskLambdaForRequest(req);
+    const result = await proxyRequest('POST', '/explain/allocation', {
+      body: { ticker: req.body?.ticker, risk_lambda: riskLambda, question: req.body?.question },
+      timeoutMs: 90000,
+    });
+    relay(res, result);
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function chatWhatIf(req, res, next) {
+  try {
+    const user = await getAuthenticatedUser(req);
+    const body = req.body || {};
+    const result = await proxyRequest('POST', '/chat/what-if', {
+      body: {
+        message: body.message,
+        history: body.history,
+        allocations: body.allocations,
+        initial_amount: user.capital,
+        monthly_contribution: body.monthly_contribution,
+        target_amount: body.target_amount,
+        horizon_years: user.timeHorizonYears,
+      },
+      timeoutMs: 120000,
+    });
+    relay(res, result);
+  } catch (err) {
+    next(err);
+  }
+}
+
 module.exports = {
   getOhlcv,
   fetchOhlcvUniverse,
@@ -206,4 +244,6 @@ module.exports = {
   getCvarAllocation,
   getBlackLittermanAllocation,
   simulatePortfolio,
+  explainAllocation,
+  chatWhatIf,
 };

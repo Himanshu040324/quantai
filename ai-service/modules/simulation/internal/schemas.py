@@ -30,6 +30,7 @@ class SimulationRequest(BaseModel):
     n_paths: int = Field(default=DEFAULT_PATHS, ge=1_000, le=50_000)
     seed: int = Field(default=DEFAULT_SEED, ge=0, le=2**32 - 1)
     years: int = Field(default=5, gt=0, description="Years of price history used to estimate risk")
+    include_stress: bool = Field(default=True, description="Replay historical crises (needs price history)")
 
     @field_validator("allocations")
     @classmethod

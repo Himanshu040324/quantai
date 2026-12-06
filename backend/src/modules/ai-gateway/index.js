@@ -20,6 +20,8 @@ const {
   getCvarAllocation,
   getBlackLittermanAllocation,
   simulatePortfolio,
+  explainAllocation,
+  chatWhatIf,
 } = require('./internal/aiGatewayController');
 
 const router = express.Router();
@@ -46,5 +48,8 @@ router.post('/optimize/cvar', getCvarAllocation);
 router.post('/optimize/black-litterman', getBlackLittermanAllocation);
 // Phase 5 — Monte Carlo wealth distribution + historical stress tests.
 router.post('/simulate', simulatePortfolio);
+// Phase 6 — Gen AI explanations (grounded in computed numbers) and what-if chat.
+router.post('/explain/allocation', explainAllocation);
+router.post('/chat/what-if', chatWhatIf);
 
 module.exports = { router };

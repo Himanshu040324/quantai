@@ -139,3 +139,60 @@ describe('POST /api/ai-gateway/simulate', () => {
     expect(res.body).toEqual({ detail: 'bad weights' });
   });
 });
+
+describe('Phase 6 gateway routes', () => {
+  async function post(path, token, body) {
+    return request(app).post(path).set('Authorization', `Bearer ${token}`).send(body);
+  }
+
+  test('both routes require authentication and do not reach ai-service without it', async () => {
+    for (const path of ['/api/ai-gateway/explain/allocation', '/api/ai-gateway/chat/what-if']) {
+      const res = await request(app).post(path).send({});
+      expect(res.status).toBe(401);
+    }
+    expect(global.fetch).not.toHaveBeenCalled();
+  });
+
+  test('explain uses the stored risk lambda, ignoring any client value', async () => {
+    const token = await signupToken();
+    await post('/api/ai-gateway/explain/allocation', token, {
+      ticker: 'NVDA',
+      question: 'why so low?',
+      risk_lambda: 0.0001,
+    });
+    expect(calls[0].url).toMatch(/\/explain\/allocation$/);
+    expect(JSON.parse(calls[0].options.body)).toEqual({
+      ticker: 'NVDA',
+      risk_lambda: 2.5,
+      question: 'why so low?',
+    });
+  });
+
+  test('what-if starts from stored capital and horizon, ignoring client-supplied ones', async () => {
+    const token = await signupToken();
+    const allocations = [{ ticker: 'AAPL', weight: 1 }];
+    await post('/api/ai-gateway/chat/what-if', token, {
+      message: 'what if I invest 20,000 a month?',
+      history: [],
+      allocations,
+      monthly_contribution: 1000000,
+      target_amount: 5000000,
+      initial_amount: 1,
+      horizon_years: 99,
+    });
+    const sent = JSON.parse(calls[0].options.body);
+    expect(calls[0].url).toMatch(/\/chat\/what-if$/);
+    expect(sent.initial_amount).toBe(SIGNUP.capital);
+    expect(sent.horizon_years).toBe(SIGNUP.timeHorizonYears);
+    expect(sent.allocations).toEqual(allocations);
+    expect(sent.message).toBe('what if I invest 20,000 a month?');
+  });
+
+  test('relays an assistant-unavailable 503 unchanged', async () => {
+    global.fetch = jest.fn(async () => ({ status: 503, json: async () => ({ detail: 'Assistant unavailable' }) }));
+    const token = await signupToken();
+    const res = await post('/api/ai-gateway/chat/what-if', token, { message: 'hi', allocations: [] });
+    expect(res.status).toBe(503);
+    expect(res.body).toEqual({ detail: 'Assistant unavailable' });
+  });
+});

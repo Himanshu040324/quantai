@@ -10,6 +10,7 @@
 import { useState } from 'react';
 import { useAuth } from '../auth/authContext';
 import StressTestCards from './StressTestCards';
+import WhatIfChat from './WhatIfChat';
 import WealthFanChart from './WealthFanChart';
 import { formatMoney, formatProbability, toMinorUnits } from './internal/money';
 import { useSimulation } from './internal/useSimulation';
@@ -156,6 +157,11 @@ export default function SimulationPanel() {
           </div>
           <StressTestCards scenarios={sim.result.simulation.stress_tests} />
           <Assumptions simulation={sim.result.simulation} />
+          <WhatIfChat
+            allocations={sim.result.allocations}
+            monthlyContribution={sim.result.simulation.monthly_contribution}
+            targetAmount={sim.result.simulation.target_amount ?? undefined}
+          />
         </div>
       )}
     </div>

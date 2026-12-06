@@ -10,8 +10,25 @@ Exposes:
   covariance matrix for the aligned ticker universe. This is the single source of
   return/risk assumptions for downstream Math modules (simulation).
 - `ReturnAssumptions`: the dataclass it returns.
+- `compute_black_litterman_allocation`: the Black-Litterman allocation with its views and
+  weight shifts (the explainability module narrates these numbers).
+- `MAX_SINGLE_ASSET_WEIGHT`: the per-asset cap, so callers can tell when it is binding.
+- `OptimizationError`: raised when the solver cannot find a feasible allocation.
 """
+from modules.optimization.internal.constants import MAX_SINGLE_ASSET_WEIGHT
 from modules.optimization.internal.router import router
-from modules.optimization.internal.service import ReturnAssumptions, get_return_assumptions
+from modules.optimization.internal.solver import OptimizationError
+from modules.optimization.internal.service import (
+    ReturnAssumptions,
+    compute_black_litterman_allocation,
+    get_return_assumptions,
+)
 
-__all__ = ["router", "get_return_assumptions", "ReturnAssumptions"]
+__all__ = [
+    "router",
+    "get_return_assumptions",
+    "ReturnAssumptions",
+    "compute_black_litterman_allocation",
+    "MAX_SINGLE_ASSET_WEIGHT",
+    "OptimizationError",
+]

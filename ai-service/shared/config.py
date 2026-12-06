@@ -13,6 +13,9 @@ class Settings(BaseSettings):
     env: str = "development"
     # Override for the exported-models folder (default: <repo>/models).
     models_dir: str | None = None
+    # Phase 6 LLM (Groq, OpenAI-compatible REST). The key lives server-side only.
+    groq_api_key: str | None = None
+    groq_model: str = "openai/gpt-oss-20b"
 
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8")
 
