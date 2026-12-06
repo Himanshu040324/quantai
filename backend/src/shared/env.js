@@ -33,6 +33,9 @@ const env = {
   // Not required() — has a sane local-dev default so Phase 2 work
   // doesn't force an .env edit just to boot the server. Set explicitly
   // in production/staging .env files where ai-service runs elsewhere.
+  // Shared secret sent to ai-service as X-Internal-Key. Required in production deployments.
+  INTERNAL_API_KEY: process.env.INTERNAL_API_KEY || '',
+
   FASTAPI_BASE_URL: process.env.FASTAPI_BASE_URL || 'http://localhost:8000',
 };
 

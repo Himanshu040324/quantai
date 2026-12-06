@@ -13,6 +13,8 @@ not drag in FastAPI/Motor; this keeps the training code portable to Colab):
 - `build_training_bundle`: cache-backed assembly of the labelled training
   dataset and train-only scaler, used by the export script.
 - `TrainingBundle`: the bundle's type.
+- `walk_forward_volatility`: expanding-window evaluation of the XGBoost volatility model
+  against persistence (Phase 7); price frames in, report dict out.
 """
 from __future__ import annotations
 
@@ -25,6 +27,7 @@ __all__ = [
     "get_forecast_models",
     "build_training_bundle",
     "TrainingBundle",
+    "walk_forward_volatility",
 ]
 
 
@@ -39,6 +42,8 @@ def __getattr__(name: str) -> Any:
         from modules.forecasting.internal.forecast_service import get_models as value
     elif name == "build_training_bundle":
         from modules.forecasting.internal.service import build_training_bundle as value
+    elif name == "walk_forward_volatility":
+        from modules.forecasting.internal.walk_forward import walk_forward_volatility as value
     elif name == "TrainingBundle":
         from modules.forecasting.internal.bundle import TrainingBundle as value
     else:

@@ -31,7 +31,10 @@ const REFRESH_COOKIE_NAME = 'refreshToken';
 const REFRESH_COOKIE_OPTIONS = {
   httpOnly: true,
   secure: env.NODE_ENV === 'production', // requires HTTPS in prod
-  sameSite: 'lax',
+  // In production the frontend (Vercel) and this API (Render) are different sites, so the
+  // browser only sends the refresh cookie on cross-site requests if it is SameSite=None
+  // (which itself requires Secure). Locally both run on localhost, where Lax is enough.
+  sameSite: env.NODE_ENV === 'production' ? 'none' : 'lax',
   maxAge: env.REFRESH_TOKEN_TTL_MS,
   path: '/api/auth', // scope the cookie to auth routes only
 };

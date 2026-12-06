@@ -232,6 +232,26 @@ async function chatWhatIf(req, res, next) {
   }
 }
 
+// Phase 7 — walk-forward backtest. risk_lambda is the stored profile value, never the client's.
+// The estimation window and cost assumption may be varied by the client; ai-service validates them.
+async function runBacktest(req, res, next) {
+  try {
+    const riskLambda = await getRiskLambdaForRequest(req);
+    const body = req.body || {};
+    const result = await proxyRequest('POST', '/backtest', {
+      body: {
+        risk_lambda: riskLambda,
+        lookback_years: body.lookback_years,
+        cost_bps: body.cost_bps,
+      },
+      timeoutMs: 180000, // the first run downloads ~16 years of history for eight tickers
+    });
+    relay(res, result);
+  } catch (err) {
+    next(err);
+  }
+}
+
 module.exports = {
   getOhlcv,
   fetchOhlcvUniverse,
@@ -246,4 +266,5 @@ module.exports = {
   simulatePortfolio,
   explainAllocation,
   chatWhatIf,
+  runBacktest,
 };

@@ -6,6 +6,8 @@ import PriceChart from './PriceChart';
 import OptimizationPanel from './OptimizationPanel';
 import ExplainPanel from './ExplainPanel';
 import SimulationPanel from './SimulationPanel';
+import BacktestPanel from './BacktestPanel';
+import ErrorBoundary from '../../lib/ErrorBoundary';
 
 const RISK_LABEL_DISPLAY = {
   conservative: 'Conservative',
@@ -38,9 +40,9 @@ export default function DashboardPage() {
   const { user, logout } = useAuth();
 
   return (
-    <div className="min-h-screen bg-background px-6 py-8">
+    <div className="min-h-screen bg-background px-4 py-6 sm:px-6 sm:py-8">
       <div className="mx-auto max-w-5xl">
-        <div className="mb-8 flex items-center justify-between">
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h1 className="text-2xl font-semibold text-text-main">Dashboard</h1>
             <p className="text-sm text-text-muted">{user?.email}</p>
@@ -66,10 +68,21 @@ export default function DashboardPage() {
           />
         </div>
 
-        <PriceChart />
-        <OptimizationPanel />
-        <ExplainPanel />
-        <SimulationPanel />
+        <ErrorBoundary name="The price chart">
+          <PriceChart />
+        </ErrorBoundary>
+        <ErrorBoundary name="The optimization panel">
+          <OptimizationPanel />
+        </ErrorBoundary>
+        <ErrorBoundary name="The explanation panel">
+          <ExplainPanel />
+        </ErrorBoundary>
+        <ErrorBoundary name="The simulation panel">
+          <SimulationPanel />
+        </ErrorBoundary>
+        <ErrorBoundary name="The backtest panel">
+          <BacktestPanel />
+        </ErrorBoundary>
       </div>
     </div>
   );

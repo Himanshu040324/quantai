@@ -1,0 +1,255 @@
+"""
+Orchestration for POST /backtest: prices (market_data public contract) -> walk-forward runs of
+four strategies -> metrics + paired bootstrap comparisons.
+
+Strategies (all long-only, 25% single-asset cap where an optimizer is involved, monthly rebalance):
+  platform   - the allocation the app serves: Black-Litterman with no views (equilibrium prior)
+  historical - the Phase 3 Markowitz on the trailing historical mean
+  equal      - 1/N
+  benchmark  - NIFTYBEES.NS bought once and held
+"""
+import logging
+from datetime import date
+
+import numpy as np
+import pandas as pd
+from motor.motor_asyncio import AsyncIOMotorDatabase
+
+from modules.backtest.internal.constants import (
+    BENCHMARK_TICKER,
+    EQUITY_CURVE_BASE,
+    HISTORY_START,
+    MAX_FFILL_DAYS,
+    TRADING_DAYS_PER_YEAR,
+)
+from modules.backtest.internal.engine import (
+    BacktestError,
+    StrategyRun,
+    month_end_dates,
+    run_strategy,
+)
+from modules.backtest.internal.metrics import (
+    annual_volatility,
+    cagr,
+    calendar_year_returns,
+    drawdown_series,
+    max_drawdown,
+    paired_bootstrap_difference,
+    sharpe,
+    sortino,
+    total_return,
+    wealth_curve,
+)
+from modules.backtest.internal.schemas import (
+    BacktestRequest,
+    BacktestResponse,
+    Comparison,
+    CurvePoint,
+    Metrics,
+    StrategyResult,
+)
+from modules.market_data import TICKER_UNIVERSE, PriceRepair, get_ohlcv_range, repair_price_spikes
+from modules.optimization import point_in_time_weights
+
+logger = logging.getLogger("quantai.backtest.service")
+
+NOTES = [
+    "Each month the strategy is rebuilt using only prices up to that day (a rolling estimation "
+    "window) and held until the next month-end. Nothing is fitted on the test period.",
+    "The platform strategy here uses NO sentiment views: headlines exist only for the last ~30 "
+    "days, so sentiment cannot be backtested. The ML return forecaster showed no skill and is "
+    "switched off in production, so this is the allocation the app serves, minus sentiment.",
+    "The ML volatility models are evaluated separately in the walk-forward volatility report; they "
+    "do not drive the allocation (the production gate serves persistence volatility).",
+    "INR and USD assets are combined in one common unit with no currency conversion, matching the "
+    "optimizer and the simulation. Treat absolute numbers as indicative, comparisons as the point.",
+    "The eight assets were chosen today, with hindsight (NVDA, AAPL and MSFT were among the best "
+    "performers of the period), so absolute returns are flattered by selection. This affects every "
+    "strategy that holds them; it does not apply to the Nifty-only benchmark, so that comparison "
+    "favours the platform more than it deserves.",
+    "Transaction costs are a flat charge on turnover. No taxes, slippage or dividends beyond what "
+    "adjusted prices contain. Past performance does not predict future returns.",
+    "Intervals are 95% paired moving-block bootstrap intervals over daily returns. If an interval "
+    "contains zero the strategies are not statistically distinguishable on this sample.",
+]
+
+
+async def _load_prices(
+    db: AsyncIOMotorDatabase, end: date
+) -> tuple[dict[str, pd.Series], list[PriceRepair]]:
+    prices: dict[str, pd.Series] = {}
+    repairs: list[PriceRepair] = []
+    for ticker in TICKER_UNIVERSE:
+        response = await get_ohlcv_range(db, ticker, HISTORY_START, end)
+        if not response.bars:
+            raise BacktestError(f"no price history for {ticker}")
+        raw = pd.Series(
+            [bar.adj_close for bar in response.bars],
+            index=pd.DatetimeIndex([bar.date for bar in response.bars]),
+        ).sort_index()
+        prices[ticker], found = repair_price_spikes(ticker, raw)
+        repairs.extend(found)
+    return prices, repairs
+
+
+def _repair_notes(repairs: list[PriceRepair]) -> list[str]:
+    if not repairs:
+        return ["Data check: no corrupt price ticks were found in the price history."]
+    spans = "; ".join(
+        f"{r.ticker} {r.first_date.date()}" + (f" to {r.last_date.date()}" if r.n_days > 1 else "")
+        for r in repairs
+    )
+    return [
+        f"Data repair: {len(repairs)} corrupt price tick(s) from the data provider were removed "
+        f"(a one-day move of 10%+ that fully reversed within 5 sessions): {spans}. Left in, one "
+        "such tick shows a fake 90% crash and distorts every covariance window containing it."
+    ]
+
+
+def _union_frame(prices: dict[str, pd.Series]) -> pd.DataFrame:
+    """Common calendar; a market holiday carries the last price (a zero return that day)."""
+    frame = pd.DataFrame(prices).sort_index().ffill(limit=MAX_FFILL_DAYS)
+    return frame.dropna(how="any")
+
+
+def _metrics(run: StrategyRun, risk_free: float) -> Metrics:
+    r = run.daily_returns
+    mdd = max_drawdown(r)
+    growth = cagr(r)
+    sh, so = sharpe(r, risk_free), sortino(r, risk_free)
+    steady = run.turnovers[1:]  # first entry is the initial purchase from cash
+    return Metrics(
+        total_return=total_return(r),
+        cagr=growth,
+        annual_volatility=annual_volatility(r),
+        sharpe=None if np.isnan(sh) else sh,
+        sortino=None if np.isnan(so) else so,
+        max_drawdown=mdd,
+        calmar=growth / abs(mdd) if mdd < 0 else None,
+        avg_turnover=float(np.mean(steady)) if steady else 0.0,
+        total_cost_drag=run.cost_drag,
+    )
+
+
+def _curve(run: StrategyRun) -> list[CurvePoint]:
+    r = run.daily_returns
+    wealth = wealth_curve(r) * EQUITY_CURVE_BASE
+    dd = drawdown_series(r)
+    month_ends = pd.Series(r.index, index=r.index).groupby([r.index.year, r.index.month]).last()
+    points = [
+        CurvePoint(date=d.date(), value=float(wealth.loc[d]), drawdown=float(dd.loc[d]))
+        for d in month_ends
+    ]
+    start = r.index[0] - pd.Timedelta(days=1)
+    return [CurvePoint(date=start.date(), value=EQUITY_CURVE_BASE, drawdown=0.0)] + points
+
+
+def _verdict(diff: float, lo: float, hi: float) -> str:
+    if lo > 0:
+        return "better"
+    if hi < 0:
+        return "worse"
+    return "indistinguishable"
+
+
+def _comparison(
+    rec: StrategyRun, other: StrategyRun, other_name: str, risk_free: float
+) -> Comparison:
+    both = pd.concat([rec.daily_returns, other.daily_returns], axis=1, join="inner").dropna()
+    result = paired_bootstrap_difference(both.iloc[:, 0].to_numpy(), both.iloc[:, 1].to_numpy(), risk_free)
+    sh, sh_lo, sh_hi = result["sharpe"]
+    ar, ar_lo, ar_hi = result["annual_return"]
+    verdict = _verdict(sh, sh_lo, sh_hi)
+    wording = {
+        "better": "has a higher Sharpe ratio, and the interval excludes zero",
+        "worse": "has a lower Sharpe ratio, and the interval excludes zero",
+        "indistinguishable": "differs in Sharpe ratio, but the interval includes zero, so the gap "
+        "could be luck",
+    }[verdict]
+    return Comparison(
+        versus_id="",
+        versus_name=other_name,
+        sharpe_difference=sh,
+        sharpe_ci_low=sh_lo,
+        sharpe_ci_high=sh_hi,
+        annual_return_difference=ar,
+        annual_return_ci_low=ar_lo,
+        annual_return_ci_high=ar_hi,
+        verdict=verdict,
+        summary=f"Versus {other_name}, the platform allocation {wording}.",
+    )
+
+
+async def run_backtest(db: AsyncIOMotorDatabase, request: BacktestRequest) -> BacktestResponse:
+    prices, repairs = await _load_prices(db, date.today())
+    if BENCHMARK_TICKER not in prices:
+        raise BacktestError(f"benchmark {BENCHMARK_TICKER} missing from the universe")
+    frame = _union_frame(prices)
+    if frame.empty:
+        raise BacktestError("no common trading history across the universe")
+
+    lookback_days = request.lookback_years * 365
+    first_allowed = frame.index[0] + pd.Timedelta(days=lookback_days)
+    rebalances = month_end_dates(frame.index, first_allowed)
+    if len(rebalances) < 24:
+        raise BacktestError(
+            f"only {len(rebalances)} monthly rebalances available; need at least 24 for a meaningful test"
+        )
+    cost_rate = request.cost_bps / 10_000.0
+    tickers = list(frame.columns)
+
+    def platform(as_of: pd.Timestamp) -> dict[str, float]:
+        return point_in_time_weights(prices, as_of, lookback_days, request.risk_lambda, "equilibrium")
+
+    def historical(as_of: pd.Timestamp) -> dict[str, float]:
+        return point_in_time_weights(prices, as_of, lookback_days, request.risk_lambda, "historical")
+
+    equal = {t: 1.0 / len(tickers) for t in tickers}
+    bench = {t: (1.0 if t == BENCHMARK_TICKER else 0.0) for t in tickers}
+
+    defs = [
+        ("platform", "QuantAI allocation", "Black-Litterman equilibrium prior + your risk level, rebuilt monthly", platform, True, False),
+        ("historical", "Historical-mean Markowitz", "Mean-variance on the trailing average return (the Phase 3 optimizer)", historical, False, False),
+        ("equal", "Equal weight", "1/8 in every asset, rebalanced monthly", lambda _d: equal, False, False),
+        ("benchmark", "Nifty 50 (NIFTYBEES)", "Naive benchmark: bought once, never rebalanced", lambda _d: bench, False, True),
+    ]
+    runs: dict[str, StrategyRun] = {}
+    for sid, name, _desc, fn, _rec, _bm in defs:
+        runs[sid] = run_strategy(name, frame, fn, rebalances, cost_rate)
+        logger.info("backtest %s done: %d days", sid, len(runs[sid].daily_returns))
+
+    strategies = [
+        StrategyResult(
+            id=sid,
+            name=name,
+            description=desc,
+            is_recommended=rec,
+            is_benchmark=bm,
+            metrics=_metrics(runs[sid], request.risk_free_rate),
+            yearly_returns=calendar_year_returns(runs[sid].daily_returns),
+            curve=_curve(runs[sid]),
+        )
+        for sid, name, desc, _fn, rec, bm in defs
+    ]
+
+    comparisons = []
+    for sid, name, *_ in defs[1:]:
+        comp = _comparison(runs["platform"], runs[sid], name, request.risk_free_rate)
+        comp.versus_id = sid
+        comparisons.append(comp)
+
+    returns = runs["platform"].daily_returns
+    return BacktestResponse(
+        start_date=returns.index[0].date(),
+        end_date=returns.index[-1].date(),
+        n_rebalances=len(rebalances),
+        n_days=len(returns),
+        risk_lambda=request.risk_lambda,
+        lookback_years=request.lookback_years,
+        cost_bps=request.cost_bps,
+        risk_free_rate=request.risk_free_rate,
+        tickers=tickers,
+        strategies=strategies,
+        comparisons=comparisons,
+        notes=_repair_notes(repairs) + NOTES,
+    )

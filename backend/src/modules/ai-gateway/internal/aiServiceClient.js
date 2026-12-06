@@ -54,9 +54,11 @@ async function proxyRequest(
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), timeoutMs);
 
-  const fetchOptions = { method, signal: controller.signal };
+  const fetchOptions = { method, signal: controller.signal, headers: {} };
+  // Shared secret so a publicly reachable ai-service only answers this gateway.
+  if (env.INTERNAL_API_KEY) fetchOptions.headers['X-Internal-Key'] = env.INTERNAL_API_KEY;
   if (body !== undefined) {
-    fetchOptions.headers = { 'Content-Type': 'application/json' };
+    fetchOptions.headers['Content-Type'] = 'application/json';
     fetchOptions.body = JSON.stringify(body);
   }
 

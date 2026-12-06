@@ -1,12 +1,16 @@
 // frontend/src/App.jsx
 // REPLACING EXISTING FILE
 
+import { lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './modules/auth/AuthContext.jsx';
 import ProtectedRoute from './modules/auth/ProtectedRoute';
 import LoginPage from './modules/auth/LoginPage';
 import SignupPage from './modules/auth/SignupPage';
-import DashboardPage from './modules/portfolio/DashboardPage';
+import ErrorBoundary from './lib/ErrorBoundary';
+
+// The dashboard pulls in the chart library; load it only once the user is signed in.
+const DashboardPage = lazy(() => import('./modules/portfolio/DashboardPage'));
 
 export default function App() {
   return (
@@ -19,7 +23,13 @@ export default function App() {
             path="/dashboard"
             element={
               <ProtectedRoute>
-                <DashboardPage />
+                <ErrorBoundary name="The dashboard">
+                  <Suspense
+                    fallback={<p className="p-8 text-sm text-text-muted">Loading your dashboard...</p>}
+                  >
+                    <DashboardPage />
+                  </Suspense>
+                </ErrorBoundary>
               </ProtectedRoute>
             }
           />

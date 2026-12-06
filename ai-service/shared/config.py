@@ -17,6 +17,9 @@ class Settings(BaseSettings):
     groq_api_key: str | None = None
     groq_model: str = "openai/gpt-oss-20b"
 
+    # Shared secret the Express gateway sends in X-Internal-Key. Unset = no check (local dev).
+    internal_api_key: str | None = None
+
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8")
 
 

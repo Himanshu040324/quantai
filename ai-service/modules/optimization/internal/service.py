@@ -12,6 +12,7 @@ import logging
 from dataclasses import dataclass
 
 import numpy as np
+import pandas as pd
 from motor.motor_asyncio import AsyncIOMotorDatabase
 
 from modules.forecasting import forecast_tickers, get_forecast_models
@@ -369,3 +370,35 @@ async def compute_black_litterman_allocation(
         notes=notes,
         excluded_tickers=excluded,
     )
+
+
+def point_in_time_weights(
+    prices_by_ticker: dict[str, pd.Series],
+    as_of: pd.Timestamp,
+    lookback_days: int,
+    risk_lambda: float,
+    mode: str,
+) -> dict[str, float]:
+    """Optimal weights using ONLY prices dated on or before `as_of` (walk-forward safe).
+
+    mode "equilibrium": Black-Litterman with no views, i.e. the prior pi = delta*Sigma*w_eq,
+    which is what the live platform serves whenever sentiment views are absent (history of
+    headlines does not exist, so a backtest cannot include them).
+    mode "historical": Markowitz on the trailing sample mean (the Phase 3 optimizer).
+    Estimation reuses the production pipeline: per-ticker log returns, inner-joined, then
+    annualised sample mean/covariance.
+    """
+    if mode not in ("equilibrium", "historical"):
+        raise ValueError(f"unknown mode: {mode}")
+    window_start = as_of - pd.Timedelta(days=lookback_days)
+    returns = {}
+    for ticker, series in prices_by_ticker.items():
+        visible = series[(series.index <= as_of) & (series.index > window_start)].dropna()
+        returns[ticker] = price_series_to_log_returns(visible)
+    aligned, excluded = align_returns(returns)
+    if excluded or aligned.empty or len(aligned) < 30:
+        raise ValueError(f"insufficient history at {as_of.date()} (excluded: {excluded})")
+    historical_mean, covariance = compute_annualized_stats(aligned)
+    mean = equilibrium_returns(covariance) if mode == "equilibrium" else historical_mean
+    result = solve_markowitz(mean, covariance, risk_lambda)
+    return {t: float(w) for t, w in zip(aligned.columns, result.weights)}

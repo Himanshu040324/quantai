@@ -1,0 +1,55 @@
+# Render Blueprint: the two backend services on the free plan.
+# The frontend is deployed separately on Vercel (see frontend/vercel.json).
+# Secrets are marked `sync: false`: Render asks for them in the dashboard and never stores them here.
+# Full walk-through: docs/Deployment.md
+services:
+  - type: web
+    name: quantai-ai
+    runtime: python
+    plan: free
+    rootDir: ai-service
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: ENV
+        value: production
+      - key: MONGODB_DB_NAME
+        value: quantai
+      - key: MONGODB_URI
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GROQ_MODEL
+        value: openai/gpt-oss-20b
+      # Must equal INTERNAL_API_KEY on quantai-api. Generate once, paste into both.
+      - key: INTERNAL_API_KEY
+        sync: false
+
+  - type: web
+    name: quantai-api
+    runtime: node
+    plan: free
+    rootDir: backend
+    buildCommand: npm ci
+    startCommand: node server.js
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      # The public URL of quantai-ai, e.g. https://quantai-ai.onrender.com
+      - key: FASTAPI_BASE_URL
+        sync: false
+      - key: INTERNAL_API_KEY
+        sync: false
+      # The exact Vercel origin, e.g. https://quantai.vercel.app (no trailing slash)
+      - key: CORS_ORIGIN
+        sync: false

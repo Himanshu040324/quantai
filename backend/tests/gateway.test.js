@@ -196,3 +196,60 @@ describe('Phase 6 gateway routes', () => {
     expect(res.body).toEqual({ detail: 'Assistant unavailable' });
   });
 });
+
+
+describe('Phase 7 gateway route: POST /backtest', () => {
+  async function post(token, body) {
+    return request(app)
+      .post('/api/ai-gateway/backtest')
+      .set('Authorization', `Bearer ${token}`)
+      .send(body);
+  }
+
+  test('requires authentication and does not reach ai-service without it', async () => {
+    const res = await request(app).post('/api/ai-gateway/backtest').send({});
+    expect(res.status).toBe(401);
+    expect(global.fetch).not.toHaveBeenCalled();
+  });
+
+  test('uses the stored risk lambda, ignoring a client-supplied one', async () => {
+    const token = await signupToken();
+    await post(token, { risk_lambda: 0.0001, lookback_years: 2, cost_bps: 25 });
+    expect(calls[0].url).toMatch(/\/backtest$/);
+    expect(JSON.parse(calls[0].options.body)).toEqual({
+      risk_lambda: 2.5,
+      lookback_years: 2,
+      cost_bps: 25,
+    });
+  });
+
+  test('relays ai-service validation errors unchanged', async () => {
+    global.fetch = jest.fn(async () => ({ status: 422, json: async () => ({ detail: 'bad window' }) }));
+    const token = await signupToken();
+    const res = await post(token, { lookback_years: 99 });
+    expect(res.status).toBe(422);
+    expect(res.body).toEqual({ detail: 'bad window' });
+  });
+});
+
+
+describe('service-to-service secret', () => {
+  test('is sent as X-Internal-Key only when configured', async () => {
+    const env = require('../src/shared/env');
+    const token = await signupToken();
+    const send = () =>
+      request(app)
+        .post('/api/ai-gateway/backtest')
+        .set('Authorization', `Bearer ${token}`)
+        .send({});
+
+    env.INTERNAL_API_KEY = '';
+    await send();
+    expect(calls.at(-1).options.headers['X-Internal-Key']).toBeUndefined();
+
+    env.INTERNAL_API_KEY = 'shared-secret';
+    await send();
+    expect(calls.at(-1).options.headers['X-Internal-Key']).toBe('shared-secret');
+    env.INTERNAL_API_KEY = '';
+  });
+});

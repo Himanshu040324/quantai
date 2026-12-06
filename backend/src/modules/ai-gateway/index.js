@@ -22,6 +22,7 @@ const {
   simulatePortfolio,
   explainAllocation,
   chatWhatIf,
+  runBacktest,
 } = require('./internal/aiGatewayController');
 
 const router = express.Router();
@@ -51,5 +52,7 @@ router.post('/simulate', simulatePortfolio);
 // Phase 6 — Gen AI explanations (grounded in computed numbers) and what-if chat.
 router.post('/explain/allocation', explainAllocation);
 router.post('/chat/what-if', chatWhatIf);
+// Phase 7 — walk-forward backtest of the platform allocation versus benchmarks.
+router.post('/backtest', runBacktest);
 
 module.exports = { router };

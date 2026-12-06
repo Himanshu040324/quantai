@@ -1,0 +1,353 @@
+{
+  "n_folds": 28,
+  "n_test_samples": 26915,
+  "first_test_date": "2013-03-05",
+  "last_test_date": "2026-10-13",
+  "mae_persistence": 0.08230937532261501,
+  "mae_xgboost": 0.06849496835965357,
+  "mae_gain": 0.013814406962961445,
+  "mae_gain_ci95": [
+    0.01070192182366176,
+    0.018065712921843433
+  ],
+  "relative_gain": 0.1678351574023652,
+  "folds_won": 27,
+  "win_fraction": 0.9642857142857143,
+  "rule": {
+    "min_win_fraction": 0.6,
+    "requires_ci_lower_bound_above_zero": true
+  },
+  "xgboost_beats_persistence": true,
+  "ar1_baseline": {
+    "mae": 0.07254478447765944,
+    "xgboost_mae_gain": 0.0040498161180058745,
+    "xgboost_mae_gain_ci95": [
+      0.00207222602707479,
+      0.005682302137271017
+    ],
+    "folds_xgboost_won": 25,
+    "xgboost_beats_ar1": true
+  },
+  "excluded_tickers": {},
+  "params": {
+    "n_estimators": 600,
+    "learning_rate": 0.03,
+    "max_depth": 3,
+    "seed": 42
+  },
+  "folds": [
+    {
+      "test_start": "2013-03-05",
+      "test_end": "2013-08-28",
+      "n_train_dates": 618,
+      "n_test_samples": 852,
+      "mae_persistence": 0.10651459391866012,
+      "mae_xgboost": 0.0844178498961463,
+      "mae_ar1": 0.08675841658478374,
+      "gain": 0.022096744022513826,
+      "gain_vs_ar1": 0.002340566688637441
+    },
+    {
+      "test_start": "2013-08-29",
+      "test_end": "2014-02-21",
+      "n_train_dates": 725,
+      "n_test_samples": 955,
+      "mae_persistence": 0.07704431030924508,
+      "mae_xgboost": 0.05510668626403346,
+      "mae_ar1": 0.061396796615390985,
+      "gain": 0.021937624045211622,
+      "gain_vs_ar1": 0.006290110351357528
+    },
+    {
+      "test_start": "2014-02-24",
+      "test_end": "2014-08-19",
+      "n_train_dates": 832,
+      "n_test_samples": 966,
+      "mae_persistence": 0.07029445568289212,
+      "mae_xgboost": 0.05645185093864882,
+      "mae_ar1": 0.06212440741925391,
+      "gain": 0.0138426047442433,
+      "gain_vs_ar1": 0.005672556480605086
+    },
+    {
+      "test_start": "2014-08-20",
+      "test_end": "2015-02-12",
+      "n_train_dates": 939,
+      "n_test_samples": 950,
+      "mae_persistence": 0.07218847411638545,
+      "mae_xgboost": 0.049261421368299314,
+      "mae_ar1": 0.05779004486408683,
+      "gain": 0.02292705274808613,
+      "gain_vs_ar1": 0.008528623495787514
+    },
+    {
+      "test_start": "2015-02-13",
+      "test_end": "2015-08-07",
+      "n_train_dates": 1046,
+      "n_test_samples": 967,
+      "mae_persistence": 0.07137514603422473,
+      "mae_xgboost": 0.05876482764256303,
+      "mae_ar1": 0.06084250907485012,
+      "gain": 0.012610318391661705,
+      "gain_vs_ar1": 0.002077681432287093
+    },
+    {
+      "test_start": "2015-08-10",
+      "test_end": "2016-02-02",
+      "n_train_dates": 1153,
+      "n_test_samples": 956,
+      "mae_persistence": 0.08576803132089189,
+      "mae_xgboost": 0.06498531261782776,
+      "mae_ar1": 0.06785355727131313,
+      "gain": 0.020782718703064126,
+      "gain_vs_ar1": 0.002868244653485369
+    },
+    {
+      "test_start": "2016-02-03",
+      "test_end": "2016-07-28",
+      "n_train_dates": 1261,
+      "n_test_samples": 969,
+      "mae_persistence": 0.07465491238225405,
+      "mae_xgboost": 0.054652132022897766,
+      "mae_ar1": 0.05995860524474993,
+      "gain": 0.020002780359356286,
+      "gain_vs_ar1": 0.005306473221852161
+    },
+    {
+      "test_start": "2016-07-29",
+      "test_end": "2017-01-23",
+      "n_train_dates": 1368,
+      "n_test_samples": 966,
+      "mae_persistence": 0.08342542598576272,
+      "mae_xgboost": 0.07006010875939862,
+      "mae_ar1": 0.06700539605718023,
+      "gain": 0.013365317226364096,
+      "gain_vs_ar1": -0.0030547127022183956
+    },
+    {
+      "test_start": "2017-01-24",
+      "test_end": "2017-07-19",
+      "n_train_dates": 1475,
+      "n_test_samples": 969,
+      "mae_persistence": 0.06273719654570573,
+      "mae_xgboost": 0.06040532097074387,
+      "mae_ar1": 0.06346002681568183,
+      "gain": 0.002331875574961853,
+      "gain_vs_ar1": 0.0030547058449379577
+    },
+    {
+      "test_start": "2017-07-20",
+      "test_end": "2018-01-12",
+      "n_train_dates": 1582,
+      "n_test_samples": 979,
+      "mae_persistence": 0.06740455688128966,
+      "mae_xgboost": 0.059927464001715475,
+      "mae_ar1": 0.06509458683057832,
+      "gain": 0.007477092879574182,
+      "gain_vs_ar1": 0.00516712282886285
+    },
+    {
+      "test_start": "2018-01-15",
+      "test_end": "2018-07-10",
+      "n_train_dates": 1689,
+      "n_test_samples": 971,
+      "mae_persistence": 0.0806201023467373,
+      "mae_xgboost": 0.0624522692114663,
+      "mae_ar1": 0.06569462624155886,
+      "gain": 0.018167833135271004,
+      "gain_vs_ar1": 0.0032423570300925617
+    },
+    {
+      "test_start": "2018-07-11",
+      "test_end": "2019-01-03",
+      "n_train_dates": 1796,
+      "n_test_samples": 956,
+      "mae_persistence": 0.09626095201534525,
+      "mae_xgboost": 0.08849994377737214,
+      "mae_ar1": 0.09541666744457307,
+      "gain": 0.007761008237973113,
+      "gain_vs_ar1": 0.006916723667200933
+    },
+    {
+      "test_start": "2019-01-04",
+      "test_end": "2019-07-01",
+      "n_train_dates": 1903,
+      "n_test_samples": 959,
+      "mae_persistence": 0.07129561729320366,
+      "mae_xgboost": 0.05463323577758892,
+      "mae_ar1": 0.05587597346598982,
+      "gain": 0.016662381515614742,
+      "gain_vs_ar1": 0.0012427376884008995
+    },
+    {
+      "test_start": "2019-07-02",
+      "test_end": "2019-12-24",
+      "n_train_dates": 2010,
+      "n_test_samples": 957,
+      "mae_persistence": 0.08914553931938998,
+      "mae_xgboost": 0.06632958064899075,
+      "mae_ar1": 0.0709611775766437,
+      "gain": 0.022815958670399233,
+      "gain_vs_ar1": 0.004631596927652956
+    },
+    {
+      "test_start": "2019-12-26",
+      "test_end": "2020-06-22",
+      "n_train_dates": 2117,
+      "n_test_samples": 969,
+      "mae_persistence": 0.253149772335673,
+      "mae_xgboost": 0.20563940866029085,
+      "mae_ar1": 0.18979898728933656,
+      "gain": 0.04751036367538214,
+      "gain_vs_ar1": -0.01584042137095429
+    },
+    {
+      "test_start": "2020-06-23",
+      "test_end": "2020-12-14",
+      "n_train_dates": 2224,
+      "n_test_samples": 981,
+      "mae_persistence": 0.09944864275801203,
+      "mae_xgboost": 0.08342369801887463,
+      "mae_ar1": 0.0874720463948506,
+      "gain": 0.016024944739137403,
+      "gain_vs_ar1": 0.004048348375975966
+    },
+    {
+      "test_start": "2020-12-15",
+      "test_end": "2021-06-10",
+      "n_train_dates": 2332,
+      "n_test_samples": 966,
+      "mae_persistence": 0.06707234310175798,
+      "mae_xgboost": 0.05663339083161036,
+      "mae_ar1": 0.06159413816698954,
+      "gain": 0.010438952270147621,
+      "gain_vs_ar1": 0.004960747335379177
+    },
+    {
+      "test_start": "2021-06-11",
+      "test_end": "2021-12-03",
+      "n_train_dates": 2439,
+      "n_test_samples": 969,
+      "mae_persistence": 0.05314527940718098,
+      "mae_xgboost": 0.047947775811474656,
+      "mae_ar1": 0.05450517601861929,
+      "gain": 0.005197503595706324,
+      "gain_vs_ar1": 0.006557400207144633
+    },
+    {
+      "test_start": "2021-12-06",
+      "test_end": "2022-05-31",
+      "n_train_dates": 2546,
+      "n_test_samples": 971,
+      "mae_persistence": 0.07738551282334057,
+      "mae_xgboost": 0.07224536855481592,
+      "mae_ar1": 0.09266924841466422,
+      "gain": 0.005140144268524646,
+      "gain_vs_ar1": 0.020423879859848296
+    },
+    {
+      "test_start": "2022-06-01",
+      "test_end": "2022-11-23",
+      "n_train_dates": 2653,
+      "n_test_samples": 969,
+      "mae_persistence": 0.06169627851376347,
+      "mae_xgboost": 0.061838536271776885,
+      "mae_ar1": 0.06984800785174987,
+      "gain": -0.00014225775801341572,
+      "gain_vs_ar1": 0.008009471579972983
+    },
+    {
+      "test_start": "2022-11-24",
+      "test_end": "2023-05-19",
+      "n_train_dates": 2760,
+      "n_test_samples": 963,
+      "mae_persistence": 0.06668094362903756,
+      "mae_xgboost": 0.059107557313740094,
+      "mae_ar1": 0.06740254237320933,
+      "gain": 0.00757338631529747,
+      "gain_vs_ar1": 0.00829498505946924
+    },
+    {
+      "test_start": "2023-05-22",
+      "test_end": "2023-11-13",
+      "n_train_dates": 2867,
+      "n_test_samples": 971,
+      "mae_persistence": 0.06780504302761309,
+      "mae_xgboost": 0.0569412625307583,
+      "mae_ar1": 0.056931161880574115,
+      "gain": 0.01086378049685479,
+      "gain_vs_ar1": -1.0100650184183269e-05
+    },
+    {
+      "test_start": "2023-11-14",
+      "test_end": "2024-05-09",
+      "n_train_dates": 2974,
+      "n_test_samples": 951,
+      "mae_persistence": 0.07172258905797772,
+      "mae_xgboost": 0.06239476398580005,
+      "mae_ar1": 0.06360762514940525,
+      "gain": 0.009327825072177671,
+      "gain_vs_ar1": 0.0012128611636052014
+    },
+    {
+      "test_start": "2024-05-10",
+      "test_end": "2024-11-01",
+      "n_train_dates": 3081,
+      "n_test_samples": 971,
+      "mae_persistence": 0.07725313580064971,
+      "mae_xgboost": 0.06507169752022236,
+      "mae_ar1": 0.07218867322871804,
+      "gain": 0.01218143828042735,
+      "gain_vs_ar1": 0.007116975708495676
+    },
+    {
+      "test_start": "2024-11-04",
+      "test_end": "2025-04-29",
+      "n_train_dates": 3188,
+      "n_test_samples": 955,
+      "mae_persistence": 0.09476800229050775,
+      "mae_xgboost": 0.07842130990005246,
+      "mae_ar1": 0.0870039762553172,
+      "gain": 0.01634669239045529,
+      "gain_vs_ar1": 0.008582666355264737
+    },
+    {
+      "test_start": "2025-04-30",
+      "test_end": "2025-10-22",
+      "n_train_dates": 3295,
+      "n_test_samples": 971,
+      "mae_persistence": 0.0581467741274672,
+      "mae_xgboost": 0.051790268923859226,
+      "mae_ar1": 0.05215474426609334,
+      "gain": 0.006356505203607976,
+      "gain_vs_ar1": 0.0003644753422341121
+    },
+    {
+      "test_start": "2025-10-23",
+      "test_end": "2026-04-20",
+      "n_train_dates": 3403,
+      "n_test_samples": 965,
+      "mae_persistence": 0.07514042749498401,
+      "mae_xgboost": 0.06187649130262602,
+      "mae_ar1": 0.06538306920834881,
+      "gain": 0.013263936192357988,
+      "gain_vs_ar1": 0.003506577905722792
+    },
+    {
+      "test_start": "2026-04-21",
+      "test_end": "2026-10-13",
+      "n_train_dates": 3510,
+      "n_test_samples": 971,
+      "mae_persistence": 0.07518477335385418,
+      "mae_xgboost": 0.06980938257728503,
+      "mae_ar1": 0.07159553196033061,
+      "gain": 0.00537539077656915,
+      "gain_vs_ar1": 0.0017861493830455821
+    }
+  ],
+  "data_repairs": [
+    "NIFTYBEES.NS 2010-02-05..2010-02-05",
+    "NIFTYBEES.NS 2010-10-06..2010-10-06",
+    "NIFTYBEES.NS 2019-12-19..2019-12-20"
+  ]
+}

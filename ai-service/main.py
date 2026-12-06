@@ -7,6 +7,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
+from modules.backtest import router as backtest_router
 from modules.explainability import router as explainability_router
 from modules.forecasting import forecast_router
 from modules.forecasting import router as forecasting_router
@@ -25,6 +26,7 @@ from modules.sentiment import ensure_indexes as ensure_sentiment_indexes
 from modules.sentiment import router as sentiment_router
 from modules.simulation import router as simulation_router
 from shared.db.connection import close_mongo_connection, connect_to_mongo, get_database
+from shared.security import require_internal_key
 
 
 @asynccontextmanager
@@ -41,6 +43,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="QuantAI AI Service", lifespan=lifespan)
+app.middleware("http")(require_internal_key)
 
 app.include_router(market_data_router)
 app.include_router(news_router)
@@ -50,6 +53,7 @@ app.include_router(forecast_router)
 app.include_router(sentiment_router)
 app.include_router(simulation_router)
 app.include_router(explainability_router)
+app.include_router(backtest_router)
 
 
 @app.get("/health")

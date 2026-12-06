@@ -13,6 +13,8 @@ Exposes:
 - `compute_black_litterman_allocation`: the Black-Litterman allocation with its views and
   weight shifts (the explainability module narrates these numbers).
 - `MAX_SINGLE_ASSET_WEIGHT`: the per-asset cap, so callers can tell when it is binding.
+- `point_in_time_weights`: the same allocation logic evaluated on a past date using only data
+  available then (the backtest module's walk-forward hook).
 - `OptimizationError`: raised when the solver cannot find a feasible allocation.
 """
 from modules.optimization.internal.constants import MAX_SINGLE_ASSET_WEIGHT
@@ -22,6 +24,7 @@ from modules.optimization.internal.service import (
     ReturnAssumptions,
     compute_black_litterman_allocation,
     get_return_assumptions,
+    point_in_time_weights,
 )
 
 __all__ = [
@@ -31,4 +34,5 @@ __all__ = [
     "compute_black_litterman_allocation",
     "MAX_SINGLE_ASSET_WEIGHT",
     "OptimizationError",
+    "point_in_time_weights",
 ]
