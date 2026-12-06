@@ -37,6 +37,16 @@ async function getRiskLambdaForRequest(req) {
   return user.riskLambda;
 }
 
+async function getAuthenticatedUser(req) {
+  const user = await findById(req.user.id);
+  if (!user) {
+    const err = new Error('Authenticated user not found.');
+    err.status = 401;
+    throw err;
+  }
+  return user;
+}
+
 async function getOhlcv(req, res, next) {
   try {
     const { ticker } = req.params;
@@ -158,6 +168,32 @@ async function getBlackLittermanAllocation(req, res, next) {
   }
 }
 
+// Phase 5 — Monte Carlo + stress tests. The starting amount is ALWAYS the user's stored
+// capital (never a client-supplied total); the horizon defaults to the stored horizon.
+// Allocations, contribution and target are the what-if inputs the client may vary.
+// Validation of ranges/weights belongs to ai-service, whose 422s are relayed verbatim.
+async function simulatePortfolio(req, res, next) {
+  try {
+    const user = await getAuthenticatedUser(req);
+    const body = req.body || {};
+    const result = await proxyRequest('POST', '/simulate', {
+      body: {
+        allocations: body.allocations,
+        initial_amount: user.capital,
+        monthly_contribution: body.monthly_contribution,
+        target_amount: body.target_amount,
+        horizon_years: body.horizon_years ?? user.timeHorizonYears,
+        n_paths: body.n_paths,
+        seed: body.seed,
+      },
+      timeoutMs: 120000, // first run downloads 2007-2020 history for the stress windows
+    });
+    relay(res, result);
+  } catch (err) {
+    next(err);
+  }
+}
+
 module.exports = {
   getOhlcv,
   fetchOhlcvUniverse,
@@ -169,4 +205,5 @@ module.exports = {
   getEfficientFrontier,
   getCvarAllocation,
   getBlackLittermanAllocation,
+  simulatePortfolio,
 };

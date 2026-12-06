@@ -83,3 +83,59 @@ describe('POST /api/ai-gateway/optimize/black-litterman', () => {
     expect(res.body).toEqual({ detail: 'no data' });
   });
 });
+
+describe('POST /api/ai-gateway/simulate', () => {
+  const allocations = [{ ticker: 'AAPL', weight: 1 }];
+
+  async function simulate(token, body) {
+    return request(app)
+      .post('/api/ai-gateway/simulate')
+      .set('Authorization', `Bearer ${token}`)
+      .send(body);
+  }
+
+  test('rejects unauthenticated requests without calling ai-service', async () => {
+    const res = await request(app).post('/api/ai-gateway/simulate').send({ allocations });
+    expect(res.status).toBe(401);
+    expect(global.fetch).not.toHaveBeenCalled();
+  });
+
+  test('starts from the stored capital and horizon, forwarding the what-if inputs', async () => {
+    const token = await signupToken();
+    const res = await simulate(token, {
+      allocations,
+      monthly_contribution: 2000000,
+      target_amount: 30000000,
+    });
+
+    expect(res.status).toBe(200);
+    expect(calls[0].url).toMatch(/\/simulate$/);
+    expect(JSON.parse(calls[0].options.body)).toEqual({
+      allocations,
+      initial_amount: SIGNUP.capital,
+      monthly_contribution: 2000000,
+      target_amount: 30000000,
+      horizon_years: SIGNUP.timeHorizonYears,
+    });
+  });
+
+  test('never trusts a client-supplied starting amount', async () => {
+    const token = await signupToken();
+    await simulate(token, { allocations, initial_amount: 999999999999 });
+    expect(JSON.parse(calls[0].options.body).initial_amount).toBe(SIGNUP.capital);
+  });
+
+  test('lets the client override the horizon for what-if runs', async () => {
+    const token = await signupToken();
+    await simulate(token, { allocations, horizon_years: 20 });
+    expect(JSON.parse(calls[0].options.body).horizon_years).toBe(20);
+  });
+
+  test('relays ai-service validation errors unchanged', async () => {
+    global.fetch = jest.fn(async () => ({ status: 422, json: async () => ({ detail: 'bad weights' }) }));
+    const token = await signupToken();
+    const res = await simulate(token, { allocations: [] });
+    expect(res.status).toBe(422);
+    expect(res.body).toEqual({ detail: 'bad weights' });
+  });
+});

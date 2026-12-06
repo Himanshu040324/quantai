@@ -11,6 +11,9 @@ from modules.forecasting import forecast_router
 from modules.forecasting import router as forecasting_router
 from modules.market_data import router as market_data_router
 from modules.market_data.internal.cache_repository import ensure_indexes as ensure_ohlcv_indexes
+from modules.market_data.internal.history_repository import (
+    ensure_indexes as ensure_history_indexes,
+)
 from modules.market_data.internal.fundamentals_repository import (
     ensure_indexes as ensure_fundamentals_indexes,
 )
@@ -19,6 +22,7 @@ from modules.news.internal.cache_repository import ensure_indexes as ensure_news
 from modules.optimization import router as optimization_router
 from modules.sentiment import ensure_indexes as ensure_sentiment_indexes
 from modules.sentiment import router as sentiment_router
+from modules.simulation import router as simulation_router
 from shared.db.connection import close_mongo_connection, connect_to_mongo, get_database
 
 
@@ -28,6 +32,7 @@ async def lifespan(app: FastAPI):
     db = get_database()
     await ensure_ohlcv_indexes(db)
     await ensure_fundamentals_indexes(db)
+    await ensure_history_indexes(db)
     await ensure_news_indexes(db)
     await ensure_sentiment_indexes(db)
     yield
@@ -42,6 +47,7 @@ app.include_router(optimization_router)
 app.include_router(forecasting_router)
 app.include_router(forecast_router)
 app.include_router(sentiment_router)
+app.include_router(simulation_router)
 
 
 @app.get("/health")

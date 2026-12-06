@@ -6,6 +6,7 @@ through yf.Ticker() directly. Keeps a future swap to Alpha Vantage
 (the docx's named backup) to a one-file change.
 """
 import logging
+from datetime import date
 
 import pandas as pd
 import yfinance as yf
@@ -48,6 +49,33 @@ def _normalize_ohlcv(ticker: str, df: pd.DataFrame) -> list[OHLCVBar]:
             )
         )
     return bars
+
+
+@retry(
+    stop=stop_after_attempt(3),
+    wait=wait_exponential(multiplier=1, min=2, max=10),
+    reraise=True,
+)
+def _fetch_ohlcv_range_sync(ticker: str, start: date, end: date) -> pd.DataFrame:
+    df = yf.Ticker(ticker).history(
+        start=start.isoformat(), end=end.isoformat(), auto_adjust=False
+    )
+    if df.empty:
+        raise TickerFetchError(f"yfinance returned no data for '{ticker}' in {start}..{end}")
+    return df
+
+
+async def fetch_ohlcv_range(ticker: str, start: date, end: date) -> list[OHLCVBar]:
+    """Daily bars for an explicit [start, end) window (used for historical stress replays)."""
+    try:
+        df = await run_in_threadpool(_fetch_ohlcv_range_sync, ticker, start, end)
+    except TickerFetchError:
+        raise
+    except Exception as exc:
+        logger.warning("yfinance range fetch failed for %s: %s", ticker, exc)
+        raise TickerFetchError(f"Failed to fetch '{ticker}' for {start}..{end}: {exc}") from exc
+
+    return _normalize_ohlcv(ticker, df)
 
 
 async def fetch_ohlcv(ticker: str, years: int = 5) -> list[OHLCVBar]:

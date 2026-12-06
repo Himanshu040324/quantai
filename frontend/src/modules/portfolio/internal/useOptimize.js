@@ -13,7 +13,7 @@
 import { useCallback, useRef, useState } from 'react';
 import apiClient from '../../../lib/apiClient';
 
-const ENDPOINTS = {
+export const OPTIMIZE_ENDPOINTS = {
   markowitz: '/api/ai-gateway/optimize',
   cvar: '/api/ai-gateway/optimize/cvar',
   'black-litterman': '/api/ai-gateway/optimize/black-litterman',
@@ -31,7 +31,7 @@ export function useOptimize() {
   const requestIdRef = useRef(0);
 
   const run = useCallback(async (requestedStrategy) => {
-    const endpoint = ENDPOINTS[requestedStrategy];
+    const endpoint = OPTIMIZE_ENDPOINTS[requestedStrategy];
     if (!endpoint) {
       throw new Error(`Unknown optimization strategy: ${requestedStrategy}`);
     }

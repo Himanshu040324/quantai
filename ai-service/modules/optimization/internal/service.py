@@ -9,6 +9,7 @@ Mirrors market_data/internal/service.py's role — router.py stays a
 thin HTTP layer, this is where the actual pipeline logic lives.
 """
 import logging
+from dataclasses import dataclass
 
 import numpy as np
 from motor.motor_asyncio import AsyncIOMotorDatabase
@@ -53,6 +54,24 @@ from modules.sentiment import get_ticker_sentiment_score
 MIN_VIEW_HEADLINES = 5  # mirrors the sentiment module's low-sample threshold
 
 logger = logging.getLogger("quantai.optimization.service")
+
+
+@dataclass(frozen=True)
+class ReturnAssumptions:
+    """Public output contract consumed by the simulation module.
+
+    expected_returns are the Black-Litterman posterior (annual, arithmetic);
+    covariance is the annualised sample covariance of daily log returns. When no
+    views apply the posterior equals the equilibrium prior - callers should say so.
+    """
+
+    tickers: list[str]
+    expected_returns: np.ndarray
+    covariance: np.ndarray
+    historical_mean_returns: np.ndarray
+    n_views: int
+    notes: list[str]
+    excluded_tickers: list[str]
 
 
 async def _get_aligned_stats(db: AsyncIOMotorDatabase, years: int):
@@ -261,6 +280,30 @@ async def _collect_views(
         notes.append(f"Forecast views unavailable: {exc}")
 
     return combine_views(views), skipped, sentiment_meta, forecast_enabled, notes
+
+
+async def get_return_assumptions(db: AsyncIOMotorDatabase, years: int = 5) -> ReturnAssumptions:
+    """Black-Litterman posterior returns + covariance for the aligned universe."""
+    aligned, excluded = await _get_aligned_stats(db, years)
+    if aligned.empty:
+        raise ValueError("No aligned return data available - cannot build return assumptions")
+
+    historical_mean, cov_matrix = compute_annualized_stats(aligned)
+    tickers = list(aligned.columns)
+    prior = equilibrium_returns(cov_matrix)
+    views, _skipped, _meta, _forecast_enabled, notes = await _collect_views(
+        db, tickers, prior, np.sqrt(np.diag(cov_matrix)), years
+    )
+    posterior = posterior_returns(prior, cov_matrix, views)
+    return ReturnAssumptions(
+        tickers=tickers,
+        expected_returns=posterior,
+        covariance=cov_matrix,
+        historical_mean_returns=historical_mean,
+        n_views=len(views),
+        notes=notes,
+        excluded_tickers=excluded,
+    )
 
 
 async def compute_black_litterman_allocation(

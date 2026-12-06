@@ -19,6 +19,7 @@ const {
   getEfficientFrontier,
   getCvarAllocation,
   getBlackLittermanAllocation,
+  simulatePortfolio,
 } = require('./internal/aiGatewayController');
 
 const router = express.Router();
@@ -43,5 +44,7 @@ router.post('/optimize/cvar', getCvarAllocation);
 // Phase 4.8 — sentiment (and, when it has skill, forecast) views blended
 // with an equilibrium prior.
 router.post('/optimize/black-litterman', getBlackLittermanAllocation);
+// Phase 5 — Monte Carlo wealth distribution + historical stress tests.
+router.post('/simulate', simulatePortfolio);
 
 module.exports = { router };

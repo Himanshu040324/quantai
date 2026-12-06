@@ -40,6 +40,9 @@ from modules.market_data.internal.cache_repository import (
 from modules.market_data.internal.fundamentals_repository import (
     ensure_indexes as ensure_fundamentals_indexes,
 )
+from modules.market_data.internal.history_repository import (
+    ensure_indexes as ensure_history_indexes,
+)
 from modules.news.internal.cache_repository import ensure_indexes as ensure_news_indexes
 from modules.sentiment import ensure_indexes as ensure_sentiment_indexes
 from shared.db.connection import close_mongo_connection, connect_to_mongo, get_database
@@ -63,6 +66,7 @@ async def _db_connection():
 
     await ensure_ohlcv_indexes(db)
     await ensure_fundamentals_indexes(db)
+    await ensure_history_indexes(db)
     await ensure_news_indexes(db)
     await ensure_sentiment_indexes(db)
 

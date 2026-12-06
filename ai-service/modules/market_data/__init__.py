@@ -13,9 +13,11 @@ Exposes:
 - `get_ohlcv_cached`: cache-first OHLCV accessor, re-exported so other
   modules can pull price history without importing internal/service.py
   directly.
+- `get_ohlcv_range`: bars for an explicit historical date window (stress-test
+  replays such as 2008 / COVID), backed by its own immutable cache.
 """
 from modules.market_data.internal.constants import TICKER_UNIVERSE
 from modules.market_data.internal.router import router
-from modules.market_data.internal.service import get_ohlcv_cached
+from modules.market_data.internal.service import get_ohlcv_cached, get_ohlcv_range
 
-__all__ = ["router", "TICKER_UNIVERSE", "get_ohlcv_cached"]
+__all__ = ["router", "TICKER_UNIVERSE", "get_ohlcv_cached", "get_ohlcv_range"]
