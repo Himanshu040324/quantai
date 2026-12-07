@@ -73,3 +73,32 @@ def test_open_gate_exposes_measured_error_band(tmp_path):
     assert f.volatility_source == "xgboost" and f.volatility_typical_error == pytest.approx(0.0685)
     assert f.return_reason == "meta_model_has_cv_skill"
     assert models.info().xgb_vol_gate_source == "walk_forward_override"
+
+
+def _study(ci_low=0.007, win=0.97):
+    return {
+        "first_test_date": "2008-03-05",
+        "last_test_date": "2026-11-05",
+        "volatility": {"comparisons": {"xgboost": {
+            "n_folds": 39, "per_asset": [{}] * 16, "mean_loss_reference": 0.066,
+            "mean_loss_candidate": 0.0565, "gain_ci95": [ci_low, 0.013], "win_fraction": win,
+        }}},
+    }
+
+
+def test_study_report_opens_the_gate_and_records_its_row():
+    d = decide_vol_gate(False, report(), _study())
+    assert d["beats"] is True and d["source"] == "ml_study"
+    assert d["evidence"]["row"] == "volatility.comparisons.xgboost" and d["evidence"]["n_assets"] == 16
+
+
+def test_failing_study_report_never_opens_the_gate():
+    for bad in (_study(ci_low=-0.001), _study(win=0.5)):
+        d = decide_vol_gate(False, report(), bad)
+        assert d["beats"] is False and d["source"] == "validation_split"
+        assert d["evidence"]["passes"] is False
+
+
+def test_malformed_study_report_is_an_error():
+    with pytest.raises(ExportError):
+        decide_vol_gate(False, None, {"volatility": {}})

@@ -15,8 +15,10 @@
       "chosen_penalty": {
         "return_ridge": 10000.0,
         "return_elastic_net": 0.01,
+        "return_xgboost_iterations": 1.0,
         "vol_ridge": 1000.0,
-        "vol_elastic_net": 0.01
+        "vol_elastic_net": 0.01,
+        "vol_xgboost_iterations": 86.0
       }
     },
     {
@@ -29,8 +31,10 @@
       "chosen_penalty": {
         "return_ridge": 10000.0,
         "return_elastic_net": 0.01,
+        "return_xgboost_iterations": 3.0,
         "vol_ridge": 10000.0,
-        "vol_elastic_net": 0.01
+        "vol_elastic_net": 0.01,
+        "vol_xgboost_iterations": 86.0
       }
     },
     {
@@ -43,8 +47,10 @@
       "chosen_penalty": {
         "return_ridge": 10000.0,
         "return_elastic_net": 0.01,
+        "return_xgboost_iterations": 1.0,
         "vol_ridge": 10000.0,
-        "vol_elastic_net": 0.01
+        "vol_elastic_net": 0.01,
+        "vol_xgboost_iterations": 55.0
       }
     },
     {
@@ -57,8 +63,10 @@
       "chosen_penalty": {
         "return_ridge": 10000.0,
         "return_elastic_net": 0.01,
+        "return_xgboost_iterations": 2.0,
         "vol_ridge": 1.0,
-        "vol_elastic_net": 1e-05
+        "vol_elastic_net": 1e-05,
+        "vol_xgboost_iterations": 88.0
       }
     },
     {
@@ -71,8 +79,10 @@
       "chosen_penalty": {
         "return_ridge": 10000.0,
         "return_elastic_net": 0.01,
+        "return_xgboost_iterations": 3.0,
         "vol_ridge": 1.0,
-        "vol_elastic_net": 1e-05
+        "vol_elastic_net": 1e-05,
+        "vol_xgboost_iterations": 293.0
       }
     },
     {
@@ -85,8 +95,10 @@
       "chosen_penalty": {
         "return_ridge": 10000.0,
         "return_elastic_net": 0.01,
+        "return_xgboost_iterations": 0.0,
         "vol_ridge": 1.0,
-        "vol_elastic_net": 1e-05
+        "vol_elastic_net": 1e-05,
+        "vol_xgboost_iterations": 437.0
       }
     },
     {
@@ -99,8 +111,10 @@
       "chosen_penalty": {
         "return_ridge": 10000.0,
         "return_elastic_net": 0.01,
+        "return_xgboost_iterations": 0.0,
         "vol_ridge": 1.0,
-        "vol_elastic_net": 1e-05
+        "vol_elastic_net": 1e-05,
+        "vol_xgboost_iterations": 581.0
       }
     },
     {
@@ -113,8 +127,10 @@
       "chosen_penalty": {
         "return_ridge": 10000.0,
         "return_elastic_net": 0.01,
+        "return_xgboost_iterations": 0.0,
         "vol_ridge": 1.0,
-        "vol_elastic_net": 1e-05
+        "vol_elastic_net": 1e-05,
+        "vol_xgboost_iterations": 580.0
       }
     },
     {
@@ -127,8 +143,10 @@
       "chosen_penalty": {
         "return_ridge": 10000.0,
         "return_elastic_net": 0.01,
+        "return_xgboost_iterations": 33.0,
         "vol_ridge": 1.0,
-        "vol_elastic_net": 1e-05
+        "vol_elastic_net": 1e-05,
+        "vol_xgboost_iterations": 219.0
       }
     },
     {
@@ -141,8 +159,10 @@
       "chosen_penalty": {
         "return_ridge": 10000.0,
         "return_elastic_net": 0.01,
+        "return_xgboost_iterations": 40.0,
         "vol_ridge": 1.0,
-        "vol_elastic_net": 1e-05
+        "vol_elastic_net": 1e-05,
+        "vol_xgboost_iterations": 412.0
       }
     },
     {
@@ -155,8 +175,10 @@
       "chosen_penalty": {
         "return_ridge": 10000.0,
         "return_elastic_net": 0.01,
+        "return_xgboost_iterations": 3.0,
         "vol_ridge": 1.0,
-        "vol_elastic_net": 1e-05
+        "vol_elastic_net": 1e-05,
+        "vol_xgboost_iterations": 587.0
       }
     },
     {
@@ -169,8 +191,10 @@
       "chosen_penalty": {
         "return_ridge": 10000.0,
         "return_elastic_net": 0.01,
+        "return_xgboost_iterations": 29.0,
         "vol_ridge": 1.0,
-        "vol_elastic_net": 1e-05
+        "vol_elastic_net": 1e-05,
+        "vol_xgboost_iterations": 596.0
       }
     },
     {
@@ -183,8 +207,10 @@
       "chosen_penalty": {
         "return_ridge": 10000.0,
         "return_elastic_net": 0.01,
+        "return_xgboost_iterations": 70.0,
         "vol_ridge": 1.0,
-        "vol_elastic_net": 1e-05
+        "vol_elastic_net": 1e-05,
+        "vol_xgboost_iterations": 599.0
       }
     },
     {
@@ -197,8 +223,10 @@
       "chosen_penalty": {
         "return_ridge": 1.0,
         "return_elastic_net": 0.01,
+        "return_xgboost_iterations": 125.0,
         "vol_ridge": 1.0,
-        "vol_elastic_net": 1e-05
+        "vol_elastic_net": 1e-05,
+        "vol_xgboost_iterations": 599.0
       }
     },
     {
@@ -211,8 +239,10 @@
       "chosen_penalty": {
         "return_ridge": 1.0,
         "return_elastic_net": 0.01,
+        "return_xgboost_iterations": 128.0,
         "vol_ridge": 1.0,
-        "vol_elastic_net": 1e-05
+        "vol_elastic_net": 1e-05,
+        "vol_xgboost_iterations": 599.0
       }
     },
     {
@@ -225,8 +255,10 @@
       "chosen_penalty": {
         "return_ridge": 10.0,
         "return_elastic_net": 0.01,
+        "return_xgboost_iterations": 0.0,
         "vol_ridge": 1.0,
-        "vol_elastic_net": 1e-05
+        "vol_elastic_net": 1e-05,
+        "vol_xgboost_iterations": 599.0
       }
     },
     {
@@ -239,8 +271,10 @@
       "chosen_penalty": {
         "return_ridge": 10000.0,
         "return_elastic_net": 0.01,
+        "return_xgboost_iterations": 122.0,
         "vol_ridge": 1.0,
-        "vol_elastic_net": 1e-05
+        "vol_elastic_net": 1e-05,
+        "vol_xgboost_iterations": 599.0
       }
     },
     {
@@ -253,8 +287,10 @@
       "chosen_penalty": {
         "return_ridge": 10000.0,
         "return_elastic_net": 0.001,
+        "return_xgboost_iterations": 393.0,
         "vol_ridge": 1.0,
-        "vol_elastic_net": 1e-05
+        "vol_elastic_net": 1e-05,
+        "vol_xgboost_iterations": 597.0
       }
     },
     {
@@ -267,8 +303,10 @@
       "chosen_penalty": {
         "return_ridge": 10000.0,
         "return_elastic_net": 0.001,
+        "return_xgboost_iterations": 130.0,
         "vol_ridge": 1.0,
-        "vol_elastic_net": 1e-05
+        "vol_elastic_net": 1e-05,
+        "vol_xgboost_iterations": 599.0
       }
     },
     {
@@ -281,8 +319,10 @@
       "chosen_penalty": {
         "return_ridge": 10000.0,
         "return_elastic_net": 0.001,
+        "return_xgboost_iterations": 208.0,
         "vol_ridge": 1.0,
-        "vol_elastic_net": 1e-05
+        "vol_elastic_net": 1e-05,
+        "vol_xgboost_iterations": 599.0
       }
     },
     {
@@ -295,8 +335,10 @@
       "chosen_penalty": {
         "return_ridge": 10000.0,
         "return_elastic_net": 0.001,
+        "return_xgboost_iterations": 355.0,
         "vol_ridge": 1.0,
-        "vol_elastic_net": 1e-05
+        "vol_elastic_net": 1e-05,
+        "vol_xgboost_iterations": 598.0
       }
     },
     {
@@ -309,8 +351,10 @@
       "chosen_penalty": {
         "return_ridge": 10000.0,
         "return_elastic_net": 0.01,
+        "return_xgboost_iterations": 5.0,
         "vol_ridge": 10.0,
-        "vol_elastic_net": 1e-05
+        "vol_elastic_net": 1e-05,
+        "vol_xgboost_iterations": 598.0
       }
     },
     {
@@ -323,8 +367,10 @@
       "chosen_penalty": {
         "return_ridge": 10000.0,
         "return_elastic_net": 0.01,
+        "return_xgboost_iterations": 0.0,
         "vol_ridge": 100.0,
-        "vol_elastic_net": 0.001
+        "vol_elastic_net": 0.001,
+        "vol_xgboost_iterations": 598.0
       }
     },
     {
@@ -337,8 +383,10 @@
       "chosen_penalty": {
         "return_ridge": 10000.0,
         "return_elastic_net": 0.01,
+        "return_xgboost_iterations": 0.0,
         "vol_ridge": 100.0,
-        "vol_elastic_net": 0.001
+        "vol_elastic_net": 0.001,
+        "vol_xgboost_iterations": 589.0
       }
     },
     {
@@ -351,8 +399,10 @@
       "chosen_penalty": {
         "return_ridge": 1000.0,
         "return_elastic_net": 0.0001,
+        "return_xgboost_iterations": 0.0,
         "vol_ridge": 1.0,
-        "vol_elastic_net": 1e-05
+        "vol_elastic_net": 1e-05,
+        "vol_xgboost_iterations": 599.0
       }
     },
     {
@@ -365,8 +415,10 @@
       "chosen_penalty": {
         "return_ridge": 1.0,
         "return_elastic_net": 0.001,
+        "return_xgboost_iterations": 29.0,
         "vol_ridge": 100.0,
-        "vol_elastic_net": 1e-05
+        "vol_elastic_net": 1e-05,
+        "vol_xgboost_iterations": 599.0
       }
     },
     {
@@ -379,8 +431,10 @@
       "chosen_penalty": {
         "return_ridge": 1.0,
         "return_elastic_net": 1e-05,
+        "return_xgboost_iterations": 38.0,
         "vol_ridge": 100.0,
-        "vol_elastic_net": 0.001
+        "vol_elastic_net": 0.001,
+        "vol_xgboost_iterations": 599.0
       }
     },
     {
@@ -393,8 +447,10 @@
       "chosen_penalty": {
         "return_ridge": 1.0,
         "return_elastic_net": 1e-05,
+        "return_xgboost_iterations": 33.0,
         "vol_ridge": 1000.0,
-        "vol_elastic_net": 0.001
+        "vol_elastic_net": 0.001,
+        "vol_xgboost_iterations": 593.0
       }
     },
     {
@@ -407,8 +463,10 @@
       "chosen_penalty": {
         "return_ridge": 1.0,
         "return_elastic_net": 1e-05,
+        "return_xgboost_iterations": 29.0,
         "vol_ridge": 100.0,
-        "vol_elastic_net": 0.001
+        "vol_elastic_net": 0.001,
+        "vol_xgboost_iterations": 586.0
       }
     },
     {
@@ -421,8 +479,10 @@
       "chosen_penalty": {
         "return_ridge": 1.0,
         "return_elastic_net": 0.001,
+        "return_xgboost_iterations": 29.0,
         "vol_ridge": 1000.0,
-        "vol_elastic_net": 0.001
+        "vol_elastic_net": 0.001,
+        "vol_xgboost_iterations": 584.0
       }
     },
     {
@@ -435,8 +495,10 @@
       "chosen_penalty": {
         "return_ridge": 1.0,
         "return_elastic_net": 0.001,
+        "return_xgboost_iterations": 34.0,
         "vol_ridge": 1000.0,
-        "vol_elastic_net": 0.001
+        "vol_elastic_net": 0.001,
+        "vol_xgboost_iterations": 466.0
       }
     },
     {
@@ -449,8 +511,10 @@
       "chosen_penalty": {
         "return_ridge": 10000.0,
         "return_elastic_net": 0.001,
+        "return_xgboost_iterations": 177.0,
         "vol_ridge": 100.0,
-        "vol_elastic_net": 0.0001
+        "vol_elastic_net": 0.0001,
+        "vol_xgboost_iterations": 599.0
       }
     },
     {
@@ -463,8 +527,10 @@
       "chosen_penalty": {
         "return_ridge": 10000.0,
         "return_elastic_net": 0.001,
+        "return_xgboost_iterations": 43.0,
         "vol_ridge": 1.0,
-        "vol_elastic_net": 1e-05
+        "vol_elastic_net": 1e-05,
+        "vol_xgboost_iterations": 524.0
       }
     },
     {
@@ -477,8 +543,10 @@
       "chosen_penalty": {
         "return_ridge": 10000.0,
         "return_elastic_net": 0.001,
+        "return_xgboost_iterations": 43.0,
         "vol_ridge": 1.0,
-        "vol_elastic_net": 1e-05
+        "vol_elastic_net": 1e-05,
+        "vol_xgboost_iterations": 328.0
       }
     },
     {
@@ -491,8 +559,10 @@
       "chosen_penalty": {
         "return_ridge": 10000.0,
         "return_elastic_net": 0.001,
+        "return_xgboost_iterations": 204.0,
         "vol_ridge": 1.0,
-        "vol_elastic_net": 1e-05
+        "vol_elastic_net": 1e-05,
+        "vol_xgboost_iterations": 598.0
       }
     },
     {
@@ -505,8 +575,10 @@
       "chosen_penalty": {
         "return_ridge": 10000.0,
         "return_elastic_net": 0.001,
+        "return_xgboost_iterations": 154.0,
         "vol_ridge": 1.0,
-        "vol_elastic_net": 1e-05
+        "vol_elastic_net": 1e-05,
+        "vol_xgboost_iterations": 599.0
       }
     },
     {
@@ -519,8 +591,10 @@
       "chosen_penalty": {
         "return_ridge": 10000.0,
         "return_elastic_net": 0.001,
+        "return_xgboost_iterations": 101.0,
         "vol_ridge": 1.0,
-        "vol_elastic_net": 1e-05
+        "vol_elastic_net": 1e-05,
+        "vol_xgboost_iterations": 599.0
       }
     },
     {
@@ -533,8 +607,10 @@
       "chosen_penalty": {
         "return_ridge": 1.0,
         "return_elastic_net": 0.001,
+        "return_xgboost_iterations": 28.0,
         "vol_ridge": 1.0,
-        "vol_elastic_net": 1e-05
+        "vol_elastic_net": 1e-05,
+        "vol_xgboost_iterations": 599.0
       }
     },
     {
@@ -547,8 +623,10 @@
       "chosen_penalty": {
         "return_ridge": 100.0,
         "return_elastic_net": 0.0001,
+        "return_xgboost_iterations": 21.0,
         "vol_ridge": 1.0,
-        "vol_elastic_net": 1e-05
+        "vol_elastic_net": 1e-05,
+        "vol_xgboost_iterations": 598.0
       }
     }
   ],
@@ -1016,6 +1094,314 @@
           }
         ],
         "assets_significant_after_holm": 0
+      },
+      "xgboost": {
+        "candidate": "xgboost",
+        "reference": "hist_mean",
+        "loss": "squared",
+        "n_rows": 74283,
+        "n_dates": 4837,
+        "mean_loss_reference": 0.004544739725574103,
+        "mean_loss_candidate": 0.004483357323897216,
+        "mean_gain": 6.138240167688774e-05,
+        "relative_gain": 0.013506252367209821,
+        "gain_ci95": [
+          2.3192873157895678e-05,
+          9.695924772587821e-05
+        ],
+        "dm_statistic": 3.0374070952132906,
+        "dm_p_value": 0.0011994801407044697,
+        "n_folds": 39,
+        "folds_won": 25,
+        "win_fraction": 0.6410256410256411,
+        "oos_r2_vs_reference": 0.013506252367209703,
+        "direction_accuracy": 0.5750171640886879,
+        "base_rate_up": 0.5754479490596772,
+        "per_asset": [
+          {
+            "ticker": "EEM",
+            "n": 4699,
+            "mean_gain": -5.688096193102569e-05,
+            "p_value": 0.9653709577380915,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "EFA",
+            "n": 4699,
+            "mean_gain": -7.386847015014823e-05,
+            "p_value": 0.9145906415886755,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "GLD",
+            "n": 4699,
+            "mean_gain": 1.412533852487763e-05,
+            "p_value": 0.20727014404921762,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "HDFCBANK.NS",
+            "n": 4601,
+            "mean_gain": 5.463787527779632e-05,
+            "p_value": 0.1550537783639729,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "HINDUNILVR.NS",
+            "n": 4601,
+            "mean_gain": 2.1446602617243853e-05,
+            "p_value": 0.2847096009535565,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "ICICIBANK.NS",
+            "n": 4601,
+            "mean_gain": 0.00016717446273502342,
+            "p_value": 0.018318302479606894,
+            "p_value_holm": 0.2747745371941034,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "IEF",
+            "n": 4699,
+            "mean_gain": -5.9916295656270415e-05,
+            "p_value": 0.9998379836758255,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "INFY.NS",
+            "n": 4601,
+            "mean_gain": -2.514136846199882e-08,
+            "p_value": 0.5002489382006111,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "ITC.NS",
+            "n": 4601,
+            "mean_gain": 4.729051472100266e-05,
+            "p_value": 0.1571730175591379,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "LT.NS",
+            "n": 4601,
+            "mean_gain": 0.00042896379402768977,
+            "p_value": 0.02501347338879858,
+            "p_value_holm": 0.35018862744318013,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "QQQ",
+            "n": 4699,
+            "mean_gain": -4.751835218662153e-05,
+            "p_value": 0.8050850963431215,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "RELIANCE.NS",
+            "n": 4601,
+            "mean_gain": 0.0004786044480622865,
+            "p_value": 0.008315191328966428,
+            "p_value_holm": 0.13304306126346285,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "SPY",
+            "n": 4699,
+            "mean_gain": -4.016902197660252e-05,
+            "p_value": 0.7669687371067994,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "TCS.NS",
+            "n": 4601,
+            "mean_gain": 6.599726504995072e-05,
+            "p_value": 0.17588919636599973,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "TLT",
+            "n": 4699,
+            "mean_gain": -5.325344389136461e-05,
+            "p_value": 0.93143670353527,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "^BSESN",
+            "n": 4582,
+            "mean_gain": 5.1382773838465377e-05,
+            "p_value": 0.030556773470785822,
+            "p_value_holm": 0.3972380551202157,
+            "significant_after_holm": false
+          }
+        ],
+        "assets_significant_after_holm": 0
+      },
+      "ensemble": {
+        "candidate": "ensemble",
+        "reference": "hist_mean",
+        "loss": "squared",
+        "n_rows": 74283,
+        "n_dates": 4837,
+        "mean_loss_reference": 0.004544739725574103,
+        "mean_loss_candidate": 0.004509384760333623,
+        "mean_gain": 3.535496524048065e-05,
+        "relative_gain": 0.00777931573100471,
+        "gain_ci95": [
+          -1.7245774667116184e-06,
+          7.233026933345557e-05
+        ],
+        "dm_statistic": 1.788348330646718,
+        "dm_p_value": 0.03689120352231688,
+        "n_folds": 39,
+        "folds_won": 25,
+        "win_fraction": 0.6410256410256411,
+        "oos_r2_vs_reference": 0.0077793157310044325,
+        "direction_accuracy": 0.5752729426652128,
+        "base_rate_up": 0.5754479490596772,
+        "per_asset": [
+          {
+            "ticker": "EEM",
+            "n": 4699,
+            "mean_gain": -0.00010855079614972244,
+            "p_value": 0.9713683785149516,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "EFA",
+            "n": 4699,
+            "mean_gain": -0.00010881757189048017,
+            "p_value": 0.9434682560875756,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "GLD",
+            "n": 4699,
+            "mean_gain": 1.2858016874296102e-06,
+            "p_value": 0.4739807165101852,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "HDFCBANK.NS",
+            "n": 4601,
+            "mean_gain": 3.7201664731813476e-05,
+            "p_value": 0.22352814484948266,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "HINDUNILVR.NS",
+            "n": 4601,
+            "mean_gain": 1.9035977992580407e-05,
+            "p_value": 0.3001076091015775,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "ICICIBANK.NS",
+            "n": 4601,
+            "mean_gain": 8.619144748855595e-05,
+            "p_value": 0.01853346097554462,
+            "p_value_holm": 0.27800191463316926,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "IEF",
+            "n": 4699,
+            "mean_gain": -6.783638422983987e-05,
+            "p_value": 0.9999814704600827,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "INFY.NS",
+            "n": 4601,
+            "mean_gain": -1.6509185313560708e-05,
+            "p_value": 0.6394949170506712,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "ITC.NS",
+            "n": 4601,
+            "mean_gain": 5.627531661931904e-05,
+            "p_value": 0.0906262842096985,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "LT.NS",
+            "n": 4601,
+            "mean_gain": 0.0003608818509026623,
+            "p_value": 0.038677507005093696,
+            "p_value_holm": 0.5414850980713117,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "QQQ",
+            "n": 4699,
+            "mean_gain": -5.3986749837330005e-05,
+            "p_value": 0.7917657528203325,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "RELIANCE.NS",
+            "n": 4601,
+            "mean_gain": 0.00044316950918156295,
+            "p_value": 0.006713447950363416,
+            "p_value_holm": 0.10741516720581466,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "SPY",
+            "n": 4699,
+            "mean_gain": -5.757926120925019e-05,
+            "p_value": 0.8058622283574081,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "TCS.NS",
+            "n": 4601,
+            "mean_gain": 3.0880068900289915e-05,
+            "p_value": 0.35259479625613066,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "TLT",
+            "n": 4699,
+            "mean_gain": -6.345307678258179e-05,
+            "p_value": 0.9623506698715854,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "^BSESN",
+            "n": 4582,
+            "mean_gain": 2.248428775430456e-05,
+            "p_value": 0.1647136844192461,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          }
+        ],
+        "assets_significant_after_holm": 0
       }
     },
     "skill_verdicts": {
@@ -1038,6 +1424,836 @@
         },
         "bonferroni_threshold": 0.01,
         "has_skill": false
+      },
+      "xgboost": {
+        "criteria": {
+          "oos_r2_above_zero": true,
+          "bootstrap_ci_lower_above_zero": true,
+          "dm_p_below_bonferroni": true,
+          "wins_at_least_60pct_of_folds": true
+        },
+        "bonferroni_threshold": 0.01,
+        "has_skill": true
+      },
+      "ensemble": {
+        "criteria": {
+          "oos_r2_above_zero": true,
+          "bootstrap_ci_lower_above_zero": false,
+          "dm_p_below_bonferroni": false,
+          "wins_at_least_60pct_of_folds": true
+        },
+        "bonferroni_threshold": 0.01,
+        "has_skill": false
+      }
+    },
+    "secondary_vs_zero": {
+      "hist_mean": {
+        "candidate": "hist_mean",
+        "reference": "zero",
+        "loss": "squared",
+        "n_rows": 74283,
+        "n_dates": 4837,
+        "mean_loss_reference": 0.004498966856355319,
+        "mean_loss_candidate": 0.004544739725574103,
+        "mean_gain": -4.5772869218783845e-05,
+        "relative_gain": -0.01017408455768557,
+        "gain_ci95": [
+          -0.00022116495857725892,
+          0.00011028009401904312
+        ],
+        "dm_statistic": -0.5271711038369751,
+        "dm_p_value": 0.7009505226117778,
+        "n_folds": 39,
+        "folds_won": 22,
+        "win_fraction": 0.5641025641025641,
+        "oos_r2_vs_reference": -0.010174084557685426,
+        "direction_accuracy": 0.5700227508312804,
+        "base_rate_up": 0.5754479490596772,
+        "per_asset": [
+          {
+            "ticker": "EEM",
+            "n": 4699,
+            "mean_gain": -7.459513364260249e-05,
+            "p_value": 0.7873484227077611,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "EFA",
+            "n": 4699,
+            "mean_gain": -1.6665117730920706e-05,
+            "p_value": 0.6632477780755572,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "GLD",
+            "n": 4699,
+            "mean_gain": -3.144006167100654e-05,
+            "p_value": 0.6961146790097176,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "HDFCBANK.NS",
+            "n": 4601,
+            "mean_gain": 3.1798184628302395e-05,
+            "p_value": 0.41979500882083215,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "HINDUNILVR.NS",
+            "n": 4601,
+            "mean_gain": 9.073273150564472e-05,
+            "p_value": 0.18941569923168278,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "ICICIBANK.NS",
+            "n": 4601,
+            "mean_gain": -7.373469173585113e-05,
+            "p_value": 0.6393493828244524,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "IEF",
+            "n": 4699,
+            "mean_gain": 4.817011241370518e-07,
+            "p_value": 0.4784703509426326,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "INFY.NS",
+            "n": 4601,
+            "mean_gain": 8.185949534864337e-05,
+            "p_value": 0.22336550533514402,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "ITC.NS",
+            "n": 4601,
+            "mean_gain": 1.3493639164633736e-05,
+            "p_value": 0.45600087084170027,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "LT.NS",
+            "n": 4601,
+            "mean_gain": -0.0004155900530197962,
+            "p_value": 0.8716749262682602,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "QQQ",
+            "n": 4699,
+            "mean_gain": 0.00012247169162781193,
+            "p_value": 0.008346121799648165,
+            "p_value_holm": 0.13353794879437064,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "RELIANCE.NS",
+            "n": 4601,
+            "mean_gain": -0.0004689857636485708,
+            "p_value": 0.9198548846620783,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "SPY",
+            "n": 4699,
+            "mean_gain": 4.4772166558634185e-05,
+            "p_value": 0.06636845602095559,
+            "p_value_holm": 0.9955268403143338,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "TCS.NS",
+            "n": 4601,
+            "mean_gain": 2.9757054248269203e-05,
+            "p_value": 0.3892856763106144,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "TLT",
+            "n": 4699,
+            "mean_gain": -6.19990687671578e-06,
+            "p_value": 0.6108004388578266,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "^BSESN",
+            "n": 4582,
+            "mean_gain": -6.826634404752852e-05,
+            "p_value": 0.7034162262135962,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          }
+        ],
+        "assets_significant_after_holm": 0
+      },
+      "ridge": {
+        "candidate": "ridge",
+        "reference": "zero",
+        "loss": "squared",
+        "n_rows": 74283,
+        "n_dates": 4837,
+        "mean_loss_reference": 0.004498966856355319,
+        "mean_loss_candidate": 0.004554699494994222,
+        "mean_gain": -5.573263863890266e-05,
+        "relative_gain": -0.012387874909585912,
+        "gain_ci95": [
+          -0.00026497711512560844,
+          0.00012449618954791307
+        ],
+        "dm_statistic": -0.568323911499051,
+        "dm_p_value": 0.7150792835945805,
+        "n_folds": 39,
+        "folds_won": 24,
+        "win_fraction": 0.6153846153846154,
+        "oos_r2_vs_reference": -0.012387874909585816,
+        "direction_accuracy": 0.5739267396308712,
+        "base_rate_up": 0.5754479490596772,
+        "per_asset": [
+          {
+            "ticker": "EEM",
+            "n": 4699,
+            "mean_gain": -0.0002592034209142681,
+            "p_value": 0.9214606293733162,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "EFA",
+            "n": 4699,
+            "mean_gain": -0.0001755467624852757,
+            "p_value": 0.9190259920219963,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "GLD",
+            "n": 4699,
+            "mean_gain": -4.409487639835622e-05,
+            "p_value": 0.7260841249518595,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "HDFCBANK.NS",
+            "n": 4601,
+            "mean_gain": 3.056231788723272e-05,
+            "p_value": 0.42211515845646447,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "HINDUNILVR.NS",
+            "n": 4601,
+            "mean_gain": 9.823478874969533e-05,
+            "p_value": 0.13048092742951384,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "ICICIBANK.NS",
+            "n": 4601,
+            "mean_gain": -8.951751106011467e-05,
+            "p_value": 0.6350122176577403,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "IEF",
+            "n": 4699,
+            "mean_gain": -7.03377816556415e-05,
+            "p_value": 0.9979933427683171,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "INFY.NS",
+            "n": 4601,
+            "mean_gain": 1.8918906979609378e-05,
+            "p_value": 0.4444717433035431,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "ITC.NS",
+            "n": 4601,
+            "mean_gain": 5.3069134763822365e-05,
+            "p_value": 0.28819989783117855,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "LT.NS",
+            "n": 4601,
+            "mean_gain": -0.00017455167736447896,
+            "p_value": 0.8143198198425416,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "QQQ",
+            "n": 4699,
+            "mean_gain": 3.5151068370211446e-05,
+            "p_value": 0.38335468675567175,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "RELIANCE.NS",
+            "n": 4601,
+            "mean_gain": -8.652075572961398e-05,
+            "p_value": 0.666400785434778,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "SPY",
+            "n": 4699,
+            "mean_gain": -4.967474184647935e-05,
+            "p_value": 0.6830984897610142,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "TCS.NS",
+            "n": 4601,
+            "mean_gain": -6.941653882292159e-06,
+            "p_value": 0.5184137793590392,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "TLT",
+            "n": 4699,
+            "mean_gain": -7.353926370115312e-05,
+            "p_value": 0.9076052772820948,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "^BSESN",
+            "n": 4582,
+            "mean_gain": -9.26187837972093e-05,
+            "p_value": 0.759725254674721,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          }
+        ],
+        "assets_significant_after_holm": 0
+      },
+      "elastic_net": {
+        "candidate": "elastic_net",
+        "reference": "zero",
+        "loss": "squared",
+        "n_rows": 74283,
+        "n_dates": 4837,
+        "mean_loss_reference": 0.004498966856355319,
+        "mean_loss_candidate": 0.004508028148101228,
+        "mean_gain": -9.061291745908282e-06,
+        "relative_gain": -0.0020140827961664448,
+        "gain_ci95": [
+          -0.0001793384534476696,
+          0.00013669438016235245
+        ],
+        "dm_statistic": -0.1250061595831561,
+        "dm_p_value": 0.5497380651111834,
+        "n_folds": 39,
+        "folds_won": 24,
+        "win_fraction": 0.6153846153846154,
+        "oos_r2_vs_reference": -0.0020140827961665497,
+        "direction_accuracy": 0.5751652464224655,
+        "base_rate_up": 0.5754479490596772,
+        "per_asset": [
+          {
+            "ticker": "EEM",
+            "n": 4699,
+            "mean_gain": -0.00017380573472398423,
+            "p_value": 0.9029250929568352,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "EFA",
+            "n": 4699,
+            "mean_gain": -0.00012126077420736487,
+            "p_value": 0.8861478016288381,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "GLD",
+            "n": 4699,
+            "mean_gain": -3.6733569637557544e-05,
+            "p_value": 0.6994966987367026,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "HDFCBANK.NS",
+            "n": 4601,
+            "mean_gain": 7.419633269653938e-05,
+            "p_value": 0.28456233183205987,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "HINDUNILVR.NS",
+            "n": 4601,
+            "mean_gain": 0.000107671344087311,
+            "p_value": 0.10041888737722825,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "ICICIBANK.NS",
+            "n": 4601,
+            "mean_gain": -2.1191210468585774e-05,
+            "p_value": 0.5415496439260168,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "IEF",
+            "n": 4699,
+            "mean_gain": -7.827519989391585e-05,
+            "p_value": 0.999083901453199,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "INFY.NS",
+            "n": 4601,
+            "mean_gain": 6.514193274545924e-05,
+            "p_value": 0.2985106142925654,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "ITC.NS",
+            "n": 4601,
+            "mean_gain": 7.465490708532667e-05,
+            "p_value": 0.2070235403213599,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "LT.NS",
+            "n": 4601,
+            "mean_gain": -3.921902556692191e-05,
+            "p_value": 0.5906058289591152,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "QQQ",
+            "n": 4699,
+            "mean_gain": 8.519115236803519e-05,
+            "p_value": 0.18653884597070672,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "RELIANCE.NS",
+            "n": 4601,
+            "mean_gain": -2.2674979733984723e-05,
+            "p_value": 0.5574312559873367,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "SPY",
+            "n": 4699,
+            "mean_gain": -3.143923770643159e-06,
+            "p_value": 0.5147164685692147,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "TCS.NS",
+            "n": 4601,
+            "mean_gain": 7.238337671556796e-05,
+            "p_value": 0.28370479950983046,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "TLT",
+            "n": 4699,
+            "mean_gain": -8.174279541164347e-05,
+            "p_value": 0.927049306053616,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "^BSESN",
+            "n": 4582,
+            "mean_gain": -3.891881542146856e-05,
+            "p_value": 0.6369244631688271,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          }
+        ],
+        "assets_significant_after_holm": 0
+      },
+      "xgboost": {
+        "candidate": "xgboost",
+        "reference": "zero",
+        "loss": "squared",
+        "n_rows": 74283,
+        "n_dates": 4837,
+        "mean_loss_reference": 0.004498966856355319,
+        "mean_loss_candidate": 0.004483357323897216,
+        "mean_gain": 1.5609532458103873e-05,
+        "relative_gain": 0.0034695815631656797,
+        "gain_ci95": [
+          -0.00013646662893017006,
+          0.00014711343590529004
+        ],
+        "dm_statistic": 0.19939423818851504,
+        "dm_p_value": 0.42098137507190914,
+        "n_folds": 39,
+        "folds_won": 24,
+        "win_fraction": 0.6153846153846154,
+        "oos_r2_vs_reference": 0.00346958156316568,
+        "direction_accuracy": 0.5750171640886879,
+        "base_rate_up": 0.5754479490596772,
+        "per_asset": [
+          {
+            "ticker": "EEM",
+            "n": 4699,
+            "mean_gain": -0.00013147609557362817,
+            "p_value": 0.8694875178357402,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "EFA",
+            "n": 4699,
+            "mean_gain": -9.053358788106896e-05,
+            "p_value": 0.8453636614062046,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "GLD",
+            "n": 4699,
+            "mean_gain": -1.7314723146128896e-05,
+            "p_value": 0.6065255713419244,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "HDFCBANK.NS",
+            "n": 4601,
+            "mean_gain": 8.643605990609871e-05,
+            "p_value": 0.21846668019632057,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "HINDUNILVR.NS",
+            "n": 4601,
+            "mean_gain": 0.00011217933412288856,
+            "p_value": 0.07702779656382955,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "ICICIBANK.NS",
+            "n": 4601,
+            "mean_gain": 9.343977099917225e-05,
+            "p_value": 0.3072660166160034,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "IEF",
+            "n": 4699,
+            "mean_gain": -5.943459453213337e-05,
+            "p_value": 0.99231935871125,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "INFY.NS",
+            "n": 4601,
+            "mean_gain": 8.183435398018136e-05,
+            "p_value": 0.24421408015825283,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "ITC.NS",
+            "n": 4601,
+            "mean_gain": 6.078415388563642e-05,
+            "p_value": 0.23815960647289203,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "LT.NS",
+            "n": 4601,
+            "mean_gain": 1.3373741007893469e-05,
+            "p_value": 0.4671533632134863,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "QQQ",
+            "n": 4699,
+            "mean_gain": 7.495333944119042e-05,
+            "p_value": 0.20011446023678386,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "RELIANCE.NS",
+            "n": 4601,
+            "mean_gain": 9.618684413715663e-06,
+            "p_value": 0.47418089132345015,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "SPY",
+            "n": 4699,
+            "mean_gain": 4.60314458203164e-06,
+            "p_value": 0.4761638656456572,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "TCS.NS",
+            "n": 4601,
+            "mean_gain": 9.57543192982199e-05,
+            "p_value": 0.21688228984381844,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "TLT",
+            "n": 4699,
+            "mean_gain": -5.945335076808038e-05,
+            "p_value": 0.8611608948651605,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "^BSESN",
+            "n": 4582,
+            "mean_gain": -1.6883570209063117e-05,
+            "p_value": 0.5645504009591928,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          }
+        ],
+        "assets_significant_after_holm": 0
+      },
+      "ensemble": {
+        "candidate": "ensemble",
+        "reference": "zero",
+        "loss": "squared",
+        "n_rows": 74283,
+        "n_dates": 4837,
+        "mean_loss_reference": 0.004498966856355319,
+        "mean_loss_candidate": 0.004509384760333623,
+        "mean_gain": -1.0417903978303207e-05,
+        "relative_gain": -0.0023156214106326866,
+        "gain_ci95": [
+          -0.00018463747701285394,
+          0.00014068838930331943
+        ],
+        "dm_statistic": -0.13705591997475172,
+        "dm_p_value": 0.5545038501409094,
+        "n_folds": 39,
+        "folds_won": 24,
+        "win_fraction": 0.6153846153846154,
+        "oos_r2_vs_reference": -0.0023156214106327955,
+        "direction_accuracy": 0.5752729426652128,
+        "base_rate_up": 0.5754479490596772,
+        "per_asset": [
+          {
+            "ticker": "EEM",
+            "n": 4699,
+            "mean_gain": -0.0001831459297923249,
+            "p_value": 0.8995901313364765,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "EFA",
+            "n": 4699,
+            "mean_gain": -0.0001254826896214009,
+            "p_value": 0.8863768375218928,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "GLD",
+            "n": 4699,
+            "mean_gain": -3.0154259983576923e-05,
+            "p_value": 0.6693403733892428,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "HDFCBANK.NS",
+            "n": 4601,
+            "mean_gain": 6.899984936011587e-05,
+            "p_value": 0.29931234317325833,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "HINDUNILVR.NS",
+            "n": 4601,
+            "mean_gain": 0.00010976870949822513,
+            "p_value": 0.09283135770439632,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "ICICIBANK.NS",
+            "n": 4601,
+            "mean_gain": 1.2456755752704772e-05,
+            "p_value": 0.47650436262807416,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "IEF",
+            "n": 4699,
+            "mean_gain": -6.735468310570281e-05,
+            "p_value": 0.9969490519689567,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "INFY.NS",
+            "n": 4601,
+            "mean_gain": 6.535031003508267e-05,
+            "p_value": 0.29953194126837623,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "ITC.NS",
+            "n": 4601,
+            "mean_gain": 6.976895578395276e-05,
+            "p_value": 0.21816004200661152,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "LT.NS",
+            "n": 4601,
+            "mean_gain": -5.4708202117133934e-05,
+            "p_value": 0.6242378332088275,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "QQQ",
+            "n": 4699,
+            "mean_gain": 6.848494179048195e-05,
+            "p_value": 0.24661218654782532,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "RELIANCE.NS",
+            "n": 4601,
+            "mean_gain": -2.5816254467007868e-05,
+            "p_value": 0.5614113400032483,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "SPY",
+            "n": 4699,
+            "mean_gain": -1.2807094650616007e-05,
+            "p_value": 0.5579878870763855,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "TCS.NS",
+            "n": 4601,
+            "mean_gain": 6.0637123148559075e-05,
+            "p_value": 0.322361581192569,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "TLT",
+            "n": 4699,
+            "mean_gain": -6.965298365929755e-05,
+            "p_value": 0.8962080771285106,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "^BSESN",
+            "n": 4582,
+            "mean_gain": -4.578205629322393e-05,
+            "p_value": 0.6554167660987416,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          }
+        ],
+        "assets_significant_after_holm": 0
+      }
+    },
+    "power_vs_zero": {
+      "ridge": {
+        "alpha": 0.01,
+        "power": 0.8,
+        "years_of_test_data": 19.2,
+        "observed_dm_statistic": -0.568323911499051,
+        "min_detectable_oos_r2": 0.06905288380184095,
+        "observed_oos_r2": -0.012387874909585816,
+        "years_needed_for_observed_effect": null
+      },
+      "elastic_net": {
+        "alpha": 0.01,
+        "power": 0.8,
+        "years_of_test_data": 19.2,
+        "observed_dm_statistic": -0.1250061595831561,
+        "min_detectable_oos_r2": 0.05104190145276148,
+        "observed_oos_r2": -0.0020140827961665497,
+        "years_needed_for_observed_effect": null
+      },
+      "xgboost": {
+        "alpha": 0.01,
+        "power": 0.8,
+        "years_of_test_data": 19.2,
+        "observed_dm_statistic": 0.19939423818851504,
+        "min_detectable_oos_r2": 0.055124597923753946,
+        "observed_oos_r2": 0.00346958156316568,
+        "years_needed_for_observed_effect": 4845
+      },
+      "ensemble": {
+        "alpha": 0.01,
+        "power": 0.8,
+        "years_of_test_data": 19.2,
+        "observed_dm_statistic": -0.13705591997475172,
+        "min_detectable_oos_r2": 0.05352426290790453,
+        "observed_oos_r2": -0.0023156214106327955,
+        "years_needed_for_observed_effect": null
       }
     }
   },
@@ -1647,6 +2863,308 @@
           }
         ],
         "assets_significant_after_holm": 12
+      },
+      "xgboost": {
+        "candidate": "xgboost",
+        "reference": "persistence",
+        "loss": "absolute",
+        "n_rows": 74283,
+        "n_dates": 4837,
+        "mean_loss_reference": 0.06611495062887955,
+        "mean_loss_candidate": 0.05648839288587637,
+        "mean_gain": 0.00962655774300319,
+        "relative_gain": 0.1456033416260048,
+        "gain_ci95": [
+          0.007189270571877233,
+          0.012794503757045744
+        ],
+        "dm_statistic": 6.969529703019446,
+        "dm_p_value": 1.8037308580201624e-12,
+        "n_folds": 39,
+        "folds_won": 39,
+        "win_fraction": 1.0,
+        "per_asset": [
+          {
+            "ticker": "EEM",
+            "n": 4699,
+            "mean_gain": 0.011911516826772064,
+            "p_value": 1.529335609228846e-05,
+            "p_value_holm": 9.176013655373075e-05,
+            "significant_after_holm": true
+          },
+          {
+            "ticker": "EFA",
+            "n": 4699,
+            "mean_gain": 0.009977330848492932,
+            "p_value": 2.0346032636710623e-06,
+            "p_value_holm": 2.0346032636710623e-05,
+            "significant_after_holm": true
+          },
+          {
+            "ticker": "GLD",
+            "n": 4699,
+            "mean_gain": 0.005691726131616453,
+            "p_value": 3.951325542416024e-06,
+            "p_value_holm": 3.556192988174422e-05,
+            "significant_after_holm": true
+          },
+          {
+            "ticker": "HDFCBANK.NS",
+            "n": 4601,
+            "mean_gain": 0.005831320860438848,
+            "p_value": 0.004029303845517556,
+            "p_value_holm": 0.012087911536552667,
+            "significant_after_holm": true
+          },
+          {
+            "ticker": "HINDUNILVR.NS",
+            "n": 4601,
+            "mean_gain": 0.007312065106564006,
+            "p_value": 0.0003369741151633804,
+            "p_value_holm": 0.001684870575816902,
+            "significant_after_holm": true
+          },
+          {
+            "ticker": "ICICIBANK.NS",
+            "n": 4601,
+            "mean_gain": 0.015454985214741585,
+            "p_value": 1.1375066497585637e-05,
+            "p_value_holm": 9.029407950455416e-05,
+            "significant_after_holm": true
+          },
+          {
+            "ticker": "IEF",
+            "n": 4699,
+            "mean_gain": -0.0003419536029850313,
+            "p_value": 0.8602286999339996,
+            "p_value_holm": 0.8602286999339996,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "INFY.NS",
+            "n": 4601,
+            "mean_gain": 0.015946015460847743,
+            "p_value": 1.0754404153514908e-08,
+            "p_value_holm": 1.5056165814920872e-07,
+            "significant_after_holm": true
+          },
+          {
+            "ticker": "ITC.NS",
+            "n": 4601,
+            "mean_gain": 0.011536195968811074,
+            "p_value": 5.436698318862916e-09,
+            "p_value_holm": 8.155047478294373e-08,
+            "significant_after_holm": true
+          },
+          {
+            "ticker": "LT.NS",
+            "n": 4601,
+            "mean_gain": 0.014800830878068941,
+            "p_value": 1.5963066232368483e-07,
+            "p_value_holm": 1.755937285560533e-06,
+            "significant_after_holm": true
+          },
+          {
+            "ticker": "QQQ",
+            "n": 4699,
+            "mean_gain": 0.010478504421263477,
+            "p_value": 4.9376337994279285e-08,
+            "p_value_holm": 5.925160559313514e-07,
+            "significant_after_holm": true
+          },
+          {
+            "ticker": "RELIANCE.NS",
+            "n": 4601,
+            "mean_gain": 0.014871783137983322,
+            "p_value": 1.5254822274565875e-08,
+            "p_value_holm": 1.9831268956935638e-07,
+            "significant_after_holm": true
+          },
+          {
+            "ticker": "SPY",
+            "n": 4699,
+            "mean_gain": 0.007700120702934218,
+            "p_value": 1.128675993806927e-05,
+            "p_value_holm": 9.029407950455416e-05,
+            "significant_after_holm": true
+          },
+          {
+            "ticker": "TCS.NS",
+            "n": 4601,
+            "mean_gain": 0.014362688966745788,
+            "p_value": 5.780311093091165e-11,
+            "p_value_holm": 9.248497748945864e-10,
+            "significant_after_holm": true
+          },
+          {
+            "ticker": "TLT",
+            "n": 4699,
+            "mean_gain": 0.0019359966871019018,
+            "p_value": 0.03380747668345116,
+            "p_value_holm": 0.06761495336690232,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "^BSESN",
+            "n": 4582,
+            "mean_gain": 0.006971522255604455,
+            "p_value": 0.0004832665361367953,
+            "p_value_holm": 0.0019330661445471813,
+            "significant_after_holm": true
+          }
+        ],
+        "assets_significant_after_holm": 14
+      },
+      "ensemble": {
+        "candidate": "ensemble",
+        "reference": "persistence",
+        "loss": "absolute",
+        "n_rows": 74283,
+        "n_dates": 4837,
+        "mean_loss_reference": 0.06611495062887955,
+        "mean_loss_candidate": 0.05667099560246755,
+        "mean_gain": 0.00944395502641201,
+        "relative_gain": 0.14284144412998795,
+        "gain_ci95": [
+          0.006817590218848717,
+          0.012866604023746099
+        ],
+        "dm_statistic": 6.280288923996573,
+        "dm_p_value": 1.8378004019743802e-10,
+        "n_folds": 39,
+        "folds_won": 39,
+        "win_fraction": 1.0,
+        "per_asset": [
+          {
+            "ticker": "EEM",
+            "n": 4699,
+            "mean_gain": 0.010566892536775412,
+            "p_value": 0.0007847658580281447,
+            "p_value_holm": 0.002904293519578173,
+            "significant_after_holm": true
+          },
+          {
+            "ticker": "EFA",
+            "n": 4699,
+            "mean_gain": 0.008622615593976368,
+            "p_value": 7.890541041751705e-05,
+            "p_value_holm": 0.0005523378729226194,
+            "significant_after_holm": true
+          },
+          {
+            "ticker": "GLD",
+            "n": 4699,
+            "mean_gain": 0.00529073350909718,
+            "p_value": 1.5507980528564485e-06,
+            "p_value_holm": 1.7058778581420935e-05,
+            "significant_after_holm": true
+          },
+          {
+            "ticker": "HDFCBANK.NS",
+            "n": 4601,
+            "mean_gain": 0.0066025473537010305,
+            "p_value": 0.0005850208551337207,
+            "p_value_holm": 0.002904293519578173,
+            "significant_after_holm": true
+          },
+          {
+            "ticker": "HINDUNILVR.NS",
+            "n": 4601,
+            "mean_gain": 0.008790527059144033,
+            "p_value": 5.774322638088101e-06,
+            "p_value_holm": 5.196890374279291e-05,
+            "significant_after_holm": true
+          },
+          {
+            "ticker": "ICICIBANK.NS",
+            "n": 4601,
+            "mean_gain": 0.01401830283287326,
+            "p_value": 4.936208545375631e-05,
+            "p_value_holm": 0.00039489668363005046,
+            "significant_after_holm": true
+          },
+          {
+            "ticker": "IEF",
+            "n": 4699,
+            "mean_gain": -0.0013099286025171934,
+            "p_value": 0.9999684011116801,
+            "p_value_holm": 0.9999684011116801,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "INFY.NS",
+            "n": 4601,
+            "mean_gain": 0.01684991993351191,
+            "p_value": 1.094889622465839e-09,
+            "p_value_holm": 1.6423344336987583e-08,
+            "significant_after_holm": true
+          },
+          {
+            "ticker": "ITC.NS",
+            "n": 4601,
+            "mean_gain": 0.011749654973865866,
+            "p_value": 1.2395095134956502e-08,
+            "p_value_holm": 1.7353133188939103e-07,
+            "significant_after_holm": true
+          },
+          {
+            "ticker": "LT.NS",
+            "n": 4601,
+            "mean_gain": 0.015378313527246173,
+            "p_value": 2.3643708453263894e-07,
+            "p_value_holm": 2.8372450143916673e-06,
+            "significant_after_holm": true
+          },
+          {
+            "ticker": "QQQ",
+            "n": 4699,
+            "mean_gain": 0.009867472286451618,
+            "p_value": 2.315291702744299e-06,
+            "p_value_holm": 2.3152917027442993e-05,
+            "significant_after_holm": true
+          },
+          {
+            "ticker": "RELIANCE.NS",
+            "n": 4601,
+            "mean_gain": 0.01557168001143153,
+            "p_value": 2.1762291942776407e-07,
+            "p_value_holm": 2.8290979525609327e-06,
+            "significant_after_holm": true
+          },
+          {
+            "ticker": "SPY",
+            "n": 4699,
+            "mean_gain": 0.006694488346941849,
+            "p_value": 0.0005808587039156346,
+            "p_value_holm": 0.002904293519578173,
+            "significant_after_holm": true
+          },
+          {
+            "ticker": "TCS.NS",
+            "n": 4601,
+            "mean_gain": 0.013264690244311315,
+            "p_value": 1.9737757525957054e-10,
+            "p_value_holm": 3.1580412041531286e-09,
+            "significant_after_holm": true
+          },
+          {
+            "ticker": "TLT",
+            "n": 4699,
+            "mean_gain": 0.0022505025320469843,
+            "p_value": 0.009125945268445762,
+            "p_value_holm": 0.018251890536891524,
+            "significant_after_holm": true
+          },
+          {
+            "ticker": "^BSESN",
+            "n": 4582,
+            "mean_gain": 0.007400282607640585,
+            "p_value": 0.00037410140021267664,
+            "p_value_holm": 0.0022446084012760596,
+            "significant_after_holm": true
+          }
+        ],
+        "assets_significant_after_holm": 15
       }
     },
     "beats_persistence": {
@@ -1658,6 +3176,20 @@
         "beats_reference": true
       },
       "elastic_net": {
+        "criteria": {
+          "bootstrap_ci_lower_above_zero": true,
+          "wins_at_least_60pct_of_folds": true
+        },
+        "beats_reference": true
+      },
+      "xgboost": {
+        "criteria": {
+          "bootstrap_ci_lower_above_zero": true,
+          "wins_at_least_60pct_of_folds": true
+        },
+        "beats_reference": true
+      },
+      "ensemble": {
         "criteria": {
           "bootstrap_ci_lower_above_zero": true,
           "wins_at_least_60pct_of_folds": true
@@ -1688,6 +3220,34 @@
         "beats_reference": true
       },
       "elastic_net_vs_ewma": {
+        "criteria": {
+          "bootstrap_ci_lower_above_zero": true,
+          "wins_at_least_60pct_of_folds": true
+        },
+        "beats_reference": true
+      },
+      "xgboost_vs_ar1_logvol": {
+        "criteria": {
+          "bootstrap_ci_lower_above_zero": true,
+          "wins_at_least_60pct_of_folds": true
+        },
+        "beats_reference": true
+      },
+      "xgboost_vs_ewma": {
+        "criteria": {
+          "bootstrap_ci_lower_above_zero": true,
+          "wins_at_least_60pct_of_folds": true
+        },
+        "beats_reference": true
+      },
+      "ensemble_vs_ar1_logvol": {
+        "criteria": {
+          "bootstrap_ci_lower_above_zero": true,
+          "wins_at_least_60pct_of_folds": true
+        },
+        "beats_reference": true
+      },
+      "ensemble_vs_ewma": {
         "criteria": {
           "bootstrap_ci_lower_above_zero": true,
           "wins_at_least_60pct_of_folds": true
@@ -2299,12 +3859,616 @@
           }
         ],
         "assets_significant_after_holm": 2
+      },
+      "xgboost_vs_ar1_logvol": {
+        "candidate": "xgboost",
+        "reference": "ar1_logvol",
+        "loss": "absolute",
+        "n_rows": 74283,
+        "n_dates": 4837,
+        "mean_loss_reference": 0.06064284496556213,
+        "mean_loss_candidate": 0.05648839288587637,
+        "mean_gain": 0.004154452079685767,
+        "relative_gain": 0.06850687961696054,
+        "gain_ci95": [
+          0.0031562618595460043,
+          0.005433295557955947
+        ],
+        "dm_statistic": 7.219034117106053,
+        "dm_p_value": 3.025540308890953e-13,
+        "n_folds": 39,
+        "folds_won": 38,
+        "win_fraction": 0.9743589743589743,
+        "per_asset": [
+          {
+            "ticker": "EEM",
+            "n": 4699,
+            "mean_gain": 0.006025630997567488,
+            "p_value": 3.4478314893474983e-06,
+            "p_value_holm": 4.826964085086498e-05,
+            "significant_after_holm": true
+          },
+          {
+            "ticker": "EFA",
+            "n": 4699,
+            "mean_gain": 0.005630068808445989,
+            "p_value": 1.274782448929831e-06,
+            "p_value_holm": 1.9121736733947464e-05,
+            "significant_after_holm": true
+          },
+          {
+            "ticker": "GLD",
+            "n": 4699,
+            "mean_gain": 0.003291763368637212,
+            "p_value": 9.668517179158885e-05,
+            "p_value_holm": 0.0008701665461242997,
+            "significant_after_holm": true
+          },
+          {
+            "ticker": "HDFCBANK.NS",
+            "n": 4601,
+            "mean_gain": -0.0006775374914338656,
+            "p_value": 0.7177206587440015,
+            "p_value_holm": 0.7547259871811378,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "HINDUNILVR.NS",
+            "n": 4601,
+            "mean_gain": 0.0004187605909003007,
+            "p_value": 0.3773629935905689,
+            "p_value_holm": 0.7547259871811378,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "ICICIBANK.NS",
+            "n": 4601,
+            "mean_gain": 0.005577514683933771,
+            "p_value": 0.0014105543013799083,
+            "p_value_holm": 0.005642217205519633,
+            "significant_after_holm": true
+          },
+          {
+            "ticker": "IEF",
+            "n": 4699,
+            "mean_gain": 0.004933449908577308,
+            "p_value": 3.571157815782448e-21,
+            "p_value_holm": 5.713852505251917e-20,
+            "significant_after_holm": true
+          },
+          {
+            "ticker": "INFY.NS",
+            "n": 4601,
+            "mean_gain": 0.005605099412140447,
+            "p_value": 0.00019552952154340385,
+            "p_value_holm": 0.001368706650803827,
+            "significant_after_holm": true
+          },
+          {
+            "ticker": "ITC.NS",
+            "n": 4601,
+            "mean_gain": 0.004382709700691114,
+            "p_value": 0.00010151331507812281,
+            "p_value_holm": 0.0008701665461242997,
+            "significant_after_holm": true
+          },
+          {
+            "ticker": "LT.NS",
+            "n": 4601,
+            "mean_gain": 0.005368738627533242,
+            "p_value": 0.000518263180072899,
+            "p_value_holm": 0.0028409884395205662,
+            "significant_after_holm": true
+          },
+          {
+            "ticker": "QQQ",
+            "n": 4699,
+            "mean_gain": 0.0050381657832074085,
+            "p_value": 3.7407739858593207e-06,
+            "p_value_holm": 4.863006181617117e-05,
+            "significant_after_holm": true
+          },
+          {
+            "ticker": "RELIANCE.NS",
+            "n": 4601,
+            "mean_gain": 0.0054657687680550095,
+            "p_value": 1.5945407376771128e-05,
+            "p_value_holm": 0.0001594540737677113,
+            "significant_after_holm": true
+          },
+          {
+            "ticker": "SPY",
+            "n": 4699,
+            "mean_gain": 0.004232171712212648,
+            "p_value": 8.906927685994362e-06,
+            "p_value_holm": 9.797620454593798e-05,
+            "significant_after_holm": true
+          },
+          {
+            "ticker": "TCS.NS",
+            "n": 4601,
+            "mean_gain": 0.005543090388152502,
+            "p_value": 3.957983165290219e-06,
+            "p_value_holm": 4.863006181617117e-05,
+            "significant_after_holm": true
+          },
+          {
+            "ticker": "TLT",
+            "n": 4699,
+            "mean_gain": 0.0018334843017160395,
+            "p_value": 0.008039706341128055,
+            "p_value_holm": 0.024119119023384164,
+            "significant_after_holm": true
+          },
+          {
+            "ticker": "^BSESN",
+            "n": 4582,
+            "mean_gain": 0.0037601800436301465,
+            "p_value": 0.0004734980732534277,
+            "p_value_holm": 0.0028409884395205662,
+            "significant_after_holm": true
+          }
+        ],
+        "assets_significant_after_holm": 14
+      },
+      "xgboost_vs_ewma": {
+        "candidate": "xgboost",
+        "reference": "ewma",
+        "loss": "absolute",
+        "n_rows": 74283,
+        "n_dates": 4837,
+        "mean_loss_reference": 0.06115442925279417,
+        "mean_loss_candidate": 0.05648839288587637,
+        "mean_gain": 0.004666036366917808,
+        "relative_gain": 0.07629923823881678,
+        "gain_ci95": [
+          0.0025472230394956905,
+          0.007292798214190356
+        ],
+        "dm_statistic": 3.912392258685724,
+        "dm_p_value": 4.6320370794158585e-05,
+        "n_folds": 39,
+        "folds_won": 33,
+        "win_fraction": 0.8461538461538461,
+        "per_asset": [
+          {
+            "ticker": "EEM",
+            "n": 4699,
+            "mean_gain": 0.0081356695273581,
+            "p_value": 0.0008635614664166263,
+            "p_value_holm": 0.010362737596999516,
+            "significant_after_holm": true
+          },
+          {
+            "ticker": "EFA",
+            "n": 4699,
+            "mean_gain": 0.006050790790488218,
+            "p_value": 0.0008975188167203784,
+            "p_value_holm": 0.010362737596999516,
+            "significant_after_holm": true
+          },
+          {
+            "ticker": "GLD",
+            "n": 4699,
+            "mean_gain": 0.0010846344423134466,
+            "p_value": 0.1558638894190485,
+            "p_value_holm": 0.7793194470952425,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "HDFCBANK.NS",
+            "n": 4601,
+            "mean_gain": 0.0011604908948190029,
+            "p_value": 0.2805616357304023,
+            "p_value_holm": 0.8822017418682727,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "HINDUNILVR.NS",
+            "n": 4601,
+            "mean_gain": 0.0014517524099293237,
+            "p_value": 0.22055043546706818,
+            "p_value_holm": 0.8822017418682727,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "ICICIBANK.NS",
+            "n": 4601,
+            "mean_gain": 0.008456757132025221,
+            "p_value": 0.006462418253345131,
+            "p_value_holm": 0.04812402086503193,
+            "significant_after_holm": true
+          },
+          {
+            "ticker": "IEF",
+            "n": 4699,
+            "mean_gain": -0.0018781834670903903,
+            "p_value": 0.999999972171622,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "INFY.NS",
+            "n": 4601,
+            "mean_gain": 0.007446936466885094,
+            "p_value": 0.0010519368629971601,
+            "p_value_holm": 0.0105193686299716,
+            "significant_after_holm": true
+          },
+          {
+            "ticker": "ITC.NS",
+            "n": 4601,
+            "mean_gain": 0.006467886198961636,
+            "p_value": 3.3788122596622506e-05,
+            "p_value_holm": 0.0005406099615459601,
+            "significant_after_holm": true
+          },
+          {
+            "ticker": "LT.NS",
+            "n": 4601,
+            "mean_gain": 0.008433868441298127,
+            "p_value": 0.000328751287468602,
+            "p_value_holm": 0.004273766737091826,
+            "significant_after_holm": true
+          },
+          {
+            "ticker": "QQQ",
+            "n": 4699,
+            "mean_gain": 0.006633962350606109,
+            "p_value": 0.0001275031104904419,
+            "p_value_holm": 0.0017850435468661867,
+            "significant_after_holm": true
+          },
+          {
+            "ticker": "RELIANCE.NS",
+            "n": 4601,
+            "mean_gain": 0.008559935092133571,
+            "p_value": 0.0001083728567645957,
+            "p_value_holm": 0.0016255928514689354,
+            "significant_after_holm": true
+          },
+          {
+            "ticker": "SPY",
+            "n": 4699,
+            "mean_gain": 0.004305980361397461,
+            "p_value": 0.0060155026081289914,
+            "p_value_holm": 0.04812402086503193,
+            "significant_after_holm": true
+          },
+          {
+            "ticker": "TCS.NS",
+            "n": 4601,
+            "mean_gain": 0.005643365200430511,
+            "p_value": 0.0023871417034470725,
+            "p_value_holm": 0.021484275331023654,
+            "significant_after_holm": true
+          },
+          {
+            "ticker": "TLT",
+            "n": 4699,
+            "mean_gain": -0.0009450443163955029,
+            "p_value": 0.8364084053428947,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "^BSESN",
+            "n": 4582,
+            "mean_gain": 0.003841920182672266,
+            "p_value": 0.01894543637356377,
+            "p_value_holm": 0.11367261824138261,
+            "significant_after_holm": false
+          }
+        ],
+        "assets_significant_after_holm": 10
+      },
+      "ensemble_vs_ar1_logvol": {
+        "candidate": "ensemble",
+        "reference": "ar1_logvol",
+        "loss": "absolute",
+        "n_rows": 74283,
+        "n_dates": 4837,
+        "mean_loss_reference": 0.06064284496556213,
+        "mean_loss_candidate": 0.05667099560246755,
+        "mean_gain": 0.003971849363094589,
+        "relative_gain": 0.06549576236652689,
+        "gain_ci95": [
+          0.0028203875479396786,
+          0.005504849520795161
+        ],
+        "dm_statistic": 6.0198150975891735,
+        "dm_p_value": 9.375497130188878e-10,
+        "n_folds": 39,
+        "folds_won": 38,
+        "win_fraction": 0.9743589743589743,
+        "per_asset": [
+          {
+            "ticker": "EEM",
+            "n": 4699,
+            "mean_gain": 0.004681006707570835,
+            "p_value": 0.0015534206511449732,
+            "p_value_holm": 0.007767103255724866,
+            "significant_after_holm": true
+          },
+          {
+            "ticker": "EFA",
+            "n": 4699,
+            "mean_gain": 0.0042753535539294275,
+            "p_value": 0.00048375122097676026,
+            "p_value_holm": 0.0029025073258605615,
+            "significant_after_holm": true
+          },
+          {
+            "ticker": "GLD",
+            "n": 4699,
+            "mean_gain": 0.002890770746117939,
+            "p_value": 5.7358151125276795e-06,
+            "p_value_holm": 8.030141157538752e-05,
+            "significant_after_holm": true
+          },
+          {
+            "ticker": "HDFCBANK.NS",
+            "n": 4601,
+            "mean_gain": 9.368900182831716e-05,
+            "p_value": 0.4608550745658833,
+            "p_value_holm": 0.4608550745658833,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "HINDUNILVR.NS",
+            "n": 4601,
+            "mean_gain": 0.0018972225434803268,
+            "p_value": 0.04111451208184073,
+            "p_value_holm": 0.08222902416368146,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "ICICIBANK.NS",
+            "n": 4601,
+            "mean_gain": 0.0041408323020654505,
+            "p_value": 0.00957503762912568,
+            "p_value_holm": 0.02872511288737704,
+            "significant_after_holm": true
+          },
+          {
+            "ticker": "IEF",
+            "n": 4699,
+            "mean_gain": 0.0039654749090451465,
+            "p_value": 3.6234110381057107e-31,
+            "p_value_holm": 5.797457660969137e-30,
+            "significant_after_holm": true
+          },
+          {
+            "ticker": "INFY.NS",
+            "n": 4601,
+            "mean_gain": 0.0065090038848046195,
+            "p_value": 2.525133955457193e-06,
+            "p_value_holm": 3.7877009331857895e-05,
+            "significant_after_holm": true
+          },
+          {
+            "ticker": "ITC.NS",
+            "n": 4601,
+            "mean_gain": 0.004596168705745906,
+            "p_value": 3.1648660724330926e-05,
+            "p_value_holm": 0.00034813526796764017,
+            "significant_after_holm": true
+          },
+          {
+            "ticker": "LT.NS",
+            "n": 4601,
+            "mean_gain": 0.005946221276710475,
+            "p_value": 7.331659273572927e-05,
+            "p_value_holm": 0.0005865327418858342,
+            "significant_after_holm": true
+          },
+          {
+            "ticker": "QQQ",
+            "n": 4699,
+            "mean_gain": 0.004427133648395549,
+            "p_value": 0.0001354746674117693,
+            "p_value_holm": 0.0009483226718823852,
+            "significant_after_holm": true
+          },
+          {
+            "ticker": "RELIANCE.NS",
+            "n": 4601,
+            "mean_gain": 0.006165665641503215,
+            "p_value": 7.95320204451087e-06,
+            "p_value_holm": 0.00010339162657864132,
+            "significant_after_holm": true
+          },
+          {
+            "ticker": "SPY",
+            "n": 4699,
+            "mean_gain": 0.0032265393562202786,
+            "p_value": 0.0026536619020781503,
+            "p_value_holm": 0.010614647608312601,
+            "significant_after_holm": true
+          },
+          {
+            "ticker": "TCS.NS",
+            "n": 4601,
+            "mean_gain": 0.004445091665718028,
+            "p_value": 1.1763746232819797e-05,
+            "p_value_holm": 0.00014116495479383757,
+            "significant_after_holm": true
+          },
+          {
+            "ticker": "TLT",
+            "n": 4699,
+            "mean_gain": 0.0021479901466611223,
+            "p_value": 5.411220987949115e-05,
+            "p_value_holm": 0.0005411220987949115,
+            "significant_after_holm": true
+          },
+          {
+            "ticker": "^BSESN",
+            "n": 4582,
+            "mean_gain": 0.004188940395666274,
+            "p_value": 5.6402771270537975e-05,
+            "p_value_holm": 0.0005411220987949115,
+            "significant_after_holm": true
+          }
+        ],
+        "assets_significant_after_holm": 14
+      },
+      "ensemble_vs_ewma": {
+        "candidate": "ensemble",
+        "reference": "ewma",
+        "loss": "absolute",
+        "n_rows": 74283,
+        "n_dates": 4837,
+        "mean_loss_reference": 0.06115442925279417,
+        "mean_loss_candidate": 0.05667099560246755,
+        "mean_gain": 0.0044834336503266296,
+        "relative_gain": 0.07331331033756283,
+        "gain_ci95": [
+          0.0020969801527661943,
+          0.007321414160785973
+        ],
+        "dm_statistic": 3.396571843521261,
+        "dm_p_value": 0.0003439292906153422,
+        "n_folds": 39,
+        "folds_won": 32,
+        "win_fraction": 0.8205128205128205,
+        "per_asset": [
+          {
+            "ticker": "EEM",
+            "n": 4699,
+            "mean_gain": 0.006791045237361447,
+            "p_value": 0.014495487279105062,
+            "p_value_holm": 0.13207271563115572,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "EFA",
+            "n": 4699,
+            "mean_gain": 0.004696075535971655,
+            "p_value": 0.01418312061031246,
+            "p_value_holm": 0.13207271563115572,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "GLD",
+            "n": 4699,
+            "mean_gain": 0.0006836418197941741,
+            "p_value": 0.23676306458670848,
+            "p_value_holm": 0.7102891937601254,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "HDFCBANK.NS",
+            "n": 4601,
+            "mean_gain": 0.0019317173880811862,
+            "p_value": 0.15143566296896344,
+            "p_value_holm": 0.6057426518758537,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "HINDUNILVR.NS",
+            "n": 4601,
+            "mean_gain": 0.0029302143625093494,
+            "p_value": 0.04806948585481411,
+            "p_value_holm": 0.2884169151288847,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "ICICIBANK.NS",
+            "n": 4601,
+            "mean_gain": 0.0070200747501568996,
+            "p_value": 0.020859108725201234,
+            "p_value_holm": 0.14601376107640862,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "IEF",
+            "n": 4699,
+            "mean_gain": -0.0028461584666225528,
+            "p_value": 0.9999999999999537,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "INFY.NS",
+            "n": 4601,
+            "mean_gain": 0.008350840939549268,
+            "p_value": 0.0002290007653024402,
+            "p_value_holm": 0.0034350114795366027,
+            "significant_after_holm": true
+          },
+          {
+            "ticker": "ITC.NS",
+            "n": 4601,
+            "mean_gain": 0.006681345204016428,
+            "p_value": 3.740090703525775e-05,
+            "p_value_holm": 0.000598414512564124,
+            "significant_after_holm": true
+          },
+          {
+            "ticker": "LT.NS",
+            "n": 4601,
+            "mean_gain": 0.00901135109047536,
+            "p_value": 0.00029270873821783596,
+            "p_value_holm": 0.0038052135968318673,
+            "significant_after_holm": true
+          },
+          {
+            "ticker": "QQQ",
+            "n": 4699,
+            "mean_gain": 0.006022930215794249,
+            "p_value": 0.0014508101706907006,
+            "p_value_holm": 0.017409722048288407,
+            "significant_after_holm": true
+          },
+          {
+            "ticker": "RELIANCE.NS",
+            "n": 4601,
+            "mean_gain": 0.009259831965581777,
+            "p_value": 0.00024041223711552837,
+            "p_value_holm": 0.0034350114795366027,
+            "significant_after_holm": true
+          },
+          {
+            "ticker": "SPY",
+            "n": 4699,
+            "mean_gain": 0.0033003480054050916,
+            "p_value": 0.049083447691348495,
+            "p_value_holm": 0.2884169151288847,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "TCS.NS",
+            "n": 4601,
+            "mean_gain": 0.004545366477996037,
+            "p_value": 0.008037986821248752,
+            "p_value_holm": 0.08841785503373627,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "TLT",
+            "n": 4699,
+            "mean_gain": -0.0006305384714504202,
+            "p_value": 0.7630188043633201,
+            "p_value_holm": 1.0,
+            "significant_after_holm": false
+          },
+          {
+            "ticker": "^BSESN",
+            "n": 4582,
+            "mean_gain": 0.004270680534708394,
+            "p_value": 0.013207271563115571,
+            "p_value_holm": 0.13207271563115572,
+            "significant_after_holm": false
+          }
+        ],
+        "assets_significant_after_holm": 5
       }
     }
   },
-  "stage": "9.2a baselines and linear candidates",
+  "stage": "9.2b baselines, linear candidates, XGBoost and ensemble (LSTM pending)",
   "protocol": "docs/ML_Study_Protocol.md",
-  "generated_at": "2026-12-07T09:41:21.578997+00:00",
+  "generated_at": "2026-12-07T10:45:18.128661+00:00",
   "universe": [
     "^BSESN",
     "RELIANCE.NS",

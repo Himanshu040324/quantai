@@ -18,3 +18,6 @@ to activate venv -> .\.venv\Scripts\Activate.ps1
 to activate ai-service -> uvicorn main:app --reload --port 8000
 to activate backend -> cd backend -> npm run dev
 to activate frontend -> cd frontend -> npm run dev
+
+# Raw ML-study predictions (regenerate with: python -m scripts.ml_study)
+ai-service/reports/ml_study_*_predictions.csv.gz

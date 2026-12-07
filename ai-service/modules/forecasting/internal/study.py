@@ -7,8 +7,9 @@ rows, so any difference between models is the model's, not the data's. The valid
 is used only to choose a penalty. Folds are expanding-window with an embargo of one horizon
 between fit, validation and test, so no training target reaches into the test block.
 
-Stage 9.2a covers the baselines and the two linear candidates. XGBoost, the LSTM and the
-ensemble (stage 9.2b) are added as further columns of the same tables.
+Stage 9.2a covers the baselines and the two linear candidates; 9.2b adds XGBoost (production
+hyper-parameters, early stopping on the validation rows only) and the ensemble (plain mean of the
+candidates present). The LSTM is trained separately on Colab and merged in as one more column.
 """
 from __future__ import annotations
 
@@ -30,7 +31,12 @@ from modules.forecasting.internal.study_models import (
 )
 from modules.forecasting.internal.training_config import VOL_FLOOR
 from modules.forecasting.internal.windows import VOL_COLUMN
-from modules.forecasting.internal.xgb_models import apply_log_ratio, vol_log_ratio
+from modules.forecasting.internal.xgb_models import (
+    XgbParams,
+    apply_log_ratio,
+    fit_vol_regressor,
+    vol_log_ratio,
+)
 
 logger = logging.getLogger("quantai.forecasting.study")
 
@@ -40,6 +46,8 @@ VOL_TARGET = "fwd_vol"
 RETURN_BASELINES = ("hist_mean", "zero")
 VOL_BASELINES = ("persistence", "ar1_logvol", "ewma")
 LINEAR_CANDIDATES = ("ridge", "elastic_net")
+TREE_CANDIDATES = ("xgboost",)
+ENSEMBLE_MEMBERS = ("ridge", "elastic_net", "xgboost")
 
 # Fixed in the protocol; never tuned on test data.
 RIDGE_GRID = (1.0, 10.0, 100.0, 1000.0, 10000.0)
@@ -167,6 +175,13 @@ def run_study(
                                        x_val, val[RETURN_TARGET].to_numpy())
             ret[kind] = model.predict(x_test)
             chosen[f"return_{kind}"] = alpha
+        xgb_model = fit_vol_regressor(
+            x_fit, fit[RETURN_TARGET].to_numpy(dtype=float),
+            x_val, val[RETURN_TARGET].to_numpy(dtype=float), XgbParams(),
+        )
+        ret["xgboost"] = xgb_model.predict(x_test)
+        chosen["return_xgboost_iterations"] = float(xgb_model.best_iteration)
+        ret["ensemble"] = ret[list(ENSEMBLE_MEMBERS)].mean(axis=1)
         return_parts.append(ret)
 
         # ----- volatility -----
@@ -187,6 +202,10 @@ def run_study(
             model, alpha = _fit_linear(kind, x_fit, y_fit_lr, x_val, y_val_lr)
             vol[kind] = apply_log_ratio(persist_test, model.predict(x_test))
             chosen[f"vol_{kind}"] = alpha
+        xgb_vol = fit_vol_regressor(x_fit, y_fit_lr, x_val, y_val_lr, XgbParams())
+        vol["xgboost"] = apply_log_ratio(persist_test, xgb_vol.predict(x_test))
+        chosen["vol_xgboost_iterations"] = float(xgb_vol.best_iteration)
+        vol["ensemble"] = vol[list(ENSEMBLE_MEMBERS)].mean(axis=1)
         vol_parts.append(vol)
 
         fold_info.append({

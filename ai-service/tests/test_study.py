@@ -275,10 +275,13 @@ def test_stage_report_has_every_comparison_and_follows_the_rules(result):
 
     report = build_stage_report(result, n_boot=100)
     assert report["n_folds"] == len(result.folds) and report["n_test_rows"] == len(result.returns)
-    assert set(report["returns"]["comparisons"]) == {"zero", "ridge", "elastic_net"}
-    assert set(report["volatility"]["comparisons"]) == {"ar1_logvol", "ewma", "ridge", "elastic_net"}
+    assert set(report["returns"]["comparisons"]) == {
+        "zero", "ridge", "elastic_net", "xgboost", "ensemble"}
+    assert set(report["volatility"]["comparisons"]) == {
+        "ar1_logvol", "ewma", "ridge", "elastic_net", "xgboost", "ensemble"}
     assert set(report["volatility"]["beyond_mean_reversion"]) == {
-        "ridge_vs_ar1_logvol", "ridge_vs_ewma", "elastic_net_vs_ar1_logvol", "elastic_net_vs_ewma"
+        f"{c}_vs_{b}" for c in ("ridge", "elastic_net", "xgboost", "ensemble")
+        for b in ("ar1_logvol", "ewma")
     }
     for name, verdict in report["returns"]["skill_verdicts"].items():
         assert verdict["has_skill"] == all(verdict["criteria"].values())
@@ -286,3 +289,13 @@ def test_stage_report_has_every_comparison_and_follows_the_rules(result):
         assert verdict["criteria"]["oos_r2_above_zero"] == (cmp["oos_r2_vs_reference"] > 0)
     import json
     json.dumps(report)  # must be serialisable as-is
+
+
+def test_xgboost_and_ensemble_columns_exist_and_ensemble_is_the_member_mean(result):
+    from modules.forecasting.internal.study import ENSEMBLE_MEMBERS
+
+    for table in (result.returns, result.vol):
+        assert {"xgboost", "ensemble"} <= set(table.columns)
+        assert table[["xgboost", "ensemble"]].notna().all().all()
+        assert np.allclose(table["ensemble"], table[list(ENSEMBLE_MEMBERS)].mean(axis=1))
+    assert (result.vol["xgboost"] > 0).all()

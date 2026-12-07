@@ -64,3 +64,26 @@ Report how many years of data would be needed to detect the return skill actuall
 
 ## Outputs
 `ai-service/reports/ml_study.json` (all numbers above), generated tables, and a short write-up. Every ML claim in the README or app must cite a row of this file.
+
+---
+
+## Addendum, written AFTER the results (2026-12-07)
+
+Everything above this line was committed before any result was seen and is unchanged. The items
+below were decided after seeing results and are reported as such.
+
+1. **Weak reference.** Predicting zero beats the pre-registered reference (historical mean),
+   out-of-sample R² +1.0%. XGBoost passes the pre-registered return rule against the historical
+   mean (R² +1.35%, DM p 0.001, 25/39 folds), and that pass is reported as it stands. A secondary
+   comparison of every candidate against zero was added (`returns.secondary_vs_zero`): no candidate
+   beats zero (XGBoost R² +0.35%, p 0.42). Conclusion drawn: no demonstrated return skill.
+2. **Power note** (`returns.power_vs_zero`): with 19.2 years of test data, alpha 0.01 one-sided
+   (Bonferroni, K = 5) and 80% power, the smallest reliably detectable R² against zero is about 5.5%.
+   XGBoost's observed +0.35% would need about 4,800 years of data.
+3. **LSTM not run.** The LSTM candidate was skipped: it must be trained on Colab, the return signal
+   it would chase is absent for every other candidate, and XGBoost already passes the volatility
+   rule. The ensemble is therefore the mean of Ridge, ElasticNet and XGBoost. K stays 5 in the
+   Bonferroni threshold (the more conservative choice).
+4. **Data repair changed before 9.2b.** The bad-tick repair now keeps spikes that the other assets
+   corroborate (real crisis days in 2008 and 2020). Results above are from the repaired data; the
+   9.2a conclusions did not change.

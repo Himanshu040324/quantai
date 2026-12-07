@@ -62,7 +62,42 @@ def convert_lstm_state(state: Mapping[str, np.ndarray], num_layers: int) -> dict
     return out
 
 
-def decide_vol_gate(val_beats: bool, walk_forward_report: dict | None) -> dict:
+def study_vol_evidence(study_report: dict, model: str = "xgboost") -> dict:
+    """Pull the XGBoost-vs-persistence row out of reports/ml_study.json and RE-CHECK the rule.
+
+    The study's own verdict flag is not trusted: the 95% interval of the pooled MAE gain must be
+    entirely above zero AND the share of folds won must reach MIN_WIN_FRACTION.
+    """
+    from modules.forecasting.internal.study_compare import MIN_WIN_FRACTION
+
+    try:
+        cmp = study_report["volatility"]["comparisons"][model]
+        evidence = {
+            "report": "reports/ml_study.json",
+            "row": f"volatility.comparisons.{model}",
+            "n_folds": int(cmp["n_folds"]),
+            "n_assets": len(cmp["per_asset"]),
+            "first_test_date": study_report["first_test_date"],
+            "last_test_date": study_report["last_test_date"],
+            "mae_persistence": float(cmp["mean_loss_reference"]),
+            "mae_xgboost": float(cmp["mean_loss_candidate"]),
+            "mae_gain_ci95": [float(x) for x in cmp["gain_ci95"]],
+            "win_fraction": float(cmp["win_fraction"]),
+            "min_win_fraction": MIN_WIN_FRACTION,
+            "scope": "recipe evidence: the study re-fits the production XGBoost settings in every "
+            "fold on all assets; the exported artifact itself was fitted once on its training set",
+        }
+    except (KeyError, TypeError, IndexError, ValueError) as exc:
+        raise ExportError(f"ML study report is malformed: {exc!r}") from exc
+    evidence["passes"] = bool(
+        evidence["mae_gain_ci95"][0] > 0.0 and evidence["win_fraction"] >= MIN_WIN_FRACTION
+    )
+    return evidence
+
+
+def decide_vol_gate(
+    val_beats: bool, walk_forward_report: dict | None, study_report: dict | None = None
+) -> dict:
     """Decide whether the XGBoost volatility forecast is served (vs persistence).
 
     Default evidence is the single validation split. A walk-forward report may
@@ -72,6 +107,12 @@ def decide_vol_gate(val_beats: bool, walk_forward_report: dict | None) -> dict:
     AND the share of folds won must reach the rule's minimum. Returns the
     decision plus the evidence that justified it, for the manifest.
     """
+    if study_report is not None:
+        # The 16-asset ML study (docs/ML_Study_Protocol.md) supersedes the older walk-forward report.
+        evidence = study_vol_evidence(study_report)
+        if evidence["passes"]:
+            return {"beats": True, "source": "ml_study", "evidence": evidence}
+        return {"beats": bool(val_beats), "source": "validation_split", "evidence": evidence}
     if walk_forward_report is None:
         return {"beats": bool(val_beats), "source": "validation_split", "evidence": None}
 

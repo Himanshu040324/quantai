@@ -44,7 +44,7 @@ Each backend module exposes a public contract through its `__init__` / `index.js
 
 | Component | Status |
 |---|---|
-| 2-layer LSTM (return/volatility), XGBoost trend + volatility, Ridge meta-model | **Trained here** on 5 years of the original eight tickers (four of which are still in the universe); exported as small arrays and served in NumPy (no PyTorch at runtime). The XGBoost volatility model is used because it beat the persistence baseline in repeated walk-forward tests (95% CI of the error reduction above zero, recorded in `models/manifest.json`). The return forecast showed no skill, so it is shown as a labelled historical average, never as a prediction |
+| 2-layer LSTM (return/volatility), XGBoost trend + volatility, Ridge meta-model | **Trained here** on 5 years of the original eight tickers (four of which are still in the universe); exported as small arrays and served in NumPy (no PyTorch at runtime). The XGBoost volatility model is used because it beat the persistence baseline in the 16-asset ML study (95% CI of the error reduction above zero, 39 of 39 folds; recorded in `models/manifest.json`). The return forecast showed no skill, so it is shown as a labelled historical average, never as a prediction |
 | FinBERT sentiment (`ProsusAI/finbert`) | **Pre-built**, inference only. Run offline; scores are stored in MongoDB. Not deployed (does not fit 512 MB) |
 | Language model (Groq `openai/gpt-oss-20b`) | **Pre-built API**, narration and request parsing only |
 | Black-Litterman, optimizers, Monte Carlo, backtest | **Mathematics**, nothing is learned |
@@ -53,9 +53,9 @@ Each backend module exposes a public contract through its `__init__` / `index.js
 
 These are the numbers as measured. None of them is cherry-picked, and several are unflattering on purpose.
 
-**Return forecasting has no demonstrated skill.** On the held-out test split (1,128 samples) the meta-model's direction accuracy is 0.518 [0.405, 0.599], equal to predicting the training mean; its MSE gain is −0.000028 (95% CI [−0.000102, +0.000034]). So the production app serves the historical prior as the return forecast, labelled as such, and the forecaster does not drive the optimizer.
+**Return forecasting has no demonstrated skill.** The ML study (`ai-service/reports/ml_study.json`, rules fixed in advance in `docs/ML_Study_Protocol.md`) tested Ridge, ElasticNet, XGBoost and their ensemble on all 16 assets, 39 walk-forward folds, Mar 2008 to Nov 2026, 74,283 test rows. Against the pre-registered reference (each asset's historical mean) XGBoost technically passes the rule (out-of-sample R² +1.35%, Diebold-Mariano p 0.001, 25 of 39 folds; row `returns.comparisons.xgboost`), but no asset is significant on its own after Holm correction, and simply predicting zero also beats the historical mean (R² +1.0%). A check added after seeing the results, and labelled as such, compares every model with predicting zero: none beats it (XGBoost R² +0.35%, p 0.42; row `returns.secondary_vs_zero`). Power (row `returns.power_vs_zero`): 19 years of test data can only reliably detect an R² of about 5.5%; confirming XGBoost's +0.35% would take about 4,800 years. So the app serves the historical prior as the return forecast, labelled as such, and the forecaster does not drive the optimizer.
 
-**Volatility is predictable.** Walk-forward over 28 expanding-window folds (2013-2026, 26,915 test samples), XGBoost's volatility error is 16.8% lower than persistence (MAE 0.0685 vs 0.0823; gain +0.0138, 95% CI [+0.0107, +0.0181]; wins 27 of 28 folds). About two thirds of that is plain mean reversion: a two-parameter AR(1) in log-volatility gets 0.0725. XGBoost still beats that baseline (+0.0040, CI [+0.0021, +0.0057], 25 of 28 folds). The decision rule was fixed before running. Report: `ai-service/reports/walk_forward_volatility.json`.
+**Volatility is predictable.** In the same study XGBoost's 20-day volatility error is 14.6% lower than persistence (MAE 0.0565 vs 0.0661; 95% CI of the gain [+0.0072, +0.0128]; wins 39 of 39 folds; row `volatility.comparisons.xgboost`). Part of that is plain mean reversion, but XGBoost also beats an AR(1) in log-volatility (0.0606; gain CI [+0.0032, +0.0054], 38 of 39 folds) and EWMA (0.0612; CI [+0.0025, +0.0073], 33 of 39; rows `volatility.beyond_mean_reversion_comparisons`). The gain is significant after Holm correction on 14 of 16 assets; the two exceptions are the US Treasury ETFs (IEF, TLT). The served volatility gate in `models/manifest.json` cites this row.
 
 **Universe.** Sixteen assets chosen by a written rule (`ai-service/modules/market_data/internal/universe.py`): broad, liquid instruments with history from before 2008, one slot per asset class (two for the large classes). India equity (Sensex index plus eight large Nifty stocks), US equity (SPY, QQQ), international equity (EFA, EEM), government bonds (TLT, IEF) and gold (GLD). The earlier single US stocks (AAPL, MSFT, NVDA) were removed: they were picked with hindsight. All maths runs in **INR**: US-listed assets are converted with the daily USD/INR rate, so rupee moves count as return and risk.
 
@@ -74,7 +74,7 @@ These are the numbers as measured. None of them is cherry-picked, and several ar
 - Part of the diversification benefit is the rupee: bonds and gold are US-listed here, and the rupee depreciated against the dollar over the period. Reporting a local-currency version is part of a later chunk.
 - Survivorship bias remains for the eight Indian single stocks (today's large caps that were listed in 2005). The Sensex benchmark is a price index, so it omits about 1% a year of dividends and is understated.
 - Sentiment views cannot be backtested (only ~30 days of headlines exist), so the backtested platform allocation is the production allocation *without* sentiment.
-- The ML models were trained and tested on the earlier eight-asset universe. Forecasts for assets outside that data are labelled **unvalidated** in the app until retraining (a later chunk).
+- The served model files were trained on the earlier eight-asset data (four of those tickers are still in the universe). The study shows the same recipe works on 14 of the 16 assets when refitted on them, but the served files have not been refitted yet (that needs the LSTM retrained on Colab, because both share one feature scaler). Until then, forecasts for the other twelve assets are labelled **unvalidated** in the app.
 
 **Monte Carlo and stress tests** are scenario statements, not predictions: returns are jointly normal (real tails are fatter) and expected returns equal the equilibrium prior plus a stated 6.5% risk-free rate when no views apply. Historical replays are run on the current universe in rupees; every asset has data back to 2005, so no proxies are needed. For example a 30% Sensex / 30% S&P 500 / 20% Treasuries / 20% gold mix lost 4% in the 2008 crisis (equities −41% to −55%, bonds and gold +59% to +64% in rupees) and 17% in the COVID crash.
 
@@ -110,7 +110,7 @@ The first simulation or backtest downloads about 16 years of prices and takes a 
 
 | Suite | Command | Needs |
 |---|---|---|
-| AI service (offline, 442 tests) | `cd ai-service && python -m pytest` | MongoDB (uses the `quantai_test` database only) |
+| AI service (offline, 446 tests) | `cd ai-service && python -m pytest` | MongoDB (uses the `quantai_test` database only) |
 | AI service, real Groq | `python -m pytest -m llm` | Groq key; sends synthetic data only |
 | Gateway + auth | `cd backend && npm test` | nothing |
 | Full user journey on the live stack | `cd backend && E2E=1 npx jest tests/e2e.live.test.js --runInBand` | both servers running, Groq key |

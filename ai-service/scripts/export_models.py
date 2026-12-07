@@ -41,6 +41,13 @@ def _parse_args() -> argparse.Namespace:
         help="Opt-in: reports/walk_forward_volatility.json. If it passes the pre-registered "
         "rule, the volatility gate opens; the evidence is recorded in the manifest.",
     )
+    p.add_argument(
+        "--study-report",
+        type=Path,
+        default=None,
+        help="Opt-in: reports/ml_study.json. Its XGBoost-vs-persistence row decides the volatility "
+        "gate under the same rule (re-checked here) and supersedes --walk-forward-report.",
+    )
     p.add_argument("--out-dir", type=Path, default=DEFAULT_MODELS_DIR)
     return p.parse_args()
 
@@ -65,8 +72,11 @@ def main() -> int:
     wf_report = None
     if args.walk_forward_report is not None:
         wf_report = json.loads(args.walk_forward_report.read_text(encoding="utf-8"))
+    study = None
+    if args.study_report is not None:
+        study = json.loads(args.study_report.read_text(encoding="utf-8"))
     try:
-        gate = decide_vol_gate(val_beats, wf_report)
+        gate = decide_vol_gate(val_beats, wf_report, study)
     except ExportError as exc:
         logger.error("%s", exc)
         return 1

@@ -1,6 +1,6 @@
 {
   "format_version": 1,
-  "exported_at": "2026-12-06T16:25:03.170523+00:00",
+  "exported_at": "2026-12-07T15:30:48.160572+00:00",
   "data_generated_at": "2026-11-05T10:16:15.479025+00:00",
   "files": {
     "lstm.npz": "37b4f465b630e4f90988902d67bb707a9b8e4875b88898a9259c1d6f758e5a63",
@@ -32,18 +32,24 @@
   "xgb_vol_beats_persistence": true,
   "xgb_vol_gate": {
     "beats": true,
-    "source": "walk_forward_override",
+    "source": "ml_study",
     "evidence": {
-      "report": "reports/walk_forward_volatility.json",
-      "n_folds": 28,
-      "mae_persistence": 0.08230937532261501,
-      "mae_xgboost": 0.06849496835965357,
+      "report": "reports/ml_study.json",
+      "row": "volatility.comparisons.xgboost",
+      "n_folds": 39,
+      "n_assets": 16,
+      "first_test_date": "2008-03-05",
+      "last_test_date": "2026-11-05",
+      "mae_persistence": 0.06611495062887955,
+      "mae_xgboost": 0.05648839288587637,
       "mae_gain_ci95": [
-        0.01070192182366176,
-        0.018065712921843433
+        0.007189270571877233,
+        0.012794503757045744
       ],
-      "win_fraction": 0.9642857142857143,
-      "min_win_fraction": 0.6
+      "win_fraction": 1.0,
+      "min_win_fraction": 0.6,
+      "scope": "recipe evidence: the study re-fits the production XGBoost settings in every fold on all assets; the exported artifact itself was fitted once on its training set",
+      "passes": true
     }
   },
   "residual_std_20d": 0.0681971484259956

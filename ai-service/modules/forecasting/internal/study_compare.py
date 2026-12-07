@@ -27,6 +27,7 @@ BOOT_RESAMPLES = 2000
 BOOT_SEED = 42
 N_RETURN_CANDIDATES = 5   # Ridge, ElasticNet, XGBoost, LSTM, ensemble (fixed in the protocol)
 
+CANDIDATES = ("ridge", "elastic_net", "xgboost", "ensemble")   # LSTM joins when its predictions exist
 LOSS_KINDS = ("squared", "absolute")
 
 
@@ -132,6 +133,40 @@ def volatility_beats_verdict(cmp: dict) -> dict:
     return {"criteria": criteria, "beats_reference": all(criteria.values())}
 
 
+POWER = 0.80
+TRADING_DAYS = 252
+
+
+def power_note(cmp: dict, alpha: float = ALPHA / N_RETURN_CANDIDATES, power: float = POWER) -> dict:
+    """How big an effect this sample could reliably detect, and how much data the observed one needs.
+
+    Uses the Diebold-Mariano statistic: its standard error is mean_gain / statistic. With a one-sided
+    test at `alpha` and the given power, the minimum detectable mean gain is (z_alpha + z_power) * SE.
+    Since SE shrinks with the square root of the sample, detecting the OBSERVED gain needs the sample
+    multiplied by ((z_alpha + z_power) / statistic) ** 2. Assumes the effect and its noise stay as
+    measured, which is the usual (optimistic) assumption of a power calculation.
+    """
+    from scipy import stats
+
+    z = float(stats.norm.ppf(1 - alpha) + stats.norm.ppf(power))
+    t = float(cmp["dm_statistic"])
+    years = cmp["n_dates"] / TRADING_DAYS
+    se = abs(cmp["mean_gain"] / t) if t else float("nan")
+    mde_gain = z * se
+    note = {
+        "alpha": alpha,
+        "power": power,
+        "years_of_test_data": round(years, 1),
+        "observed_dm_statistic": t,
+        "min_detectable_oos_r2": mde_gain / cmp["mean_loss_reference"],
+        "observed_oos_r2": cmp["oos_r2_vs_reference"],
+    }
+    note["years_needed_for_observed_effect"] = (
+        round(years * (z / t) ** 2) if t > 0 else None   # None: the observed effect is not positive
+    )
+    return note
+
+
 def build_stage_report(result, n_boot: int = BOOT_RESAMPLES) -> dict:
     """Assemble the stage-9.2a report: every comparison and verdict the protocol asks for.
 
@@ -139,32 +174,41 @@ def build_stage_report(result, n_boot: int = BOOT_RESAMPLES) -> dict:
     tables and extend the lists below; the rules themselves do not change.
     """
     ret, vol = result.returns, result.vol
+    candidates = tuple(c for c in CANDIDATES if c in ret.columns and c in vol.columns)
 
     return_cmps = {
         c: compare_models(ret, c, "hist_mean", "squared", n_boot)
-        for c in ("zero", "ridge", "elastic_net")
+        for c in ("zero", *candidates)
     }
     return_report = {
         "reference": "hist_mean",
         "comparisons": return_cmps,
-        "skill_verdicts": {c: return_skill_verdict(return_cmps[c]) for c in ("ridge", "elastic_net")},
+        "skill_verdicts": {c: return_skill_verdict(return_cmps[c]) for c in candidates},
+        # SECONDARY, added after the first results (not pre-registered): the historical mean is a
+        # weak reference (predicting zero beats it), so also test each candidate against "zero".
+        "secondary_vs_zero": {
+            c: compare_models(ret, c, "zero", "squared", n_boot) for c in ("hist_mean", *candidates)
+        },
     }
 
     vol_cmps = {
         c: compare_models(vol, c, "persistence", "absolute", n_boot)
-        for c in ("ar1_logvol", "ewma", "ridge", "elastic_net")
+        for c in ("ar1_logvol", "ewma", *candidates)
     }
     beyond = {
         f"{c}_vs_{base}": compare_models(vol, c, base, "absolute", n_boot)
-        for c in ("ridge", "elastic_net")
+        for c in candidates
         for base in ("ar1_logvol", "ewma")
     }
     vol_report = {
         "reference": "persistence",
         "comparisons": vol_cmps,
-        "beats_persistence": {c: volatility_beats_verdict(vol_cmps[c]) for c in ("ridge", "elastic_net")},
+        "beats_persistence": {c: volatility_beats_verdict(vol_cmps[c]) for c in candidates},
         "beyond_mean_reversion": {k: volatility_beats_verdict(v) for k, v in beyond.items()},
         "beyond_mean_reversion_comparisons": beyond,
+    }
+    return_report["power_vs_zero"] = {
+        c: power_note(cmp) for c, cmp in return_report["secondary_vs_zero"].items() if c != "hist_mean"
     }
     return {
         "n_folds": len(result.folds),

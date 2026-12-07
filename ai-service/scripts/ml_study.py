@@ -67,6 +67,11 @@ def _print_summary(report: dict) -> None:
               f"assets sig (Holm) {c['assets_significant_after_holm']}/{len(c['per_asset'])}")
     for name, v in report["returns"]["skill_verdicts"].items():
         print(f"  -> {name}: demonstrated skill = {v['has_skill']}")
+    print("  SECONDARY (not pre-registered): candidate vs predicting zero")
+    for name, c in report["returns"]["secondary_vs_zero"].items():
+        lo, hi = c["gain_ci95"]
+        print(f"    {name:12s} R2 vs zero {c['oos_r2_vs_reference']:+.5f}  gain CI [{lo:+.2e}, {hi:+.2e}]  "
+              f"DM p {c['dm_p_value']:.3f}  folds won {c['folds_won']}/{c['n_folds']}")
     print("\nVOLATILITY (reference: persistence; loss: absolute error)")
     for name, c in report["volatility"]["comparisons"].items():
         lo, hi = c["gain_ci95"]
@@ -87,12 +92,14 @@ async def main() -> None:
 
     result = run_study(frames, StudyConfig())
     report = build_stage_report(result)
-    report["stage"] = "9.2a baselines and linear candidates"
+    report["stage"] = "9.2b baselines, linear candidates, XGBoost and ensemble (LSTM pending)"
     report["protocol"] = PROTOCOL
     report["generated_at"] = datetime.now(timezone.utc).isoformat()
     report["universe"] = list(TICKER_UNIVERSE)
     report["data_repairs"] = repairs
     REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
+    result.returns.to_csv(REPORT_PATH.with_name("ml_study_return_predictions.csv.gz"), index=False)
+    result.vol.to_csv(REPORT_PATH.with_name("ml_study_vol_predictions.csv.gz"), index=False)
     REPORT_PATH.write_text(json.dumps(report, indent=2), encoding="utf-8")
     _print_summary(report)
     print(f"\ndata repairs: {repairs or 'none'}")
