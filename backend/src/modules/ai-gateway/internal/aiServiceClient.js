@@ -14,6 +14,7 @@
 // market-data/news routes) is unaffected.
 
 const env = require('../../../shared/env');
+const { logAuthFailure } = require('../../../shared/authLog');
 
 const DEFAULT_TIMEOUT_MS = 15000;
 
@@ -79,6 +80,14 @@ async function proxyRequest(
     responseBody = await response.json();
   } catch {
     throw new AiServiceUnavailableError('ai-service returned a non-JSON response');
+  }
+
+  // A 401 from ai-service means the GATEWAY's internal key was rejected, not that the user's
+  // token expired. Relaying it as 401 would make the browser try a pointless token refresh and
+  // hide the real cause, so report it as a bad-gateway error and log it.
+  if (response.status === 401) {
+    logAuthFailure('ai-service-rejected-internal-key', { method, originalUrl: path });
+    throw new AiServiceUnavailableError('ai-service rejected the gateway credentials');
   }
 
   return { status: response.status, body: responseBody };

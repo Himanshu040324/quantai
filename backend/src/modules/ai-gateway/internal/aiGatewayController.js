@@ -20,6 +20,7 @@
 
 const { proxyRequest } = require('./aiServiceClient');
 const { findById } = require('../../users');
+const { logAuthFailure } = require('../../../shared/authLog');
 
 function relay(res, { status, body }) {
   res.status(status).json(body);
@@ -30,6 +31,7 @@ async function getRiskLambdaForRequest(req) {
   if (!user) {
     // Shouldn't happen for a valid access token, but fail loudly
     // rather than silently forwarding an undefined risk_lambda.
+    logAuthFailure('user-not-found', req, `id=${req.user.id}`);
     const err = new Error('Authenticated user not found.');
     err.status = 401;
     throw err;
@@ -40,6 +42,7 @@ async function getRiskLambdaForRequest(req) {
 async function getAuthenticatedUser(req) {
   const user = await findById(req.user.id);
   if (!user) {
+    logAuthFailure('user-not-found', req, `id=${req.user.id}`);
     const err = new Error('Authenticated user not found.');
     err.status = 401;
     throw err;

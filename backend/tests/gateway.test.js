@@ -71,6 +71,20 @@ describe('POST /api/ai-gateway/optimize/black-litterman', () => {
     expect(JSON.parse(calls[0].options.body).risk_lambda).toBe(2.5);
   });
 
+  test('an ai-service 401 (bad internal key) is a 502, not a user 401, and is logged', async () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    global.fetch = jest.fn(async () => ({ status: 401, json: async () => ({ detail: 'Unauthorized' }) }));
+    const token = await signupToken();
+    const res = await request(app)
+      .post('/api/ai-gateway/optimize/black-litterman')
+      .set('Authorization', `Bearer ${token}`)
+      .send({});
+
+    expect(res.status).toBe(502);
+    expect(warn.mock.calls.some((c) => String(c[0]).includes('ai-service-rejected-internal-key'))).toBe(true);
+    warn.mockRestore();
+  });
+
   test('relays ai-service error status and body unchanged', async () => {
     global.fetch = jest.fn(async () => ({ status: 503, json: async () => ({ detail: 'no data' }) }));
     const token = await signupToken();
