@@ -22,7 +22,7 @@ from modules.market_data import (
     describe_repairs,
     get_ohlcv_cached_inr,
     reference_weights,
-    repair_price_spikes,
+    repair_universe_spikes,
 )
 from modules.optimization.internal.black_litterman import (
     View,
@@ -94,20 +94,17 @@ async def _get_aligned_stats_ex(db: AsyncIOMotorDatabase, years: int):
     (aligned returns, excluded tickers, repairs).
     """
     returns_by_ticker = {}
-    repairs: list[PriceRepair] = []
+    raw_prices = {}
 
     for ticker in TICKER_UNIVERSE:
         response = await get_ohlcv_cached_inr(db, ticker, years)
-        prices, found = repair_price_spikes(ticker, bars_to_price_series(response.bars))
-        repairs.extend(found)
-        returns_by_ticker[ticker] = price_series_to_log_returns(prices)
+        raw_prices[ticker] = bars_to_price_series(response.bars)
         logger.info(
-            "Fetched %d bars / %d returns for %s (source=%s)",
-            response.bar_count,
-            len(returns_by_ticker[ticker]),
-            ticker,
-            response.source,
+            "Fetched %d bars for %s (source=%s)", response.bar_count, ticker, response.source
         )
+    repaired, repairs, _kept = repair_universe_spikes(raw_prices)
+    for ticker, prices in repaired.items():
+        returns_by_ticker[ticker] = price_series_to_log_returns(prices)
     if repairs:
         logger.warning("Removed corrupt price ticks: %s", describe_repairs(repairs))
 

@@ -23,9 +23,12 @@ Exposes:
 """
 from modules.market_data.internal.constants import TICKER_UNIVERSE
 from modules.market_data.internal.data_quality import (
+    KeptSpike,
     PriceRepair,
+    describe_kept,
     describe_repairs,
     repair_price_spikes,
+    repair_universe_spikes,
 )
 from modules.market_data.internal.router import router
 from modules.market_data.internal.service import (
@@ -60,5 +63,8 @@ __all__ = [
     "universe_description",
     "repair_price_spikes",
     "describe_repairs",
+    "describe_kept",
+    "repair_universe_spikes",
+    "KeptSpike",
     "PriceRepair",
 ]

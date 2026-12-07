@@ -51,9 +51,10 @@ from modules.backtest.internal.schemas import (
 from modules.market_data import (
     TICKER_UNIVERSE,
     PriceRepair,
+    describe_kept,
     describe_repairs,
     get_ohlcv_range_inr,
-    repair_price_spikes,
+    repair_universe_spikes,
 )
 from modules.optimization import point_in_time_weights
 
@@ -88,8 +89,7 @@ NOTES = [
 async def _load_prices(
     db: AsyncIOMotorDatabase, end: date
 ) -> tuple[dict[str, pd.Series], list[PriceRepair]]:
-    prices: dict[str, pd.Series] = {}
-    repairs: list[PriceRepair] = []
+    raw_prices: dict[str, pd.Series] = {}
     for ticker in TICKER_UNIVERSE:
         response = await get_ohlcv_range_inr(db, ticker, HISTORY_START, end)
         if not response.bars:
@@ -98,8 +98,10 @@ async def _load_prices(
             [bar.adj_close for bar in response.bars],
             index=pd.DatetimeIndex([bar.date for bar in response.bars]),
         ).sort_index()
-        prices[ticker], found = repair_price_spikes(ticker, raw)
-        repairs.extend(found)
+        raw_prices[ticker] = raw
+    prices, repairs, kept = repair_universe_spikes(raw_prices)
+    if kept:
+        logger.info("Kept market-wide spikes: %s", describe_kept(kept))
     return prices, repairs
 
 
@@ -109,8 +111,10 @@ def _repair_notes(repairs: list[PriceRepair]) -> list[str]:
     spans = describe_repairs(repairs)
     return [
         f"Data repair: {len(repairs)} corrupt price tick(s) from the data provider were removed "
-        f"(a one-day move of 10%+ that fully reversed within 5 sessions): {spans}. Left in, one "
-        "such tick shows a fake 90% crash and distorts every covariance window containing it."
+        f"(a one-day move of 10%+ that fully reversed within 5 sessions and that no other asset "
+        f"moved with): {spans}. Left in, one such tick shows a fake 90% crash and distorts every "
+        "covariance window containing it. Moves the rest of the market shared (e.g. 2008, "
+        "March 2020) are real and were kept."
     ]
 
 

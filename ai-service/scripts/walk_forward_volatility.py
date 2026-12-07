@@ -18,7 +18,7 @@ from pathlib import Path
 import pandas as pd
 
 from modules.forecasting import walk_forward_volatility
-from modules.market_data import TICKER_UNIVERSE, get_ohlcv_range, repair_price_spikes
+from modules.market_data import TICKER_UNIVERSE, get_ohlcv_range, repair_universe_spikes
 from shared.db.connection import close_mongo_connection, connect_to_mongo, get_database
 
 logger = logging.getLogger("quantai.forecasting.walk_forward_script")
@@ -42,9 +42,10 @@ async def _load_frames() -> tuple[dict[str, pd.DataFrame], list[str]]:
             },
             index=pd.DatetimeIndex([b.date for b in response.bars]),
         ).sort_index()
-        fixed, found = repair_price_spikes(ticker, frame["adj_close"])
-        frames[ticker] = frame.loc[fixed.index]
-        repairs += [f"{r.ticker} {r.first_date.date()}..{r.last_date.date()}" for r in found]
+        frames[ticker] = frame
+    fixed, found, _kept = repair_universe_spikes({t: f["adj_close"] for t, f in frames.items()})
+    frames = {t: f.loc[fixed[t].index] for t, f in frames.items()}
+    repairs = [f"{r.ticker} {r.first_date.date()}..{r.last_date.date()}" for r in found]
     return frames, repairs
 
 

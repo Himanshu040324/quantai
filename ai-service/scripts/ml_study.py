@@ -20,7 +20,12 @@ import pandas as pd
 
 from modules.forecasting.internal.study import StudyConfig, run_study
 from modules.forecasting.internal.study_compare import build_stage_report
-from modules.market_data import TICKER_UNIVERSE, get_ohlcv_range, repair_price_spikes
+from modules.market_data import (
+    TICKER_UNIVERSE,
+    describe_kept,
+    get_ohlcv_range,
+    repair_universe_spikes,
+)
 from shared.db.connection import close_mongo_connection, connect_to_mongo, get_database
 
 HISTORY_START = date(2005, 1, 1)
@@ -43,9 +48,11 @@ async def _load_frames() -> tuple[dict[str, pd.DataFrame], list[str]]:
             },
             index=pd.DatetimeIndex([b.date for b in response.bars]),
         ).sort_index()
-        fixed, found = repair_price_spikes(ticker, frame["adj_close"])
-        frames[ticker] = frame.loc[fixed.index]
-        repairs += [f"{r.ticker} {r.first_date.date()}..{r.last_date.date()}" for r in found]
+        frames[ticker] = frame
+    fixed, found, kept = repair_universe_spikes({t: f["adj_close"] for t, f in frames.items()})
+    frames = {t: f.loc[fixed[t].index] for t, f in frames.items()}
+    repairs = [f"{r.ticker} {r.first_date.date()}..{r.last_date.date()}" for r in found]
+    print("kept as real market moves:", describe_kept(kept) or "none")
     return frames, repairs
 
 

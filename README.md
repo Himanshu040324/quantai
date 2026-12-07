@@ -63,13 +63,13 @@ These are the numbers as measured. None of them is cherry-picked, and several ar
 
 | Strategy | CAGR | Volatility | Sharpe | Sortino | Max drawdown |
 |---|---|---|---|---|---|
-| QuantAI allocation | 12.7% | 9.2% | 1.31 | 1.96 | −16.2% |
-| Historical-mean Markowitz | 12.9% | 14.0% | 0.91 | 1.30 | −33.4% |
-| Equal weight | 14.2% | 13.0% | 1.06 | 1.56 | −34.9% |
+| QuantAI allocation | 12.6% | 9.2% | 1.30 | 1.94 | −16.2% |
+| Historical-mean Markowitz | 12.7% | 14.0% | 0.90 | 1.28 | −33.4% |
+| Equal weight | 14.2% | 13.1% | 1.06 | 1.55 | −34.9% |
 | S&P BSE Sensex (price index) | 8.6% | 19.7% | 0.51 | 0.73 | −56.3% |
 
 - The platform beats the Sensex benchmark with statistical confidence (Sharpe difference +0.80, 95% CI [+0.43, +1.19]) and beats historical-mean Markowitz (+0.40, CI [+0.09, +0.70]).
-- It does **not** beat equal weight on Sharpe with confidence: the difference is +0.25 with an interval [−0.003, +0.507] that only just includes zero. Equal weight earns a higher CAGR (14.2% vs 12.7%). What the platform delivers is lower risk: volatility 9.2% against 13.0%, and a maximum drawdown of −16% against −35%.
+- It does **not** beat equal weight on Sharpe with confidence: the difference is +0.25 with an interval [−0.003, +0.507] that only just includes zero. Equal weight earns a higher CAGR (14.2% vs 12.6%). What the platform delivers is lower risk: volatility 9.2% against 13.1%, and a maximum drawdown of −16% against −35%.
 - The risk dial is real but uneven: conservative (risk-aversion 4.0) / moderate (2.5) / aggressive (1.2) give volatility 8.9% / 9.2% / 11.4% and maximum drawdown −15.6% / −16.2% / −25.8%. Conservative and moderate are close because the 25% single-asset cap binds on bonds.
 - Part of the diversification benefit is the rupee: bonds and gold are US-listed here, and the rupee depreciated against the dollar over the period. Reporting a local-currency version is part of a later chunk.
 - Survivorship bias remains for the eight Indian single stocks (today's large caps that were listed in 2005). The Sensex benchmark is a price index, so it omits about 1% a year of dividends and is understated.
@@ -110,7 +110,7 @@ The first simulation or backtest downloads about 16 years of prices and takes a 
 
 | Suite | Command | Needs |
 |---|---|---|
-| AI service (offline, 401 tests) | `cd ai-service && python -m pytest` | MongoDB (uses the `quantai_test` database only) |
+| AI service (offline, 442 tests) | `cd ai-service && python -m pytest` | MongoDB (uses the `quantai_test` database only) |
 | AI service, real Groq | `python -m pytest -m llm` | Groq key; sends synthetic data only |
 | Gateway + auth | `cd backend && npm test` | nothing |
 | Full user journey on the live stack | `cd backend && E2E=1 npx jest tests/e2e.live.test.js --runInBand` | both servers running, Groq key |
