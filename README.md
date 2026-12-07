@@ -61,15 +61,22 @@ These are the numbers as measured. None of them is cherry-picked, and several ar
 
 **Strategy backtest** (walk-forward, monthly rebalance, 3-year estimation window, 10 bps cost, Feb 2008 to Dec 2026, 227 rebalances, so the 2008 crisis is out-of-sample; moderate risk, risk-aversion 2.5):
 
-| Strategy | CAGR | Volatility | Sharpe | Sortino | Max drawdown |
-|---|---|---|---|---|---|
-| QuantAI allocation | 12.6% | 9.2% | 1.30 | 1.94 | −16.2% |
-| Historical-mean Markowitz | 12.7% | 14.0% | 0.90 | 1.28 | −33.4% |
-| Equal weight | 14.2% | 13.1% | 1.06 | 1.55 | −34.9% |
-| S&P BSE Sensex (price index) | 8.6% | 19.7% | 0.51 | 0.73 | −56.3% |
+Every strategy uses the same dates, data window, 10 bps cost and monthly rebalance. "Under water" is the longest stretch below a previous peak.
 
-- The platform beats the Sensex benchmark with statistical confidence (Sharpe difference +0.80, 95% CI [+0.43, +1.19]) and beats historical-mean Markowitz (+0.40, CI [+0.09, +0.70]).
-- It does **not** beat equal weight on Sharpe with confidence: the difference is +0.25 with an interval [−0.003, +0.507] that only just includes zero. Equal weight earns a higher CAGR (14.2% vs 12.6%). What the platform delivers is lower risk: volatility 9.2% against 13.1%, and a maximum drawdown of −16% against −35%.
+| Strategy | CAGR | Volatility | Sharpe | Sortino | Max drawdown | CVaR 95% (daily) | Worst full year | Longest under water | Turnover / month |
+|---|---|---|---|---|---|---|---|---|---|
+| **QuantAI allocation** (Black-Litterman prior) | 12.6% | 9.2% | 1.30 | 1.94 | −16.2% | −1.25% | −2.0% (2022) | 12 months | 5.4% |
+| Historical-mean Markowitz | 12.7% | 14.0% | 0.90 | 1.28 | −33.4% | −2.04% | −14.5% (2022) | 31 months | 22.2% |
+| Minimum CVaR (platform optimizer) | 12.2% | 9.1% | 1.28 | 1.92 | −14.7% | −1.22% | −2.8% (2022) | 18 months | 11.4% |
+| Minimum variance | 12.2% | 8.9% | 1.30 | 1.96 | −14.7% | −1.19% | −2.1% (2022) | 16 months | 6.3% |
+| Risk parity | 13.0% | 9.7% | 1.28 | 1.89 | −18.7% | −1.32% | −2.2% (2022) | 16 months | 4.1% |
+| 60/40 (equities / Treasuries) | 12.5% | 10.2% | 1.17 | 1.75 | −20.1% | −1.40% | −4.4% (2022) | 20 months | 3.8% |
+| Equal weight | 14.2% | 13.1% | 1.06 | 1.55 | −34.9% | −1.87% | +0.5% (2011) | 14 months | 4.1% |
+| S&P BSE Sensex (price index) | 8.6% | 19.7% | 0.51 | 0.73 | −56.3% | −2.91% | −24.6% (2011) | 37 months | 0% |
+
+- The platform beats the Sensex benchmark with statistical confidence (Sharpe difference +0.80, 95% CI [+0.42, +1.18]) and beats historical-mean Markowitz (+0.40, CI [+0.10, +0.70]).
+- It does **not** beat equal weight on Sharpe with confidence: +0.25 with an interval [−0.00, +0.51] that only just includes zero. Equal weight earns a higher CAGR (14.2% vs 12.6%). What the platform delivers is lower risk: volatility 9.2% against 13.1%, and a maximum drawdown of −16% against −35%.
+- **The platform is statistically indistinguishable from the simple risk-based baselines.** Its Sharpe ratio minus minimum variance is +0.00 (CI [−0.15, +0.15]); minus risk parity +0.02 (CI [−0.08, +0.14]); minus minimum CVaR +0.02 (CI [−0.16, +0.21]). So the benefit comes from diversifying risk across asset classes, not from the Black-Litterman return estimates. Of all strategies, only risk parity beats equal weight with confidence, and only just (+0.22, CI [+0.00, +0.47]).
 - The risk dial is real but uneven: conservative (risk-aversion 4.0) / moderate (2.5) / aggressive (1.2) give volatility 8.9% / 9.2% / 11.4% and maximum drawdown −15.6% / −16.2% / −25.8%. Conservative and moderate are close because the 25% single-asset cap binds on bonds.
 - Part of the diversification benefit is the rupee: bonds and gold are US-listed here, and the rupee depreciated against the dollar over the period. Reporting a local-currency version is part of a later chunk.
 - Survivorship bias remains for the eight Indian single stocks (today's large caps that were listed in 2005). The Sensex benchmark is a price index, so it omits about 1% a year of dividends and is understated.
@@ -110,7 +117,7 @@ The first simulation or backtest downloads about 16 years of prices and takes a 
 
 | Suite | Command | Needs |
 |---|---|---|
-| AI service (offline, 446 tests) | `cd ai-service && python -m pytest` | MongoDB (uses the `quantai_test` database only) |
+| AI service (offline, 461 tests) | `cd ai-service && python -m pytest` | MongoDB (uses the `quantai_test` database only) |
 | AI service, real Groq | `python -m pytest -m llm` | Groq key; sends synthetic data only |
 | Gateway + auth | `cd backend && npm test` | nothing |
 | Full user journey on the live stack | `cd backend && E2E=1 npx jest tests/e2e.live.test.js --runInBand` | both servers running, Groq key |

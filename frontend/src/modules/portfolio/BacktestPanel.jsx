@@ -26,10 +26,13 @@ function MetricsTable({ strategies }) {
     ['Max drawdown', (m) => pct(m.max_drawdown)],
     ['Volatility', (m) => pct(m.annual_volatility)],
     ['Avg monthly turnover', (m) => pct(m.avg_turnover, 1)],
+    ['CVaR 95% (daily)', (m) => pct(m.cvar_95_daily, 2)],
+    ['Worst full year', (m) => (m.worst_year == null ? '-' : `${pct(m.worst_year_return)} (${m.worst_year})`)],
+    ['Longest under water', (m) => `${(m.longest_underwater_days / 21).toFixed(0)} months`],
   ];
   return (
     <div className="overflow-x-auto rounded-lg border border-border">
-      <table className="w-full min-w-[34rem] text-sm">
+      <table className="w-full min-w-[56rem] text-sm">
         <thead>
           <tr className="border-b border-border text-left text-text-muted">
             <th className="px-3 py-2 font-medium">Metric</th>
@@ -83,7 +86,7 @@ export default function BacktestPanel() {
   const r = bt.result;
 
   return (
-    <Section id="backtest" title="Historical backtest" category="math" description={"Replays how your allocation method would have performed month by month, using only the data available at each date, against equal weight, a mean-return optimizer and the Sensex. Results are in rupees."}>
+    <Section id="backtest" title="Historical backtest" category="math" description={"Replays how your allocation method would have performed month by month, using only the data available at each date, against the platform's other optimizers, simple baselines (minimum variance, risk parity, 60/40, equal weight) and the Sensex. Results are in rupees."}>
 
       <Button onClick={bt.run} loading={bt.status === 'loading'} loadingLabel="Running backtest...">
         Run backtest

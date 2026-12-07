@@ -20,9 +20,16 @@ import {
 const STRATEGY_COLORS = {
   platform: 'var(--color-math)',
   historical: 'var(--color-secondary)',
+  min_cvar: 'var(--color-primary)',
+  min_variance: 'var(--color-success)',
+  risk_parity: 'color-mix(in oklab, var(--color-secondary) 50%, var(--color-warning))',
+  sixty_forty: 'color-mix(in oklab, var(--color-primary) 45%, var(--color-text-muted))',
   equal: 'var(--color-warning)',
   benchmark: 'var(--color-text-muted)',
 };
+
+// Simple rule-based baselines are dashed so the optimizers stand apart.
+const DASHED = new Set(['min_variance', 'risk_parity', 'sixty_forty', 'equal', 'benchmark']);
 
 function mergeCurves(strategies) {
   const rows = new Map();
@@ -80,6 +87,7 @@ export default function BacktestChart({ strategies }) {
               dataKey={s.id}
               stroke={STRATEGY_COLORS[s.id]}
               strokeWidth={s.is_recommended ? 3 : 1.75}
+              strokeDasharray={DASHED.has(s.id) ? '5 4' : undefined}
               dot={false}
               isAnimationActive={false}
             />

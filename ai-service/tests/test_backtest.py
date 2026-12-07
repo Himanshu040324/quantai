@@ -283,14 +283,15 @@ def bt_env(monkeypatch):
     return prices
 
 
-async def test_backtest_returns_four_strategies_with_consistent_metrics(client, db, bt_env):
+async def test_backtest_returns_every_strategy_with_consistent_metrics(client, db, bt_env):
     res = await client.post("/backtest", json={"risk_lambda": 2.5})
     assert res.status_code == 200, res.text
     body = res.json()
 
-    assert [s["id"] for s in body["strategies"]] == ["platform", "historical", "equal", "benchmark"]
-    assert [s["is_recommended"] for s in body["strategies"]] == [True, False, False, False]
-    assert [s["is_benchmark"] for s in body["strategies"]] == [False, False, False, True]
+    ids = ["platform", "historical", "min_cvar", "min_variance", "risk_parity", "sixty_forty", "equal", "benchmark"]
+    assert [s["id"] for s in body["strategies"]] == ids
+    assert [s["is_recommended"] for s in body["strategies"]] == [i == "platform" for i in ids]
+    assert [s["is_benchmark"] for s in body["strategies"]] == [i == "benchmark" for i in ids]
     assert date.fromisoformat(body["start_date"]) < date.fromisoformat(body["end_date"])
     assert body["n_rebalances"] >= 24 and body["tickers"] == TICKERS
 
@@ -302,8 +303,14 @@ async def test_backtest_returns_four_strategies_with_consistent_metrics(client, 
         assert final / 100.0 - 1.0 == pytest.approx(m["total_return"], rel=1e-6)
         assert all(p["drawdown"] <= 0 for p in s["curve"])
         assert sum(1 for _ in s["yearly_returns"]) >= 5
+        assert m["cvar_95_daily"] < 0 and 0 <= m["share_days_underwater"] <= 1
+        assert m["longest_underwater_days"] >= 0
+        assert m["worst_year_return"] == pytest.approx(min(
+            v for y, v in s["yearly_returns"].items() if int(y) == m["worst_year"]))
 
-    assert [c["versus_id"] for c in body["comparisons"]] == ["historical", "equal", "benchmark"]
+    assert [c["versus_id"] for c in body["comparisons"]] == ids[1:]
+    assert [c["strategy_id"] for c in body["versus_equal_weight"]] == [i for i in ids if i != "equal"]
+    assert all(c["versus_id"] == "equal" for c in body["versus_equal_weight"])
     for c in body["comparisons"]:
         assert c["sharpe_ci_low"] <= c["sharpe_ci_high"] and c["verdict"] in {"better", "worse", "indistinguishable"}
 

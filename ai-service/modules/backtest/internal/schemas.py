@@ -22,6 +22,11 @@ class Metrics(BaseModel):
     calmar: float | None
     avg_turnover: float = Field(description="Mean one-way turnover per monthly rebalance, excluding the initial purchase")
     total_cost_drag: float = Field(description="Sum of per-rebalance cost fractions (an upper bound on wealth lost to costs)")
+    cvar_95_daily: float = Field(description="Expected shortfall: mean of the worst 5% of daily returns (negative)")
+    worst_year: int | None = Field(default=None, description="Worst complete calendar year")
+    worst_year_return: float | None = None
+    longest_underwater_days: int = Field(description="Longest run of trading days below the previous peak")
+    share_days_underwater: float = Field(description="Share of trading days spent below the previous peak")
 
 
 class CurvePoint(BaseModel):
@@ -42,7 +47,9 @@ class StrategyResult(BaseModel):
 
 
 class Comparison(BaseModel):
-    """Recommended strategy minus another, with a paired block-bootstrap 95% interval."""
+    """One strategy minus another, with a paired block-bootstrap 95% interval."""
+    strategy_id: str = "platform"
+    strategy_name: str = "QuantAI allocation"
     versus_id: str
     versus_name: str
     sharpe_difference: float
@@ -66,5 +73,8 @@ class BacktestResponse(BaseModel):
     risk_free_rate: float
     tickers: list[str]
     strategies: list[StrategyResult]
-    comparisons: list[Comparison]
+    comparisons: list[Comparison] = Field(description="The platform allocation versus every other strategy")
+    versus_equal_weight: list[Comparison] = Field(
+        default_factory=list, description="Every strategy versus equal weight (the fairness yardstick)"
+    )
     notes: list[str]

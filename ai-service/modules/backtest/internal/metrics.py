@@ -67,6 +67,45 @@ def calendar_year_returns(returns: pd.Series) -> dict[int, float]:
     return {int(y): float(v) for y, v in grouped.items()}
 
 
+def expected_shortfall(returns: np.ndarray | pd.Series, level: float = 0.95) -> float:
+    """Historical CVaR: the mean of the worst (1 - level) share of DAILY returns (a negative number).
+
+    Uses the floor of n * (1 - level) observations, at least one, so it never interpolates.
+    """
+    r = np.sort(np.asarray(returns, dtype=float))
+    if len(r) == 0:
+        raise ValueError("no returns")
+    k = max(int(math.floor(len(r) * (1.0 - level))), 1)
+    return float(r[:k].mean())
+
+
+def worst_full_year(returns: pd.Series) -> tuple[int, float] | None:
+    """(year, return) of the worst COMPLETE calendar year; partial first/last years are skipped.
+
+    A year counts as complete when the series covers it from its first to its last trading week.
+    """
+    years = calendar_year_returns(returns)
+    idx = returns.index
+    complete = {
+        y: v for y, v in years.items()
+        if idx[idx.year == y].min().dayofyear <= 7 and idx[idx.year == y].max().dayofyear >= 358
+    }
+    if not complete:
+        return None
+    year = min(complete, key=complete.get)
+    return year, complete[year]
+
+
+def time_under_water(returns: pd.Series) -> tuple[int, float]:
+    """(longest run of consecutive trading days below the previous peak, share of days below it)."""
+    under = drawdown_series(returns).to_numpy() < -1e-12
+    longest = current = 0
+    for flag in under:
+        current = current + 1 if flag else 0
+        longest = max(longest, current)
+    return longest, float(under.mean())
+
+
 def paired_bootstrap_difference(
     a: np.ndarray,
     b: np.ndarray,

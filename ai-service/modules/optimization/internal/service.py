@@ -57,7 +57,8 @@ from modules.optimization.internal.schemas import (
     FrontierResponse,
     OptimizeResponse,
 )
-from modules.optimization.internal.solver import SolverResult, solve_markowitz
+from modules.optimization.internal.risk_parity import risk_parity_weights
+from modules.optimization.internal.solver import SolverResult, solve_markowitz, solve_min_variance
 from modules.sentiment import get_ticker_sentiment_score
 
 MIN_VIEW_HEADLINES = 5  # mirrors the sentiment module's low-sample threshold
@@ -418,6 +419,9 @@ async def compute_black_litterman_allocation(
     )
 
 
+POINT_IN_TIME_MODES = ("equilibrium", "historical", "min_cvar", "min_variance", "risk_parity")
+
+
 def point_in_time_weights(
     prices_by_ticker: dict[str, pd.Series],
     as_of: pd.Timestamp,
@@ -431,10 +435,13 @@ def point_in_time_weights(
     which is what the live platform serves whenever sentiment views are absent (history of
     headlines does not exist, so a backtest cannot include them).
     mode "historical": Markowitz on the trailing sample mean (the Phase 3 optimizer).
+    mode "min_cvar": the platform's CVaR optimizer (minimum 95% historical CVaR of daily returns).
+    mode "min_variance": minimum variance under the same 25% cap (a baseline; uses no returns).
+    mode "risk_parity": equal risk contribution, uncapped (a baseline; uses no returns).
     Estimation reuses the production pipeline: per-ticker log returns, inner-joined, then
     annualised sample mean/covariance.
     """
-    if mode not in ("equilibrium", "historical"):
+    if mode not in POINT_IN_TIME_MODES:
         raise ValueError(f"unknown mode: {mode}")
     window_start = as_of - pd.Timedelta(days=lookback_days)
     returns = {}
@@ -445,6 +452,15 @@ def point_in_time_weights(
     if excluded or aligned.empty or len(aligned) < 30:
         raise ValueError(f"insufficient history at {as_of.date()} (excluded: {excluded})")
     historical_mean, covariance = compute_annualized_stats(aligned)
+    if mode == "risk_parity":
+        weights = risk_parity_weights(covariance)
+        return {t: float(w) for t, w in zip(aligned.columns, weights)}
+    if mode == "min_variance":
+        result = solve_min_variance(historical_mean, covariance)
+        return {t: float(w) for t, w in zip(aligned.columns, result.weights)}
+    if mode == "min_cvar":
+        result, _cvar = solve_min_cvar(to_scenario_matrix(aligned), historical_mean, covariance)
+        return {t: float(w) for t, w in zip(aligned.columns, result.weights)}
     mean = equilibrium_returns(covariance, reference_weights(list(aligned.columns))) if mode == "equilibrium" else historical_mean
     result = solve_markowitz(mean, covariance, risk_lambda)
     return {t: float(w) for t, w in zip(aligned.columns, result.weights)}

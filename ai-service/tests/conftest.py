@@ -109,7 +109,7 @@ async def client(_db_connection):
 # --------------------------------------------------------------------------------------
 import pytest  # noqa: E402
 
-TEST_UNIVERSE = ["RELIANCE.NS", "TCS.NS", "INFY.NS", "HDFCBANK.NS", "^BSESN", "SPY", "QQQ", "GLD"]
+TEST_UNIVERSE = ["RELIANCE.NS", "TCS.NS", "INFY.NS", "TLT", "^BSESN", "SPY", "QQQ", "GLD"]
 
 
 @pytest.fixture(autouse=True)

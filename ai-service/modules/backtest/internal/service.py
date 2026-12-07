@@ -1,12 +1,16 @@
 """
 Orchestration for POST /backtest: prices (market_data public contract) -> walk-forward runs of
-four strategies -> metrics + paired bootstrap comparisons.
+eight strategies -> metrics + paired bootstrap comparisons.
 
-Strategies (all long-only, 25% single-asset cap where an optimizer is involved, monthly rebalance):
-  platform   - the allocation the app serves: Black-Litterman with no views (equilibrium prior)
-  historical - the Phase 3 Markowitz on the trailing historical mean
-  equal      - 1/N
-  benchmark  - the Sensex index bought once and held
+Strategies (all long-only, identical dates, window and costs, monthly rebalance):
+  platform     - the allocation the app serves: Black-Litterman with no views (equilibrium prior)
+  historical   - the Phase 3 Markowitz on the trailing historical mean
+  min_cvar     - the platform's CVaR optimizer (25% cap)
+  min_variance - minimum variance (25% cap), a risk-only baseline
+  risk_parity  - equal risk contribution (uncapped), a risk-only baseline
+  sixty_forty  - 60% equities / 40% Treasuries
+  equal        - 1/N
+  benchmark    - the Sensex index bought once and held
 """
 import logging
 from datetime import date
@@ -33,12 +37,15 @@ from modules.backtest.internal.metrics import (
     cagr,
     calendar_year_returns,
     drawdown_series,
+    expected_shortfall,
     max_drawdown,
     paired_bootstrap_difference,
     sharpe,
     sortino,
+    time_under_water,
     total_return,
     wealth_curve,
+    worst_full_year,
 )
 from modules.backtest.internal.schemas import (
     BacktestRequest,
@@ -51,6 +58,7 @@ from modules.backtest.internal.schemas import (
 from modules.market_data import (
     TICKER_UNIVERSE,
     PriceRepair,
+    asset_class_of,
     describe_kept,
     describe_repairs,
     get_ohlcv_range_inr,
@@ -118,6 +126,22 @@ def _repair_notes(repairs: list[PriceRepair]) -> list[str]:
     ]
 
 
+EQUITY_CLASSES = ("india_equity", "us_equity", "intl_equity")
+SIXTY_FORTY_EQUITY = 0.60
+
+
+def sixty_forty_weights(tickers: list[str]) -> dict[str, float]:
+    """60% split equally over the equity assets, 40% equally over the bonds; other classes get 0."""
+    equities = [t for t in tickers if asset_class_of(t) in EQUITY_CLASSES]
+    bonds = [t for t in tickers if asset_class_of(t) == "bonds"]
+    if not equities or not bonds:
+        raise BacktestError("60/40 needs at least one equity and one bond asset")
+    weights = {t: 0.0 for t in tickers}
+    weights.update({t: SIXTY_FORTY_EQUITY / len(equities) for t in equities})
+    weights.update({t: (1.0 - SIXTY_FORTY_EQUITY) / len(bonds) for t in bonds})
+    return weights
+
+
 def _union_frame(prices: dict[str, pd.Series]) -> pd.DataFrame:
     """Common calendar; a market holiday carries the last price (a zero return that day)."""
     frame = pd.DataFrame(prices).sort_index().ffill(limit=MAX_FFILL_DAYS)
@@ -130,6 +154,8 @@ def _metrics(run: StrategyRun, risk_free: float) -> Metrics:
     growth = cagr(r)
     sh, so = sharpe(r, risk_free), sortino(r, risk_free)
     steady = run.turnovers[1:]  # first entry is the initial purchase from cash
+    worst = worst_full_year(r)
+    longest_uw, share_uw = time_under_water(r)
     return Metrics(
         total_return=total_return(r),
         cagr=growth,
@@ -140,6 +166,11 @@ def _metrics(run: StrategyRun, risk_free: float) -> Metrics:
         calmar=growth / abs(mdd) if mdd < 0 else None,
         avg_turnover=float(np.mean(steady)) if steady else 0.0,
         total_cost_drag=run.cost_drag,
+        cvar_95_daily=expected_shortfall(r, 0.95),
+        worst_year=worst[0] if worst else None,
+        worst_year_return=worst[1] if worst else None,
+        longest_underwater_days=longest_uw,
+        share_days_underwater=share_uw,
     )
 
 
@@ -165,7 +196,11 @@ def _verdict(diff: float, lo: float, hi: float) -> str:
 
 
 def _comparison(
-    rec: StrategyRun, other: StrategyRun, other_name: str, risk_free: float
+    rec: StrategyRun,
+    other: StrategyRun,
+    other_name: str,
+    risk_free: float,
+    subject: str = "the platform allocation",
 ) -> Comparison:
     both = pd.concat([rec.daily_returns, other.daily_returns], axis=1, join="inner").dropna()
     result = paired_bootstrap_difference(both.iloc[:, 0].to_numpy(), both.iloc[:, 1].to_numpy(), risk_free)
@@ -188,7 +223,7 @@ def _comparison(
         annual_return_ci_low=ar_lo,
         annual_return_ci_high=ar_hi,
         verdict=verdict,
-        summary=f"Versus {other_name}, the platform allocation {wording}.",
+        summary=f"Versus {other_name}, {subject} {wording}.",
     )
 
 
@@ -216,13 +251,21 @@ async def run_backtest(db: AsyncIOMotorDatabase, request: BacktestRequest) -> Ba
     def historical(as_of: pd.Timestamp) -> dict[str, float]:
         return point_in_time_weights(prices, as_of, lookback_days, request.risk_lambda, "historical")
 
+    def windowed(mode: str):
+        return lambda as_of: point_in_time_weights(prices, as_of, lookback_days, request.risk_lambda, mode)
+
     equal = {t: 1.0 / len(tickers) for t in tickers}
     bench = {t: (1.0 if t == BENCHMARK_TICKER else 0.0) for t in tickers}
+    sixty_forty = sixty_forty_weights(tickers)
 
     defs = [
         ("platform", "QuantAI allocation", "Black-Litterman equilibrium prior + your risk level, rebuilt monthly", platform, True, False),
         ("historical", "Historical-mean Markowitz", "Mean-variance on the trailing average return (the Phase 3 optimizer)", historical, False, False),
-        ("equal", "Equal weight", "1/8 in every asset, rebalanced monthly", lambda _d: equal, False, False),
+        ("min_cvar", "Minimum CVaR", "The platform's CVaR optimizer: lowest 95% expected shortfall of daily returns, 25% cap", windowed("min_cvar"), False, False),
+        ("min_variance", "Minimum variance", "Lowest-variance mix under the same 25% cap; uses no return estimates", windowed("min_variance"), False, False),
+        ("risk_parity", "Risk parity", "Every asset contributes equal risk (uncapped); uses no return estimates", windowed("risk_parity"), False, False),
+        ("sixty_forty", "60/40", "60% equities and 40% Treasuries, equal within each group, rebalanced monthly (gold excluded)", lambda _d: sixty_forty, False, False),
+        ("equal", "Equal weight", f"1/{len(tickers)} in every asset, rebalanced monthly", lambda _d: equal, False, False),
         ("benchmark", "S&P BSE Sensex (price index)", "Naive benchmark: bought once, never rebalanced", lambda _d: bench, False, True),
     ]
     runs: dict[str, StrategyRun] = {}
@@ -250,6 +293,14 @@ async def run_backtest(db: AsyncIOMotorDatabase, request: BacktestRequest) -> Ba
         comp.versus_id = sid
         comparisons.append(comp)
 
+    versus_equal = []
+    for sid, name, *_ in defs:
+        if sid == "equal":
+            continue
+        comp = _comparison(runs[sid], runs["equal"], "Equal weight", request.risk_free_rate, name)
+        comp.strategy_id, comp.strategy_name, comp.versus_id = sid, name, "equal"
+        versus_equal.append(comp)
+
     returns = runs["platform"].daily_returns
     return BacktestResponse(
         start_date=returns.index[0].date(),
@@ -263,5 +314,6 @@ async def run_backtest(db: AsyncIOMotorDatabase, request: BacktestRequest) -> Ba
         tickers=tickers,
         strategies=strategies,
         comparisons=comparisons,
+        versus_equal_weight=versus_equal,
         notes=_repair_notes(repairs) + NOTES,
     )
