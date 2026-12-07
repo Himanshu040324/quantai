@@ -11,7 +11,7 @@ import numpy as np
 import pandas as pd
 from motor.motor_asyncio import AsyncIOMotorDatabase
 
-from modules.market_data import get_ohlcv_range
+from modules.market_data import get_ohlcv_range_inr
 from modules.optimization import get_return_assumptions
 from modules.simulation.internal.constants import (
     BAND_PERCENTILES,
@@ -59,7 +59,7 @@ ASSUMPTION_NOTES = [
 
 
 async def _price_series(db: AsyncIOMotorDatabase, ticker: str, scenario: StressScenario) -> pd.Series:
-    response = await get_ohlcv_range(db, ticker, scenario.start, scenario.end)
+    response = await get_ohlcv_range_inr(db, ticker, scenario.start, scenario.end)
     return pd.Series(
         [bar.adj_close for bar in response.bars],
         index=pd.DatetimeIndex([bar.date for bar in response.bars]),

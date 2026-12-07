@@ -99,7 +99,7 @@ describe('POST /api/ai-gateway/optimize/black-litterman', () => {
 });
 
 describe('POST /api/ai-gateway/simulate', () => {
-  const allocations = [{ ticker: 'AAPL', weight: 1 }];
+  const allocations = [{ ticker: 'SPY', weight: 1 }];
 
   async function simulate(token, body) {
     return request(app)
@@ -170,13 +170,13 @@ describe('Phase 6 gateway routes', () => {
   test('explain uses the stored risk lambda, ignoring any client value', async () => {
     const token = await signupToken();
     await post('/api/ai-gateway/explain/allocation', token, {
-      ticker: 'NVDA',
+      ticker: 'GLD',
       question: 'why so low?',
       risk_lambda: 0.0001,
     });
     expect(calls[0].url).toMatch(/\/explain\/allocation$/);
     expect(JSON.parse(calls[0].options.body)).toEqual({
-      ticker: 'NVDA',
+      ticker: 'GLD',
       risk_lambda: 2.5,
       question: 'why so low?',
     });
@@ -184,7 +184,7 @@ describe('Phase 6 gateway routes', () => {
 
   test('what-if starts from stored capital and horizon, ignoring client-supplied ones', async () => {
     const token = await signupToken();
-    const allocations = [{ ticker: 'AAPL', weight: 1 }];
+    const allocations = [{ ticker: 'SPY', weight: 1 }];
     await post('/api/ai-gateway/chat/what-if', token, {
       message: 'what if I invest 20,000 a month?',
       history: [],
@@ -253,9 +253,9 @@ describe('Phase 8 gateway routes: sentiment and forecast', () => {
 
   test.each([
     ['get', '/sentiment'],
-    ['get', '/sentiment/AAPL'],
-    ['get', '/sentiment/AAPL/history'],
-    ['get', '/sentiment/AAPL/headlines'],
+    ['get', '/sentiment/SPY'],
+    ['get', '/sentiment/SPY/history'],
+    ['get', '/sentiment/SPY/headlines'],
     ['get', '/forecast/model'],
     ['post', '/forecast'],
   ])('%s %s requires authentication and never reaches ai-service without it', async (m, path) => {
@@ -291,8 +291,8 @@ describe('Phase 8 gateway routes: sentiment and forecast', () => {
     await request(app)
       .post('/api/ai-gateway/forecast')
       .set('Authorization', `Bearer ${token}`)
-      .send({ tickers: ['AAPL', 7], years: 3, evil: 'x', risk_lambda: 0.0001 });
-    expect(JSON.parse(calls[0].options.body)).toEqual({ tickers: ['AAPL', '7'], years: 3 });
+      .send({ tickers: ['SPY', 7], years: 3, evil: 'x', risk_lambda: 0.0001 });
+    expect(JSON.parse(calls[0].options.body)).toEqual({ tickers: ['SPY', '7'], years: 3 });
   });
 
   test('relays ai-service errors (unknown ticker) unchanged', async () => {

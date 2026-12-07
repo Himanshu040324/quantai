@@ -56,7 +56,7 @@ def test_malformed_report_is_rejected():
 
 def test_closed_gate_labels_persistence_and_no_error_band(tmp_path):
     models = load_models(build_artifacts(tmp_path, vol_beats=False))
-    f = forecast_from_prices(models, "AAPL", make_prices(), TODAY)
+    f = forecast_from_prices(models, "SPY", make_prices(), TODAY)
     assert f.volatility_source == "persistence" and f.volatility_typical_error is None
     assert f.return_reason == "no_demonstrated_skill_prior_mean"
     assert models.info().xgb_vol_gate_source == "validation_split"
@@ -69,7 +69,7 @@ def test_open_gate_exposes_measured_error_band(tmp_path):
     manifest["xgb_vol_gate"] = decide_vol_gate(False, report())
     (out / "manifest.json").write_text(json.dumps(manifest))
     models = load_models(out)
-    f = forecast_from_prices(models, "AAPL", make_prices(), TODAY)
+    f = forecast_from_prices(models, "SPY", make_prices(), TODAY)
     assert f.volatility_source == "xgboost" and f.volatility_typical_error == pytest.approx(0.0685)
     assert f.return_reason == "meta_model_has_cv_skill"
     assert models.info().xgb_vol_gate_source == "walk_forward_override"

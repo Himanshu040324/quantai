@@ -20,7 +20,8 @@ from modules.market_data import (
     TICKER_UNIVERSE,
     PriceRepair,
     describe_repairs,
-    get_ohlcv_cached,
+    get_ohlcv_cached_inr,
+    reference_weights,
     repair_price_spikes,
 )
 from modules.optimization.internal.black_litterman import (
@@ -94,7 +95,7 @@ async def _get_aligned_stats_ex(db: AsyncIOMotorDatabase, years: int):
     repairs: list[PriceRepair] = []
 
     for ticker in TICKER_UNIVERSE:
-        response = await get_ohlcv_cached(db, ticker, years)
+        response = await get_ohlcv_cached_inr(db, ticker, years)
         prices, found = repair_price_spikes(ticker, bars_to_price_series(response.bars))
         repairs.extend(found)
         returns_by_ticker[ticker] = price_series_to_log_returns(prices)
@@ -324,7 +325,7 @@ async def get_return_assumptions(db: AsyncIOMotorDatabase, years: int = 5) -> Re
 
     historical_mean, cov_matrix = compute_annualized_stats(aligned)
     tickers = list(aligned.columns)
-    prior = equilibrium_returns(cov_matrix)
+    prior = equilibrium_returns(cov_matrix, reference_weights(tickers))
     views, _skipped, _meta, _forecast_enabled, notes = await _collect_views(
         db, tickers, prior, np.sqrt(np.diag(cov_matrix)), years
     )
@@ -351,7 +352,7 @@ async def compute_black_litterman_allocation(
     tickers = list(aligned.columns)
     vols = np.sqrt(np.diag(cov_matrix))
 
-    prior = equilibrium_returns(cov_matrix)
+    prior = equilibrium_returns(cov_matrix, reference_weights(tickers))
     views, skipped, sentiment_meta, forecast_enabled, notes = await _collect_views(
         db, tickers, prior, vols, years
     )
@@ -385,7 +386,14 @@ async def compute_black_litterman_allocation(
         for i, t in enumerate(tickers)
     ]
     notes.append(
-        "Equilibrium prior uses equal weights as the market portfolio (no market-cap data)."
+        "Equilibrium prior uses a stated asset-class reference mix as the market portfolio "
+        "(30% India equity, 20% US equity, 15% international equity, 25% government bonds, "
+        "10% gold, split equally inside each class), because market-cap weights do not exist "
+        "for ETFs and indices. It is an assumption, not a measurement."
+    )
+    notes.append(
+        "All figures are in rupees: US-listed assets are converted with the daily USD/INR "
+        "rate, so currency moves count as return and risk."
     )
     notes.extend(_repair_note(repairs))
 
@@ -433,6 +441,6 @@ def point_in_time_weights(
     if excluded or aligned.empty or len(aligned) < 30:
         raise ValueError(f"insufficient history at {as_of.date()} (excluded: {excluded})")
     historical_mean, covariance = compute_annualized_stats(aligned)
-    mean = equilibrium_returns(covariance) if mode == "equilibrium" else historical_mean
+    mean = equilibrium_returns(covariance, reference_weights(list(aligned.columns))) if mode == "equilibrium" else historical_mean
     result = solve_markowitz(mean, covariance, risk_lambda)
     return {t: float(w) for t, w in zip(aligned.columns, result.weights)}

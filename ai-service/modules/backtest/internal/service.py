@@ -6,7 +6,7 @@ Strategies (all long-only, 25% single-asset cap where an optimizer is involved, 
   platform   - the allocation the app serves: Black-Litterman with no views (equilibrium prior)
   historical - the Phase 3 Markowitz on the trailing historical mean
   equal      - 1/N
-  benchmark  - NIFTYBEES.NS bought once and held
+  benchmark  - the Sensex index bought once and held
 """
 import logging
 from datetime import date
@@ -52,7 +52,7 @@ from modules.market_data import (
     TICKER_UNIVERSE,
     PriceRepair,
     describe_repairs,
-    get_ohlcv_range,
+    get_ohlcv_range_inr,
     repair_price_spikes,
 )
 from modules.optimization import point_in_time_weights
@@ -67,12 +67,17 @@ NOTES = [
     "switched off in production, so this is the allocation the app serves, minus sentiment.",
     "The ML volatility models are evaluated separately in the walk-forward volatility report; they "
     "do not drive the allocation (the production gate serves persistence volatility).",
-    "INR and USD assets are combined in one common unit with no currency conversion, matching the "
-    "optimizer and the simulation. Treat absolute numbers as indicative, comparisons as the point.",
-    "The eight assets were chosen today, with hindsight (NVDA, AAPL and MSFT were among the best "
-    "performers of the period), so absolute returns are flattered by selection. This affects every "
-    "strategy that holds them; it does not apply to the Nifty-only benchmark, so that comparison "
-    "favours the platform more than it deserves.",
+    "Everything is in rupees: US-listed assets (ETFs for US and international equity, bonds and gold) "
+    "are converted with the daily USD/INR rate, so currency moves count as return and risk. Part of "
+    "the diversification benefit of bonds and gold over this period is the rupee falling against the "
+    "dollar; a local-currency version is measured in a later chunk.",
+    "The universe follows a written selection rule (broad, liquid, history from before 2008). The "
+    "eight Indian single stocks are today's large caps that were already listed in 2005, so "
+    "survivorship bias remains for them; it flatters every strategy that holds them equally. The "
+    "Black-Litterman prior uses a stated asset-class reference mix (30% India equity, 20% US, 15% "
+    "international, 25% bonds, 10% gold) because market-cap weights do not exist for ETFs and indices.",
+    "The benchmark is the Sensex PRICE index, which omits about 1% a year of dividends, so it is "
+    "understated.",
     "Transaction costs are a flat charge on turnover. No taxes, slippage or dividends beyond what "
     "adjusted prices contain. Past performance does not predict future returns.",
     "Intervals are 95% paired moving-block bootstrap intervals over daily returns. If an interval "
@@ -86,7 +91,7 @@ async def _load_prices(
     prices: dict[str, pd.Series] = {}
     repairs: list[PriceRepair] = []
     for ticker in TICKER_UNIVERSE:
-        response = await get_ohlcv_range(db, ticker, HISTORY_START, end)
+        response = await get_ohlcv_range_inr(db, ticker, HISTORY_START, end)
         if not response.bars:
             raise BacktestError(f"no price history for {ticker}")
         raw = pd.Series(
@@ -214,7 +219,7 @@ async def run_backtest(db: AsyncIOMotorDatabase, request: BacktestRequest) -> Ba
         ("platform", "QuantAI allocation", "Black-Litterman equilibrium prior + your risk level, rebuilt monthly", platform, True, False),
         ("historical", "Historical-mean Markowitz", "Mean-variance on the trailing average return (the Phase 3 optimizer)", historical, False, False),
         ("equal", "Equal weight", "1/8 in every asset, rebalanced monthly", lambda _d: equal, False, False),
-        ("benchmark", "Nifty 50 (NIFTYBEES)", "Naive benchmark: bought once, never rebalanced", lambda _d: bench, False, True),
+        ("benchmark", "S&P BSE Sensex (price index)", "Naive benchmark: bought once, never rebalanced", lambda _d: bench, False, True),
     ]
     runs: dict[str, StrategyRun] = {}
     for sid, name, _desc, fn, _rec, _bm in defs:

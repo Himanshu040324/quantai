@@ -192,9 +192,9 @@ export default function SignupPage() {
             ))}
           </div>
           <p className="mt-2 text-xs text-text-muted">
-            {selectedRisk.blurb} All eight assets are stocks, so even &ldquo;aggressive&rdquo; stays an
-            equity-only portfolio; this setting changes how much volatility the optimizer accepts, not the
-            asset classes.
+            {selectedRisk.blurb} Your portfolio is spread across Indian and global equities, government
+            bonds and gold; this setting changes how much volatility the optimizer accepts. All figures are
+            in rupees.
           </p>
         </fieldset>
 

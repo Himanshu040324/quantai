@@ -6,7 +6,7 @@ From ai-service/:
     pip install -r requirements-ml.txt            # torch + transformers (once)
     python -m scripts.score_sentiment             # score whatever news is cached
     python -m scripts.score_sentiment --refresh-news
-    python -m scripts.score_sentiment --tickers NVDA TCS.NS
+    python -m scripts.score_sentiment --tickers SPY TCS.NS
 
 Already-scored headlines are skipped, so re-running is cheap.
 """

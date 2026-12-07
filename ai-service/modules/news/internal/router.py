@@ -36,7 +36,7 @@ async def get_news(ticker: str, db: AsyncIOMotorDatabase = Depends(get_database)
 
 @router.post("/universe/fetch", response_model=NewsUniverseResponse)
 async def fetch_news_universe(db: AsyncIOMotorDatabase = Depends(get_database)):
-    """Backfills headlines for all 8 tickers via the cache-aware path."""
+    """Backfills headlines for every ticker in the universe via the cache-aware path."""
     results: list[NewsUniverseResult] = []
     for ticker in TICKER_COMPANY_NAME:
         try:

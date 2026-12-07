@@ -83,7 +83,7 @@ export default function BacktestPanel() {
   const r = bt.result;
 
   return (
-    <Section id="backtest" title="Historical backtest" category="math" description={"Replays how your allocation method would have performed month by month, using only the data available at each date, against equal weight, a mean-return optimizer and the Nifty 50."}>
+    <Section id="backtest" title="Historical backtest" category="math" description={"Replays how your allocation method would have performed month by month, using only the data available at each date, against equal weight, a mean-return optimizer and the Sensex. Results are in rupees."}>
 
       <Button onClick={bt.run} loading={bt.status === 'loading'} loadingLabel="Running backtest...">
         Run backtest
@@ -91,7 +91,7 @@ export default function BacktestPanel() {
       <SlowHint active={bt.status === 'loading'} />
       {bt.status === 'loading' && (
         <p className="mt-2 text-xs text-text-muted">
-          The first run downloads about 16 years of prices for eight assets and can take a minute or two.
+          The first run downloads about 20 years of prices for sixteen assets and can take up to five minutes; later runs take under a minute.
         </p>
       )}
       {bt.status === 'error' && <ErrorBanner className="mt-3" message={bt.error} onRetry={bt.run} />}

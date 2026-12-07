@@ -113,8 +113,8 @@ describeLive('end-to-end user journey (live stack)', () => {
 
   test('"why" explanation is grounded: every number it states is a computed fact', async () => {
     const res = await api('POST', '/api/ai-gateway/explain/allocation', {
-      ticker: 'NVDA',
-      question: 'Why is NVDA weighted the way it is?',
+      ticker: 'SPY',
+      question: 'Why is SPY weighted the way it is?',
     });
     expect(res.status).toBe(200);
     expect(res.body.facts.length).toBeGreaterThan(0);
@@ -158,7 +158,7 @@ describeLive('end-to-end user journey (live stack)', () => {
       expect(s.metrics.annual_volatility).toBeGreaterThan(0);
     }
     expect(res.body.comparisons).toHaveLength(3);
-  }, 200000);
+  }, 450000);
 
   test('sentiment is reachable through the gateway, with a staleness flag per ticker', async () => {
     const res = await api('GET', '/api/ai-gateway/sentiment');
@@ -169,7 +169,7 @@ describeLive('end-to-end user journey (live stack)', () => {
   }, 30000);
 
   test('forecast labels what it is: honest return source and a measured volatility error', async () => {
-    const res = await api('POST', '/api/ai-gateway/forecast', { tickers: ['AAPL', 'TCS.NS'] });
+    const res = await api('POST', '/api/ai-gateway/forecast', { tickers: ['SPY', 'TCS.NS'] });
     expect(res.status).toBe(200);
     expect(res.body.model.xgb_vol_gate_source).toBeDefined();
     const ok = res.body.results.filter((r) => r.status === 'ok');
@@ -177,9 +177,14 @@ describeLive('end-to-end user journey (live stack)', () => {
     for (const r of ok) {
       expect(['meta_model', 'prior_mean']).toContain(r.forecast.return_source);
       expect(r.forecast.return_reason).toBeDefined();
-      if (r.forecast.volatility_source === 'xgboost') {
+      if (r.forecast.volatility_source === 'xgboost' && r.forecast.validated_on_asset) {
         expect(r.forecast.volatility_typical_error).toBeGreaterThan(0);
       }
     }
+    // SPY is outside the data the models were trained on: labelled, with no measured-error claim.
+    const spy = ok.find((r) => r.ticker === 'SPY').forecast;
+    expect(spy.validated_on_asset).toBe(false);
+    expect(spy.volatility_typical_error).toBeNull();
+    expect(ok.find((r) => r.ticker === 'TCS.NS').forecast.validated_on_asset).toBe(true);
   }, 90000);
 });

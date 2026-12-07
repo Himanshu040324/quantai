@@ -6,18 +6,11 @@ to a plain company name (RSS search on "RELIANCE.NS" as a literal
 string returns poor results; "Reliance Industries" does not).
 """
 
-# Static, deterministic mapping — not invented data, just the plain-
-# English company name Google News search actually needs per ticker.
-TICKER_COMPANY_NAME: dict[str, str] = {
-    "RELIANCE.NS": "Reliance Industries",
-    "TCS.NS": "Tata Consultancy Services",
-    "INFY.NS": "Infosys",
-    "HDFCBANK.NS": "HDFC Bank",
-    "NIFTYBEES.NS": "Nippon India ETF Nifty BeES",
-    "AAPL": "Apple Inc",
-    "MSFT": "Microsoft",
-    "NVDA": "NVIDIA",
-}
+from modules.market_data import ASSET_BY_TICKER
+
+# Derived from the universe registry (one source of truth): the plain-English name Google News
+# search actually needs per ticker.
+TICKER_COMPANY_NAME: dict[str, str] = {t: a.news_name for t, a in ASSET_BY_TICKER.items()}
 
 GOOGLE_NEWS_RSS_TEMPLATE = "https://news.google.com/rss/search?q={query}&hl=en-IN&gl=IN&ceid=IN:en"
 

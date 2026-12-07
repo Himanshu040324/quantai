@@ -8,6 +8,12 @@ from fastapi import APIRouter, Depends, HTTPException
 from motor.motor_asyncio import AsyncIOMotorDatabase
 
 from modules.market_data.internal.constants import TICKER_UNIVERSE
+from modules.market_data.internal.universe import (
+    ML_TRAINED_TICKERS,
+    REFERENCE_CLASS_MIX,
+    SELECTION_RULE_SUMMARY,
+    universe_description,
+)
 from modules.market_data.internal.schemas import (
     FundamentalsResponse,
     FundamentalsUniverseResponse,
@@ -21,6 +27,17 @@ from modules.market_data.internal.yfinance_client import TickerFetchError
 from shared.db.connection import get_database
 
 router = APIRouter(prefix="/market-data", tags=["market-data"])
+
+
+@router.get("/universe")
+async def universe():
+    """The asset universe with class, currency and the written selection rule."""
+    return {
+        "selection_rule": SELECTION_RULE_SUMMARY,
+        "reference_class_mix": REFERENCE_CLASS_MIX,
+        "ml_validated_tickers": sorted(ML_TRAINED_TICKERS),
+        "assets": universe_description(),
+    }
 
 
 @router.get("/health")
@@ -82,9 +99,9 @@ async def get_fundamentals(ticker: str, db: AsyncIOMotorDatabase = Depends(get_d
 @router.post("/fundamentals/universe/fetch", response_model=FundamentalsUniverseResponse)
 async def fetch_fundamentals_universe(db: AsyncIOMotorDatabase = Depends(get_database)):
     """
-    Backfills fundamentals for all 8 tickers. Note NIFTYBEES.NS (an ETF)
-    is expected to return mostly-null fields, not a failure — ETFs
-    genuinely don't have a P/E ratio the way individual stocks do.
+    Backfills fundamentals for every ticker in the universe. Indices and ETFs (^BSESN, SPY,
+    GLD, ...) are expected to return mostly-null fields, not a failure: they have no P/E
+    ratio the way individual stocks do.
     """
     results: list[FundamentalsUniverseResult] = []
     for ticker in TICKER_UNIVERSE:

@@ -8,6 +8,7 @@
 import { Button, Card, Section, ErrorBanner, Field, SlowHint, inputClass } from '../../lib/ui';
 import { useState } from 'react';
 import FactsList from './FactsList';
+import AssetOptions from './AssetOptions';
 import { TICKER_UNIVERSE } from './internal/tickerUniverse';
 import { useExplain } from './internal/useExplain';
 
@@ -22,11 +23,7 @@ export default function ExplainPanel() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <Field label="Asset">
           <select className={inputClass} value={ticker} onChange={(e) => setTicker(e.target.value)}>
-            {TICKER_UNIVERSE.map((t) => (
-              <option key={t.ticker} value={t.ticker}>
-                {t.label} ({t.ticker})
-              </option>
-            ))}
+            <AssetOptions />
           </select>
         </Field>
         <Field label="Your question (optional)" className="sm:col-span-2">

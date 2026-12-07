@@ -25,7 +25,9 @@ from modules.optimization.internal.solver import (
     solve_target_return,
 )
 
-TICKERS = ["RELIANCE.NS", "TCS.NS", "INFY.NS", "HDFCBANK.NS", "NIFTYBEES.NS", "AAPL", "MSFT", "NVDA"]
+from tests.conftest import TEST_UNIVERSE  # noqa: E402
+
+TICKERS = list(TEST_UNIVERSE)
 
 
 def synthetic_returns(n_days=500, seed=0):
@@ -199,7 +201,7 @@ def fake_ohlcv_factory(empty=False):
 
 @pytest.fixture
 def prices(monkeypatch):
-    monkeypatch.setattr(opt_service, "get_ohlcv_cached", fake_ohlcv_factory())
+    monkeypatch.setattr(opt_service, "get_ohlcv_cached_inr", fake_ohlcv_factory())
 
 
 async def test_post_optimize_returns_valid_allocation(client, db, prices):
@@ -233,7 +235,7 @@ async def test_post_cvar_reports_confidence_and_cvar(client, db, prices):
 
 
 async def test_no_price_data_is_503(client, db, monkeypatch):
-    monkeypatch.setattr(opt_service, "get_ohlcv_cached", fake_ohlcv_factory(empty=True))
+    monkeypatch.setattr(opt_service, "get_ohlcv_cached_inr", fake_ohlcv_factory(empty=True))
     assert (await client.post("/optimize", json={"risk_lambda": 2.5})).status_code == 503
 
 

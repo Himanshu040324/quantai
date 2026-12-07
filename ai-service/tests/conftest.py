@@ -100,3 +100,26 @@ async def client(_db_connection):
     transport = ASGITransport(app=app)
     async with AsyncClient(transport=transport, base_url="http://test") as ac:
         yield ac
+
+# --------------------------------------------------------------------------------------
+# The synthetic price fixtures in most tests model eight assets. The production universe is
+# sixteen, so by default every module that iterates TICKER_UNIVERSE sees this eight-asset
+# subset of the real registry. A test that needs the real registry marks itself
+# `@pytest.mark.real_universe`.
+# --------------------------------------------------------------------------------------
+import pytest  # noqa: E402
+
+TEST_UNIVERSE = ["RELIANCE.NS", "TCS.NS", "INFY.NS", "HDFCBANK.NS", "^BSESN", "SPY", "QQQ", "GLD"]
+
+
+@pytest.fixture(autouse=True)
+def _eight_asset_universe(request, monkeypatch):
+    if request.node.get_closest_marker("real_universe"):
+        return
+    from modules.backtest.internal import service as bt_service
+    from modules.forecasting.internal import forecast_service, service as fc_service
+    from modules.market_data.internal import router as md_router
+    from modules.optimization.internal import service as opt_service
+
+    for module in (bt_service, forecast_service, fc_service, md_router, opt_service):
+        monkeypatch.setattr(module, "TICKER_UNIVERSE", list(TEST_UNIVERSE))

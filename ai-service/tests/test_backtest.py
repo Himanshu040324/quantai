@@ -272,14 +272,14 @@ def test_point_in_time_weights_refuse_without_enough_history_or_with_a_bad_mode(
 @pytest.fixture
 def bt_env(monkeypatch):
     prices = synthetic_prices(n=2000, seed=11)
-    prices["NIFTYBEES.NS"].iloc[900] *= 0.10  # a corrupt tick the service must repair
+    prices["^BSESN"].iloc[900] *= 0.10  # a corrupt tick the service must repair
 
     async def fake_range(db, ticker, start, end):
         s = prices[ticker]
         bars = [SimpleNamespace(date=d.date(), adj_close=float(v)) for d, v in s.items()]
         return SimpleNamespace(bars=bars, bar_count=len(bars), source="cache")
 
-    monkeypatch.setattr(bt_service, "get_ohlcv_range", fake_range)
+    monkeypatch.setattr(bt_service, "get_ohlcv_range_inr", fake_range)
     return prices
 
 
@@ -311,11 +311,11 @@ async def test_backtest_returns_four_strategies_with_consistent_metrics(client, 
 async def test_backtest_reports_the_repaired_tick_and_stays_sane(client, db, bt_env):
     body = (await client.post("/backtest", json={})).json()
     notes = " ".join(body["notes"])
-    assert "Data repair: 1 corrupt price tick" in notes and "NIFTYBEES.NS" in notes
+    assert "Data repair: 1 corrupt price tick" in notes and "^BSESN" in notes
     bench = next(s for s in body["strategies"] if s["id"] == "benchmark")
     assert bench["metrics"]["annual_volatility"] < 0.6  # a -90% tick would give > 2.0
     assert any("NO sentiment views" in n for n in body["notes"])
-    assert any("hindsight" in n for n in body["notes"])
+    assert any("survivorship" in n for n in body["notes"])
 
 
 async def test_backtest_is_deterministic(client, db, bt_env):
@@ -350,7 +350,7 @@ async def test_backtest_refuses_when_history_is_too_short(client, db, monkeypatc
         bars = [SimpleNamespace(date=d.date(), adj_close=float(v)) for d, v in short[ticker].items()]
         return SimpleNamespace(bars=bars, bar_count=len(bars), source="cache")
 
-    monkeypatch.setattr(bt_service, "get_ohlcv_range", fake_range)
+    monkeypatch.setattr(bt_service, "get_ohlcv_range_inr", fake_range)
     res = await client.post("/backtest", json={})
     assert res.status_code == 422 and "rebalances" in res.json()["detail"]
 
@@ -359,6 +359,6 @@ async def test_backtest_names_a_ticker_with_no_history(client, db, monkeypatch):
     async def fake_range(db, ticker, start, end):
         return SimpleNamespace(bars=[], bar_count=0, source="cache")
 
-    monkeypatch.setattr(bt_service, "get_ohlcv_range", fake_range)
+    monkeypatch.setattr(bt_service, "get_ohlcv_range_inr", fake_range)
     res = await client.post("/backtest", json={})
     assert res.status_code == 422 and "no price history" in res.json()["detail"]

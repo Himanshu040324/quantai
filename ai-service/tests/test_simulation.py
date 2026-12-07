@@ -250,18 +250,18 @@ def fake_range_factory(drop=-0.4, missing=()):
 
 @pytest.fixture
 def sim_env(monkeypatch):
-    monkeypatch.setattr(opt_service, "get_ohlcv_cached", fake_ohlcv_factory())
+    monkeypatch.setattr(opt_service, "get_ohlcv_cached_inr", fake_ohlcv_factory())
 
     def no_models():
         raise RuntimeError("models not exported")
 
     monkeypatch.setattr(opt_service, "get_forecast_models", no_models)
-    monkeypatch.setattr(sim_service, "get_ohlcv_range", fake_range_factory())
+    monkeypatch.setattr(sim_service, "get_ohlcv_range_inr", fake_range_factory())
 
 
 def payload(**overrides):
     body = {
-        "allocations": [{"ticker": "TCS.NS", "weight": 0.5}, {"ticker": "AAPL", "weight": 0.5}],
+        "allocations": [{"ticker": "TCS.NS", "weight": 0.5}, {"ticker": "SPY", "weight": 0.5}],
         "initial_amount": 100_000_000,       # 1,000,000.00 in minor units
         "monthly_contribution": 2_000_000,
         "target_amount": 400_000_000,
@@ -291,7 +291,7 @@ async def test_simulate_returns_probability_statements_and_stress_results(client
     assert covid["value_after"] == pytest.approx(60_000_000, rel=0.03)
     assert covid["change"] == covid["value_after"] - covid["value_before"] < 0
     assert covid["max_drawdown"] <= covid["portfolio_return"] + 1e-9
-    assert {a["ticker"] for a in covid["assets"]} == {"TCS.NS", "AAPL"}
+    assert {a["ticker"] for a in covid["assets"]} == {"TCS.NS", "SPY"}
     assert any("Black-Litterman" in n for n in body["notes"])
 
 
@@ -316,17 +316,17 @@ async def test_probability_of_target_is_null_without_a_target(client, db, sim_en
 
 
 async def test_unavailable_history_marks_only_that_scenario(client, db, sim_env, monkeypatch):
-    monkeypatch.setattr(sim_service, "get_ohlcv_range", fake_range_factory(missing=("AAPL",)))
+    monkeypatch.setattr(sim_service, "get_ohlcv_range_inr", fake_range_factory(missing=("SPY",)))
     res = await client.post("/simulate", json=payload())
     assert res.status_code == 200
     scenarios = res.json()["stress_tests"]
-    assert all(s["status"] == "unavailable" and "AAPL" in s["reason"] for s in scenarios)
+    assert all(s["status"] == "unavailable" and "SPY" in s["reason"] for s in scenarios)
     assert res.json()["probability_of_loss"] is not None   # the Monte Carlo part is unaffected
 
 
 async def test_zero_weight_assets_need_no_stress_history(client, db, sim_env, monkeypatch):
-    monkeypatch.setattr(sim_service, "get_ohlcv_range", fake_range_factory(missing=("NVDA",)))
-    body = {"allocations": [{"ticker": "TCS.NS", "weight": 1.0}, {"ticker": "NVDA", "weight": 0.0}]}
+    monkeypatch.setattr(sim_service, "get_ohlcv_range_inr", fake_range_factory(missing=("GLD",)))
+    body = {"allocations": [{"ticker": "TCS.NS", "weight": 1.0}, {"ticker": "GLD", "weight": 0.0}]}
     res = await client.post("/simulate", json=payload(**body))
     assert all(s["status"] == "ok" for s in res.json()["stress_tests"])
 
@@ -334,7 +334,7 @@ async def test_zero_weight_assets_need_no_stress_history(client, db, sim_env, mo
 @pytest.mark.parametrize(
     "overrides",
     [
-        {"allocations": [{"ticker": "TCS.NS", "weight": 0.5}, {"ticker": "AAPL", "weight": 0.2}]},
+        {"allocations": [{"ticker": "TCS.NS", "weight": 0.5}, {"ticker": "SPY", "weight": 0.2}]},
         {"allocations": [{"ticker": "TCS.NS", "weight": 0.5}, {"ticker": "TCS.NS", "weight": 0.5}]},
         {"allocations": []},
         {"initial_amount": 0, "monthly_contribution": 0},
@@ -359,7 +359,7 @@ async def test_unknown_ticker_is_422_with_a_clear_message(client, db, sim_env):
 
 
 async def test_no_price_data_is_503(client, db, monkeypatch):
-    monkeypatch.setattr(opt_service, "get_ohlcv_cached", fake_ohlcv_factory(empty=True))
+    monkeypatch.setattr(opt_service, "get_ohlcv_cached_inr", fake_ohlcv_factory(empty=True))
     assert (await client.post("/simulate", json=payload())).status_code == 503
 
 
@@ -374,7 +374,7 @@ async def test_simulation_request_model_accepts_optimizer_rounded_weights():
 
 # ------------------------------------------------------------ stress proxies
 
-def fake_range_with_late_etf(late_ticker="NIFTYBEES.NS"):
+def fake_range_with_late_etf(late_ticker="^BSESN"):
     """Like fake_range_factory, but `late_ticker` only has data after 2009 (as on Yahoo)."""
     base = fake_range_factory()
 
@@ -389,19 +389,20 @@ def fake_range_with_late_etf(late_ticker="NIFTYBEES.NS"):
 
 
 async def test_missing_etf_history_uses_the_index_proxy_and_says_so(client, db, sim_env, monkeypatch):
-    monkeypatch.setattr(sim_service, "get_ohlcv_range", fake_range_with_late_etf())
-    body = payload(allocations=[{"ticker": "NIFTYBEES.NS", "weight": 0.5}, {"ticker": "AAPL", "weight": 0.5}])
+    monkeypatch.setattr(sim_service, "get_ohlcv_range_inr", fake_range_with_late_etf())
+    monkeypatch.setattr(sim_service, "STRESS_PROXIES", {"^BSESN": "^NSEI"})  # the real map is empty
+    body = payload(allocations=[{"ticker": "^BSESN", "weight": 0.5}, {"ticker": "SPY", "weight": 0.5}])
     res = await client.post("/simulate", json=body)
     gfc = next(s for s in res.json()["stress_tests"] if s["id"] == "gfc_2008")
     assert gfc["status"] == "ok"
-    etf = next(a for a in gfc["assets"] if a["ticker"] == "NIFTYBEES.NS")
+    etf = next(a for a in gfc["assets"] if a["ticker"] == "^BSESN")
     assert etf["proxy_used"] == "^NSEI" and etf["asset_return"] == pytest.approx(-0.5, abs=0.02)
-    assert next(a for a in gfc["assets"] if a["ticker"] == "AAPL")["proxy_used"] is None
+    assert next(a for a in gfc["assets"] if a["ticker"] == "SPY")["proxy_used"] is None
     assert gfc["portfolio_return"] == pytest.approx(-0.45, abs=0.02)
 
 
 async def test_asset_without_history_or_proxy_makes_the_scenario_unavailable(client, db, sim_env, monkeypatch):
-    monkeypatch.setattr(sim_service, "get_ohlcv_range", fake_range_with_late_etf("AAPL"))
+    monkeypatch.setattr(sim_service, "get_ohlcv_range_inr", fake_range_with_late_etf("SPY"))
     res = await client.post("/simulate", json=payload())
     gfc = next(s for s in res.json()["stress_tests"] if s["id"] == "gfc_2008")
-    assert gfc["status"] == "unavailable" and "AAPL" in gfc["reason"]
+    assert gfc["status"] == "unavailable" and "SPY" in gfc["reason"]

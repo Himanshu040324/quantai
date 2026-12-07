@@ -4,6 +4,7 @@
 import { useState } from 'react';
 import { Area, ComposedChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { AXIS_PROPS, CHART, Card, ErrorBanner, Section, Skeleton, SlowHint, TOOLTIP_STYLE } from '../../lib/ui';
+import AssetOptions from './AssetOptions';
 import { TICKER_UNIVERSE } from './internal/tickerUniverse';
 import { useOhlcv } from './internal/useOhlcv';
 import { useForecast } from './internal/useMlSignals';
@@ -63,11 +64,7 @@ export default function PriceChart() {
             onChange={(e) => setSelectedTicker(e.target.value)}
             className="rounded-md border border-border bg-background px-3 py-1.5 text-sm text-text-main focus:border-secondary focus:outline-none"
           >
-            {TICKER_UNIVERSE.map((t) => (
-              <option key={t.ticker} value={t.ticker}>
-                {t.label} ({t.ticker})
-              </option>
-            ))}
+            <AssetOptions />
           </select>
         </div>
       </div>

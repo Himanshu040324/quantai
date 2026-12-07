@@ -11,7 +11,7 @@
 import { useState } from 'react';
 import { Card, ErrorBanner, Section, Skeleton, SlowHint } from '../../lib/ui';
 import HeadlinesList from './HeadlinesList';
-import { TICKER_UNIVERSE } from './internal/tickerUniverse';
+import { TICKER_UNIVERSE, assetClassLabel } from './internal/tickerUniverse';
 import { useForecast, useSentiment } from './internal/useMlSignals';
 import { pct, signed, signedPct } from './internal/format';
 import { REGIMES, volatilityRegime } from './internal/regime';
@@ -82,6 +82,14 @@ function ForecastSection({ f, state }) {
   const volError = f.volatility_typical_error;
   const regime = volatilityRegime(f);
   return (
+    <>
+    {f.validated_on_asset === false && (
+      <p className="mb-2">
+        <Badge tone="warn" title="The models were trained and tested on other assets; no measured error is claimed here until retraining">
+          unvalidated for this asset
+        </Badge>
+      </p>
+    )}
     <dl className="grid grid-cols-2 gap-3 text-sm">
       <div>
         <dt className="text-xs text-text-muted">Volatility (annual)</dt>
@@ -116,6 +124,7 @@ function ForecastSection({ f, state }) {
         </dd>
       </div>
     </dl>
+    </>
   );
 }
 
@@ -125,7 +134,9 @@ function AssetCard({ meta, sentiment, sentimentState, forecast, forecastState })
     <Card className="bg-background/40 p-3">
       <div className="mb-3 flex items-baseline justify-between gap-2">
         <h3 className="text-sm font-semibold text-text-main">{meta.label}</h3>
-        <span className="text-xs text-text-muted">{meta.ticker}</span>
+        <span className="text-xs text-text-muted">
+          {assetClassLabel(meta.ticker)} · {meta.ticker}
+        </span>
       </div>
       <div className="space-y-4">
         <SentimentSection s={sentiment} state={sentimentState} />

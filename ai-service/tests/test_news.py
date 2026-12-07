@@ -16,7 +16,7 @@ async def test_first_fetch_is_live(client, db, monkeypatch):
 
     monkeypatch.setattr("modules.news.internal.service.fetch_headlines", fake_fetch_headlines)
 
-    res = await client.get("/news/AAPL")
+    res = await client.get("/news/SPY")
     assert res.status_code == 200
     assert res.json()["source"] == "live"
 
@@ -30,8 +30,8 @@ async def test_second_fetch_is_cached(client, db, monkeypatch):
 
     monkeypatch.setattr("modules.news.internal.service.fetch_headlines", fake_fetch_headlines)
 
-    await client.get("/news/AAPL")
-    res = await client.get("/news/AAPL")
+    await client.get("/news/SPY")
+    res = await client.get("/news/SPY")
 
     assert res.json()["source"] == "cache"
     assert calls["n"] == 1
@@ -48,5 +48,5 @@ async def test_rss_fetch_error_returns_502(client, db, monkeypatch):
 
     monkeypatch.setattr("modules.news.internal.service.fetch_headlines", failing)
 
-    res = await client.get("/news/AAPL")
+    res = await client.get("/news/SPY")
     assert res.status_code == 502

@@ -54,13 +54,13 @@ async def test_ticker_fetch_error_returns_502(client, db, monkeypatch):
 
 
 async def test_years_out_of_range_returns_400(client, db):
-    res = await client.get("/market-data/ohlcv/AAPL", params={"years": 99})
+    res = await client.get("/market-data/ohlcv/SPY", params={"years": 99})
     assert res.status_code == 400
 
 
 async def test_universe_fetch_reports_per_ticker_success_and_failure(client, db, monkeypatch):
     async def fake_fetch_ohlcv(ticker, years=5):
-        if ticker == "NVDA":
+        if ticker == "GLD":
             raise TickerFetchError("simulated failure")
         return [make_bar("2026-01-01")]
 
@@ -70,4 +70,4 @@ async def test_universe_fetch_reports_per_ticker_success_and_failure(client, db,
     body = res.json()
     assert body["succeeded"] == 7
     assert body["failed"] == 1
-    assert any(r["ticker"] == "NVDA" and r["status"] == "failed" for r in body["results"])
+    assert any(r["ticker"] == "GLD" and r["status"] == "failed" for r in body["results"])

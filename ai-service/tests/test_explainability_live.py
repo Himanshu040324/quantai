@@ -45,7 +45,7 @@ async def test_real_model_parses_and_answers_a_what_if(client, db, sim_env):
     "message,action",
     [
         ("invest more", "clarify"),
-        ("will NVDA go up tomorrow?", "unsupported"),
+        ("will GLD go up tomorrow?", "unsupported"),
         ("what if I invest 500 dollars a month", "clarify"),
         ("what if I invest 5 crore a month", "clarify"),
     ],

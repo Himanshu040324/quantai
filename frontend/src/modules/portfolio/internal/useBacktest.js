@@ -20,7 +20,7 @@ export function useBacktest() {
     const thisRequestId = ++requestIdRef.current;
     setStatus('loading');
     try {
-      const { data } = await apiClient.post(BACKTEST_ENDPOINT, {}, { timeout: 190000 });
+      const { data } = await apiClient.post(BACKTEST_ENDPOINT, {}, { timeout: 430000 });
       if (requestIdRef.current !== thisRequestId) return;
       setResult(data);
       setError(null);

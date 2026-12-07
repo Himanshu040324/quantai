@@ -197,7 +197,7 @@ def test_load_rejects_unknown_format_version(tmp_path):
 
 # ---------------------------------------------------------------- forecasting
 
-def forecast(models, prices=None, ticker="AAPL"):
+def forecast(models, prices=None, ticker="SPY"):
     return forecast_from_prices(models, ticker, make_prices() if prices is None else prices, TODAY)
 
 
@@ -265,7 +265,7 @@ def test_gap_inside_window_is_refused(tmp_path):
 
 def test_stale_prices_add_a_warning(tmp_path):
     models = load_models(build_artifacts(tmp_path))
-    f = forecast_from_prices(models, "AAPL", make_prices(), pd.Timestamp("2027-01-15"))
+    f = forecast_from_prices(models, "SPY", make_prices(), pd.Timestamp("2027-01-15"))
     assert any("days old" in w for w in f.warnings)
 
 
@@ -306,11 +306,15 @@ def api(tmp_path, monkeypatch):
 
 
 async def test_post_forecast_batch_isolates_failures(client, db, api):
-    res = await client.post("/forecast", json={"tickers": ["aapl", "TCS.NS", "INFY.NS"]})
+    res = await client.post("/forecast", json={"tickers": ["spy", "TCS.NS", "INFY.NS"]})
     assert res.status_code == 200
     body = res.json()
     by = {r["ticker"]: r for r in body["results"]}
-    assert by["AAPL"]["status"] == "ok" and by["AAPL"]["forecast"]["return_source"] == "prior_mean"
+    assert by["SPY"]["status"] == "ok" and by["SPY"]["forecast"]["return_source"] == "prior_mean"
+    # SPY was not in the data the models were trained on: labelled, with no measured-error claim
+    assert by["SPY"]["forecast"]["validated_on_asset"] is False
+    assert by["SPY"]["forecast"]["volatility_typical_error"] is None
+    assert any("Unvalidated" in w for w in by["SPY"]["forecast"]["warnings"])
     assert by["TCS.NS"]["status"] == "failed" and "upstream down" in by["TCS.NS"]["error"]
     assert by["INFY.NS"]["status"] == "failed" and by["INFY.NS"]["forecast"] is None
     assert (body["succeeded"], body["failed"]) == (1, 2)
@@ -345,3 +349,10 @@ async def test_503_when_models_not_exported(client, db, monkeypatch, tmp_path):
     res = await client.post("/forecast", json={})
     assert res.status_code == 503 and "unavailable" in res.json()["detail"]
     assert (await client.get("/forecast/model")).status_code == 503
+
+
+async def test_assets_the_models_were_trained_on_stay_validated(client, db, api):
+    res = await client.post("/forecast", json={"tickers": ["RELIANCE.NS"]})
+    forecast = res.json()["results"][0]["forecast"]
+    assert forecast["validated_on_asset"] is True
+    assert not any("Unvalidated" in w for w in forecast["warnings"])

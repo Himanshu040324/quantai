@@ -33,6 +33,9 @@ class TickerForecast(BaseModel):
     volatility_source: Literal["xgboost", "persistence"]
     # Typical absolute error of the volatility figure (annualised-vol units); None if unmeasured.
     volatility_typical_error: float | None = None
+    # False for assets the exported models were not trained/validated on: same model, but no
+    # measured-error claim until retraining.
+    validated_on_asset: bool = True
     components: ForecastComponents
     warnings: list[str] = Field(default_factory=list)
 

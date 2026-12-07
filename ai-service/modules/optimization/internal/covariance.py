@@ -39,7 +39,7 @@ def compute_annualized_stats(aligned_returns: pd.DataFrame) -> tuple[np.ndarray,
 
     Sample covariance, not shrinkage — flagged as an open decision in
     Step 1; revisit if the matrix proves ill-conditioned with only ~5yr
-    of daily data across 8 tickers.
+    of daily data across the universe.
     """
     daily_mean = aligned_returns.mean().to_numpy()
     daily_cov = aligned_returns.cov().to_numpy()

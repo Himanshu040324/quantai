@@ -44,7 +44,8 @@ STRESS_SCENARIOS: tuple[StressScenario, ...] = (
 )
 
 
-# Used ONLY when an asset's own history does not cover a stress window. NIFTYBEES.NS
-# (listed on Yahoo from Jan 2009) tracks the Nifty 50, so the index stands in for it
-# before then. Every substitution is reported per asset in the response.
-STRESS_PROXIES: dict[str, str] = {"NIFTYBEES.NS": "^NSEI"}
+# Used ONLY when an asset's own history does not cover a stress window. Empty now: every asset in the
+# universe has data from 2005, so the 2008 window is replayed on real prices with no substitution.
+# The mechanism stays (and is tested) so a future asset with a shorter history can name a proxy;
+# every substitution would be reported per asset in the response.
+STRESS_PROXIES: dict[str, str] = {}

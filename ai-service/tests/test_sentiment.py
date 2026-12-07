@@ -31,7 +31,7 @@ def scored(title, p, n, days_ago=0.0):
 
 
 def agg(headlines, **kw):
-    return aggregate("AAPL", headlines, model_name="stub", as_of=NOW, **kw)
+    return aggregate("SPY", headlines, model_name="stub", as_of=NOW, **kw)
 
 
 # ---------- label mapping ----------
@@ -164,42 +164,42 @@ async def seed_news(db, ticker, titles, days_ago=1):
 
 
 async def test_score_ticker_scores_and_stores_aggregate(db):
-    await seed_news(db, "AAPL", ["good results", "good outlook", "bad lawsuit"])
+    await seed_news(db, "SPY", ["good results", "good outlook", "bad lawsuit"])
     scorer = StubScorer()
 
-    s = await score_ticker(db, "AAPL", scorer)
+    s = await score_ticker(db, "SPY", scorer)
 
     assert s.n_headlines == 3 and s.n_positive == 2 and s.n_negative == 1
     assert s.score > 0
     # publisher suffix stripped before the model sees the text
     assert all("Test Wire" not in t for t in scorer.calls[0])
-    stored = await sent_repo.get_aggregate(db, "AAPL")
+    stored = await sent_repo.get_aggregate(db, "SPY")
     assert stored.score == s.score
 
 
 async def test_already_scored_headlines_are_not_rescored(db):
-    await seed_news(db, "AAPL", ["good one", "bad one"])
+    await seed_news(db, "SPY", ["good one", "bad one"])
     scorer = StubScorer()
-    first = await score_ticker(db, "AAPL", scorer)
-    second = await score_ticker(db, "AAPL", scorer)
+    first = await score_ticker(db, "SPY", scorer)
+    second = await score_ticker(db, "SPY", scorer)
 
     assert len(scorer.calls) == 1            # second run had nothing new to score
     assert second.score == first.score
 
-    await seed_news(db, "AAPL", ["good one", "bad one", "good new"])  # one new link
-    await score_ticker(db, "AAPL", scorer)
+    await seed_news(db, "SPY", ["good one", "bad one", "good new"])  # one new link
+    await score_ticker(db, "SPY", scorer)
     assert len(scorer.calls) == 2 and len(scorer.calls[1]) == 1
 
 
 async def test_ticker_without_news_stores_none_score(db):
-    s = await score_ticker(db, "MSFT", StubScorer())
+    s = await score_ticker(db, "QQQ", StubScorer())
     assert s.score is None and s.n_headlines == 0
-    assert (await sent_repo.get_aggregate(db, "MSFT")).score is None
+    assert (await sent_repo.get_aggregate(db, "QQQ")).score is None
 
 
 async def test_aged_out_headlines_are_ignored(db):
-    await seed_news(db, "NVDA", ["good old"], days_ago=40)   # outside news retention window
-    s = await score_ticker(db, "NVDA", StubScorer())
+    await seed_news(db, "GLD", ["good old"], days_ago=40)   # outside news retention window
+    s = await score_ticker(db, "GLD", StubScorer())
     assert s.n_headlines == 0
 
 
@@ -210,23 +210,23 @@ async def test_scorer_returning_wrong_count_raises(db):
         def score(self, texts):
             return []
 
-    await seed_news(db, "AAPL", ["good one"])
+    await seed_news(db, "SPY", ["good one"])
     with pytest.raises(RuntimeError):
-        await score_ticker(db, "AAPL", Broken())
+        await score_ticker(db, "SPY", Broken())
 
 
 # ---------- API ----------
 
 async def test_api_404_before_scoring_then_200_after(client, db):
-    assert (await client.get("/sentiment/AAPL")).status_code == 404
+    assert (await client.get("/sentiment/SPY")).status_code == 404
 
-    await seed_news(db, "AAPL", ["good a", "good b", "bad c", "good d", "good e"])
-    await score_ticker(db, "AAPL", StubScorer())
+    await seed_news(db, "SPY", ["good a", "good b", "bad c", "good d", "good e"])
+    await score_ticker(db, "SPY", StubScorer())
 
-    res = await client.get("/sentiment/aapl")
+    res = await client.get("/sentiment/spy")
     assert res.status_code == 200
     body = res.json()
-    assert body["ticker"] == "AAPL" and body["n_headlines"] == 5
+    assert body["ticker"] == "SPY" and body["n_headlines"] == 5
     assert body["score"] > 0 and body["low_sample"] is False
 
 
@@ -235,15 +235,15 @@ async def test_api_unknown_ticker_400(client, db):
 
 
 async def test_api_lists_all_scored(client, db):
-    await seed_news(db, "AAPL", ["good a"])
+    await seed_news(db, "SPY", ["good a"])
     await seed_news(db, "TCS.NS", ["bad b"])
     scorer = StubScorer()
-    await score_ticker(db, "AAPL", scorer)
+    await score_ticker(db, "SPY", scorer)
     await score_ticker(db, "TCS.NS", scorer)
 
     body = (await client.get("/sentiment")).json()
     assert body["count"] == 2
-    assert [r["ticker"] for r in body["results"]] == ["AAPL", "TCS.NS"]
+    assert [r["ticker"] for r in body["results"]] == ["SPY", "TCS.NS"]
 
 
 async def test_api_health(client):
@@ -270,7 +270,7 @@ def test_real_finbert_separates_obvious_headlines():
 
 # ---------- Step 8.2: staleness + dated history ----------
 
-def make_sentiment(as_of, ticker="AAPL"):
+def make_sentiment(as_of, ticker="SPY"):
     from modules.sentiment.internal.schemas import TickerSentiment
 
     return TickerSentiment(
@@ -294,7 +294,7 @@ def test_naive_as_of_from_mongo_is_treated_as_utc():
 
 async def test_staleness_is_never_persisted_so_it_cannot_go_out_of_date(db):
     await sent_repo.save_aggregate(db, make_sentiment(datetime.now(timezone.utc)))
-    raw = await db[sent_repo.AGGREGATE_COLLECTION].find_one({"ticker": "AAPL"})
+    raw = await db[sent_repo.AGGREGATE_COLLECTION].find_one({"ticker": "SPY"})
     assert "stale" not in raw and "age_days" not in raw
 
 
@@ -303,16 +303,16 @@ async def test_history_keeps_one_snapshot_per_day_and_overwrites_same_day(db):
     await sent_repo.append_history(db, make_sentiment(base))
     await sent_repo.append_history(db, make_sentiment(base + timedelta(hours=3)))   # same day
     await sent_repo.append_history(db, make_sentiment(base + timedelta(days=1)))
-    history = await sent_repo.get_history(db, "AAPL")
+    history = await sent_repo.get_history(db, "SPY")
     assert len(history) == 2
     assert history[0].as_of < history[1].as_of              # oldest first
 
 
 async def test_score_ticker_appends_history_and_api_exposes_it(client, db):
-    await seed_news(db, "AAPL", ["good a", "bad b"])
-    await score_ticker(db, "AAPL", StubScorer())
-    body = (await client.get("/sentiment/aapl/history")).json()
-    assert body["count"] == 1 and body["snapshots"][0]["ticker"] == "AAPL"
+    await seed_news(db, "SPY", ["good a", "bad b"])
+    await score_ticker(db, "SPY", StubScorer())
+    body = (await client.get("/sentiment/spy/history")).json()
+    assert body["count"] == 1 and body["snapshots"][0]["ticker"] == "SPY"
     assert body["snapshots"][0]["stale"] is False
     assert (await client.get("/sentiment/NOPE/history")).status_code == 400
 
@@ -320,9 +320,9 @@ async def test_score_ticker_appends_history_and_api_exposes_it(client, db):
 # ---------- Step 8.4: scored headlines for display ----------
 
 async def test_headlines_route_returns_labelled_newest_first_and_respects_window(db, client):
-    await seed_news(db, "AAPL", ["good news", "bad news", "plain news"], days_ago=1)
-    await score_ticker(db, "AAPL", StubScorer())
-    body = (await client.get("/sentiment/aapl/headlines")).json()
+    await seed_news(db, "SPY", ["good news", "bad news", "plain news"], days_ago=1)
+    await score_ticker(db, "SPY", StubScorer())
+    body = (await client.get("/sentiment/spy/headlines")).json()
     assert body["count"] == 3 and body["model_name"] == "stub-finbert"
     by_title = {h["title"]: h for h in body["headlines"]}
     assert by_title["good news"]["label"] == "positive" and by_title["good news"]["score"] > 0.5
@@ -331,10 +331,10 @@ async def test_headlines_route_returns_labelled_newest_first_and_respects_window
     dates = [h["published_at"] for h in body["headlines"]]
     assert dates == sorted(dates, reverse=True)
 
-    assert (await client.get("/sentiment/aapl/headlines?limit=1")).json()["count"] == 1
-    assert (await client.get("/sentiment/aapl/headlines?limit=9999")).status_code == 200  # clamped
+    assert (await client.get("/sentiment/spy/headlines?limit=1")).json()["count"] == 1
+    assert (await client.get("/sentiment/spy/headlines?limit=9999")).status_code == 200  # clamped
 
 
 async def test_headlines_route_errors(db, client):
     assert (await client.get("/sentiment/NOPE/headlines")).status_code == 400
-    assert (await client.get("/sentiment/AAPL/headlines")).status_code == 404   # nothing scored yet
+    assert (await client.get("/sentiment/SPY/headlines")).status_code == 404   # nothing scored yet

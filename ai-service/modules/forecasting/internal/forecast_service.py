@@ -19,7 +19,7 @@ from modules.forecasting.internal.inference import (
 )
 from modules.forecasting.internal.loader import bars_to_price_frame
 from modules.forecasting.internal.serving_config import DEFAULT_MODELS_DIR
-from modules.market_data import TICKER_UNIVERSE, get_ohlcv_cached
+from modules.market_data import ML_TRAINED_TICKERS, TICKER_UNIVERSE, get_ohlcv_cached
 from shared.config import get_settings
 
 logger = logging.getLogger("quantai.forecasting.forecast")
@@ -51,6 +51,18 @@ async def forecast_tickers(
             forecast: TickerForecast = forecast_from_prices(
                 models, ticker, bars_to_price_frame(response.bars)
             )
+            if ticker not in ML_TRAINED_TICKERS:
+                forecast = forecast.model_copy(
+                    update={
+                        "validated_on_asset": False,
+                        "volatility_typical_error": None,
+                        "warnings": forecast.warnings
+                        + [
+                            "Unvalidated: the models were trained and tested on other assets, so "
+                            "no measured error is claimed for this one until retraining."
+                        ],
+                    }
+                )
             results.append(TickerForecastResult(ticker=ticker, status="ok", forecast=forecast))
         except Exception as exc:  # noqa: BLE001 - one bad ticker must not fail the batch
             logger.warning("forecast failed for %s: %s", ticker, exc)

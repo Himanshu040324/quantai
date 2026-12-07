@@ -4,7 +4,7 @@ An explainable portfolio-optimization platform for Indian investors:
 
 > **ML forecasts the inputs → Math decides the allocation → Gen AI explains it.**
 
-You sign up with a capital amount, a time horizon and a risk level. QuantAI proposes a long-only allocation across eight liquid assets, shows the probability of reaching your goal, replays the 2008 and COVID crashes against your portfolio, explains *why* each weight is what it is, and lets you ask "what if I invest 20,000 a month?". Every claim the AI makes is computed first by code; the language model only narrates numbers it was given.
+You sign up with a capital amount, a time horizon and a risk level. QuantAI proposes a long-only allocation across sixteen liquid assets in five classes (Indian and global equities, government bonds, gold), in rupees, shows the probability of reaching your goal, replays the 2008 and COVID crashes against your portfolio, explains *why* each weight is what it is, and lets you ask "what if I invest 20,000 a month?". Every claim the AI makes is computed first by code; the language model only narrates numbers it was given.
 
 This is a learning/portfolio project, not investment advice.
 
@@ -44,7 +44,7 @@ Each backend module exposes a public contract through its `__init__` / `index.js
 
 | Component | Status |
 |---|---|
-| 2-layer LSTM (return/volatility), XGBoost trend + volatility, Ridge meta-model | **Trained here** on 5 years of eight tickers; exported as small arrays and served in NumPy (no PyTorch at runtime). The XGBoost volatility model is used because it beat the persistence baseline in repeated walk-forward tests (95% CI of the error reduction above zero, recorded in `models/manifest.json`). The return forecast showed no skill, so it is shown as a labelled historical average, never as a prediction |
+| 2-layer LSTM (return/volatility), XGBoost trend + volatility, Ridge meta-model | **Trained here** on 5 years of the original eight tickers (four of which are still in the universe); exported as small arrays and served in NumPy (no PyTorch at runtime). The XGBoost volatility model is used because it beat the persistence baseline in repeated walk-forward tests (95% CI of the error reduction above zero, recorded in `models/manifest.json`). The return forecast showed no skill, so it is shown as a labelled historical average, never as a prediction |
 | FinBERT sentiment (`ProsusAI/finbert`) | **Pre-built**, inference only. Run offline; scores are stored in MongoDB. Not deployed (does not fit 512 MB) |
 | Language model (Groq `openai/gpt-oss-20b`) | **Pre-built API**, narration and request parsing only |
 | Black-Litterman, optimizers, Monte Carlo, backtest | **Mathematics**, nothing is learned |
@@ -57,22 +57,26 @@ These are the numbers as measured. None of them is cherry-picked, and several ar
 
 **Volatility is predictable.** Walk-forward over 28 expanding-window folds (2013-2026, 26,915 test samples), XGBoost's volatility error is 16.8% lower than persistence (MAE 0.0685 vs 0.0823; gain +0.0138, 95% CI [+0.0107, +0.0181]; wins 27 of 28 folds). About two thirds of that is plain mean reversion: a two-parameter AR(1) in log-volatility gets 0.0725. XGBoost still beats that baseline (+0.0040, CI [+0.0021, +0.0057], 25 of 28 folds). The decision rule was fixed before running. Report: `ai-service/reports/walk_forward_volatility.json`.
 
-**Strategy backtest** (walk-forward, monthly rebalance, 3-year estimation window, 10 bps cost, Feb 2013 to Dec 2026, 167 rebalances; moderate risk):
+**Universe.** Sixteen assets chosen by a written rule (`ai-service/modules/market_data/internal/universe.py`): broad, liquid instruments with history from before 2008, one slot per asset class (two for the large classes). India equity (Sensex index plus eight large Nifty stocks), US equity (SPY, QQQ), international equity (EFA, EEM), government bonds (TLT, IEF) and gold (GLD). The earlier single US stocks (AAPL, MSFT, NVDA) were removed: they were picked with hindsight. All maths runs in **INR**: US-listed assets are converted with the daily USD/INR rate, so rupee moves count as return and risk.
+
+**Strategy backtest** (walk-forward, monthly rebalance, 3-year estimation window, 10 bps cost, Feb 2008 to Dec 2026, 227 rebalances, so the 2008 crisis is out-of-sample; moderate risk, risk-aversion 2.5):
 
 | Strategy | CAGR | Volatility | Sharpe | Sortino | Max drawdown |
 |---|---|---|---|---|---|
-| QuantAI allocation | 19.8% | 13.9% | 1.33 | 1.90 | −32.5% |
-| Historical-mean Markowitz | 22.7% | 17.4% | 1.23 | 1.78 | −32.0% |
-| Equal weight | 23.7% | 15.4% | 1.42 | 2.05 | −32.7% |
-| Nifty 50 (NIFTYBEES) | 12.0% | 14.4% | 0.84 | 1.18 | −36.3% |
+| QuantAI allocation | 12.7% | 9.2% | 1.31 | 1.96 | −16.2% |
+| Historical-mean Markowitz | 12.9% | 14.0% | 0.91 | 1.30 | −33.4% |
+| Equal weight | 14.2% | 13.0% | 1.06 | 1.56 | −34.9% |
+| S&P BSE Sensex (price index) | 8.6% | 19.7% | 0.51 | 0.73 | −56.3% |
 
-- The platform beats the Nifty-only benchmark with statistical confidence (Sharpe difference +0.49, 95% CI [+0.14, +0.82]) at all three risk levels.
-- It does **not** beat equal weight: the Sharpe difference is −0.09 with an interval that includes zero. The allocation's value is the risk dial (volatility 13.8% conservative → 13.9% moderate → 15.6% aggressive), not outperformance.
-- Max drawdown barely changes with risk level because all eight assets are equities.
-- The eight tickers were chosen with hindsight (NVDA, AAPL and MSFT were among the period's best performers), which flatters every strategy that holds them but not the Nifty-only benchmark. Currencies are not converted (INR and USD treated in one unit).
+- The platform beats the Sensex benchmark with statistical confidence (Sharpe difference +0.80, 95% CI [+0.43, +1.19]) and beats historical-mean Markowitz (+0.40, CI [+0.09, +0.70]).
+- It does **not** beat equal weight on Sharpe with confidence: the difference is +0.25 with an interval [−0.003, +0.507] that only just includes zero. Equal weight earns a higher CAGR (14.2% vs 12.7%). What the platform delivers is lower risk: volatility 9.2% against 13.0%, and a maximum drawdown of −16% against −35%.
+- The risk dial is real but uneven: conservative (risk-aversion 4.0) / moderate (2.5) / aggressive (1.2) give volatility 8.9% / 9.2% / 11.4% and maximum drawdown −15.6% / −16.2% / −25.8%. Conservative and moderate are close because the 25% single-asset cap binds on bonds.
+- Part of the diversification benefit is the rupee: bonds and gold are US-listed here, and the rupee depreciated against the dollar over the period. Reporting a local-currency version is part of a later chunk.
+- Survivorship bias remains for the eight Indian single stocks (today's large caps that were listed in 2005). The Sensex benchmark is a price index, so it omits about 1% a year of dividends and is understated.
 - Sentiment views cannot be backtested (only ~30 days of headlines exist), so the backtested platform allocation is the production allocation *without* sentiment.
+- The ML models were trained and tested on the earlier eight-asset universe. Forecasts for assets outside that data are labelled **unvalidated** in the app until retraining (a later chunk).
 
-**Monte Carlo and stress tests** are scenario statements, not predictions: returns are jointly normal (real tails are fatter) and expected returns equal the equilibrium prior when no views apply. Historical replays on the default allocation: 2008 crisis −51%, COVID crash −33%.
+**Monte Carlo and stress tests** are scenario statements, not predictions: returns are jointly normal (real tails are fatter) and expected returns equal the equilibrium prior when no views apply. Historical replays are run on the current universe in rupees; every asset has data back to 2005, so no proxies are needed. For example a 30% Sensex / 30% S&P 500 / 20% Treasuries / 20% gold mix lost 4% in the 2008 crisis (equities −41% to −55%, bonds and gold +59% to +64% in rupees) and 17% in the COVID crash.
 
 ## Run it locally
 
@@ -106,7 +110,7 @@ The first simulation or backtest downloads about 16 years of prices and takes a 
 
 | Suite | Command | Needs |
 |---|---|---|
-| AI service (offline, 380 tests) | `cd ai-service && python -m pytest` | MongoDB (uses the `quantai_test` database only) |
+| AI service (offline, 398 tests) | `cd ai-service && python -m pytest` | MongoDB (uses the `quantai_test` database only) |
 | AI service, real Groq | `python -m pytest -m llm` | Groq key; sends synthetic data only |
 | Gateway + auth | `cd backend && npm test` | nothing |
 | Full user journey on the live stack | `cd backend && E2E=1 npx jest tests/e2e.live.test.js --runInBand` | both servers running, Groq key |
@@ -119,9 +123,9 @@ Free-tier deployment (Vercel + Render + Atlas M0 + Groq) is in [docs/Deployment.
 ## Known limitations
 
 - Expected returns are the equilibrium prior plus gentle sentiment views; the ML forecaster does not move them (no measured skill).
-- Equal weights stand in for market-cap weights in the Black-Litterman prior.
+- The Black-Litterman prior uses a stated asset-class reference mix (30% India equity, 20% US, 15% international, 25% bonds, 10% gold) because market-cap weights do not exist for ETFs and indices. Its influence is tested in a later chunk. With no views, the implied expected returns are low (about 2% a year) because the reference mix is low-risk; Monte Carlo growth projections inherit this and are conservative.
 - Sentiment is scored offline from your machine (`python -m scripts.score_sentiment --refresh-news`). Scores older than 3 days are flagged stale and ignored by the optimizer; daily snapshots are kept in `sentiment_history`.
 - The 20-day forecast cone on the price chart is a model range, not a promise; its centre line is a historical average.
 - Explanations cover the Black-Litterman allocation only. The number check cannot catch a loosely worded causal claim that uses correct numbers.
-- No taxes, fees beyond the backtest's flat cost, inflation, or currency conversion.
+- No taxes, fees beyond the backtest's flat cost, or inflation. The price chart shows each asset in its listing currency; every optimisation, simulation and backtest figure is in rupees.
 - Free-tier services sleep after 15 idle minutes; the first request takes up to a minute.

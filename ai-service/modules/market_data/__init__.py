@@ -15,6 +15,9 @@ Exposes:
   directly.
 - `get_ohlcv_range`: bars for an explicit historical date window (stress-test
   replays such as 2008 / COVID), backed by its own immutable cache.
+- `get_ohlcv_cached_inr` / `get_ohlcv_range_inr`: the same, with USD-listed assets converted to
+  rupees (daily USD/INR, no look-ahead). The optimizer, simulation and backtest use these.
+- Universe registry: `ASSET_BY_TICKER`, `reference_weights` (Black-Litterman reference mix), etc.
 - `repair_price_spikes`, `PriceRepair`: removes corrupt provider ticks (a big one-day move that
   fully reverses within days) from a price series and reports each repair.
 """
@@ -25,13 +28,36 @@ from modules.market_data.internal.data_quality import (
     repair_price_spikes,
 )
 from modules.market_data.internal.router import router
-from modules.market_data.internal.service import get_ohlcv_cached, get_ohlcv_range
+from modules.market_data.internal.service import (
+    get_ohlcv_cached,
+    get_ohlcv_cached_inr,
+    get_ohlcv_range,
+    get_ohlcv_range_inr,
+)
+from modules.market_data.internal.universe import (
+    ASSET_BY_TICKER,
+    ASSET_CLASS_LABELS,
+    ML_TRAINED_TICKERS,
+    SELECTION_RULE_SUMMARY,
+    asset_class_of,
+    reference_weights,
+    universe_description,
+)
 
 __all__ = [
     "router",
     "TICKER_UNIVERSE",
     "get_ohlcv_cached",
     "get_ohlcv_range",
+    "get_ohlcv_cached_inr",
+    "get_ohlcv_range_inr",
+    "ASSET_BY_TICKER",
+    "ASSET_CLASS_LABELS",
+    "ML_TRAINED_TICKERS",
+    "SELECTION_RULE_SUMMARY",
+    "asset_class_of",
+    "reference_weights",
+    "universe_description",
     "repair_price_spikes",
     "describe_repairs",
     "PriceRepair",

@@ -22,6 +22,9 @@ const { proxyRequest } = require('./aiServiceClient');
 const { findById } = require('../../users');
 const { logAuthFailure } = require('../../../shared/authLog');
 
+// The first call after a cold start downloads prices for all sixteen assets plus USD/INR.
+const OPTIMIZE_TIMEOUT_MS = 90000;
+
 function relay(res, { status, body }) {
   res.status(status).json(body);
 }
@@ -121,6 +124,7 @@ async function getOptimalAllocation(req, res, next) {
   try {
     const riskLambda = await getRiskLambdaForRequest(req);
     const result = await proxyRequest('POST', '/optimize', {
+      timeoutMs: OPTIMIZE_TIMEOUT_MS,
       body: { risk_lambda: riskLambda, years: req.body.years },
     });
     relay(res, result);
@@ -133,6 +137,7 @@ async function getEfficientFrontier(req, res, next) {
   try {
     const riskLambda = await getRiskLambdaForRequest(req);
     const result = await proxyRequest('POST', '/optimize/frontier', {
+      timeoutMs: OPTIMIZE_TIMEOUT_MS,
       body: {
         risk_lambda: riskLambda,
         years: req.body.years,
@@ -149,6 +154,7 @@ async function getCvarAllocation(req, res, next) {
   try {
     const riskLambda = await getRiskLambdaForRequest(req);
     const result = await proxyRequest('POST', '/optimize/cvar', {
+      timeoutMs: OPTIMIZE_TIMEOUT_MS,
       body: { risk_lambda: riskLambda, years: req.body.years },
     });
     relay(res, result);
@@ -163,6 +169,7 @@ async function getBlackLittermanAllocation(req, res, next) {
   try {
     const riskLambda = await getRiskLambdaForRequest(req);
     const result = await proxyRequest('POST', '/optimize/black-litterman', {
+      timeoutMs: OPTIMIZE_TIMEOUT_MS,
       body: { risk_lambda: riskLambda, years: req.body.years },
     });
     relay(res, result);
@@ -189,7 +196,7 @@ async function simulatePortfolio(req, res, next) {
         n_paths: body.n_paths,
         seed: body.seed,
       },
-      timeoutMs: 120000, // first run downloads 2007-2020 history for the stress windows
+      timeoutMs: 180000, // first run downloads 2007-2020 history (and USD/INR) for the stress windows
     });
     relay(res, result);
   } catch (err) {
@@ -247,7 +254,7 @@ async function runBacktest(req, res, next) {
         lookback_years: body.lookback_years,
         cost_bps: body.cost_bps,
       },
-      timeoutMs: 180000, // the first run downloads ~16 years of history for eight tickers
+      timeoutMs: 420000, // the first run downloads ~20 years of history for sixteen tickers
     });
     relay(res, result);
   } catch (err) {

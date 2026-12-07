@@ -136,7 +136,7 @@ def sentiment_doc(ticker, score, n=20, low_sample=False, age_days=0.0):
 
 @pytest.fixture
 def bl_env(monkeypatch):
-    monkeypatch.setattr(opt_service, "get_ohlcv_cached", fake_ohlcv_factory())
+    monkeypatch.setattr(opt_service, "get_ohlcv_cached_inr", fake_ohlcv_factory())
 
     def no_models():
         raise RuntimeError("models not exported")
@@ -183,29 +183,29 @@ async def test_allocation_satisfies_all_constraints(client, db, bl_env):
 
 
 async def test_low_sample_and_missing_headline_tickers_get_no_view(client, db, bl_env):
-    await sent_repo.save_aggregate(db, sentiment_doc("AAPL", 0.9, n=3, low_sample=True))
-    await sent_repo.save_aggregate(db, sentiment_doc("MSFT", None, n=0, low_sample=True))
+    await sent_repo.save_aggregate(db, sentiment_doc("SPY", 0.9, n=3, low_sample=True))
+    await sent_repo.save_aggregate(db, sentiment_doc("QQQ", None, n=0, low_sample=True))
     body = (await post_bl(client)).json()
     assert body["views"] == []
-    assert "too few" in body["skipped_views"]["AAPL"]
-    assert "no headlines" in body["skipped_views"]["MSFT"]
+    assert "too few" in body["skipped_views"]["SPY"]
+    assert "no headlines" in body["skipped_views"]["QQQ"]
 
 
 async def test_views_are_deterministic(client, db, bl_env):
-    await sent_repo.save_aggregate(db, sentiment_doc("NVDA", -0.4, n=30))
+    await sent_repo.save_aggregate(db, sentiment_doc("GLD", -0.4, n=30))
     assert (await post_bl(client)).json() == (await post_bl(client)).json()
 
 
 async def test_stronger_sentiment_gives_a_larger_shift(client, db, bl_env):
-    await sent_repo.save_aggregate(db, sentiment_doc("MSFT", 0.2))
+    await sent_repo.save_aggregate(db, sentiment_doc("QQQ", 0.2))
     small = (await post_bl(client)).json()["max_abs_shift"]
-    await sent_repo.save_aggregate(db, sentiment_doc("MSFT", 0.9))
+    await sent_repo.save_aggregate(db, sentiment_doc("QQQ", 0.9))
     large = (await post_bl(client)).json()["max_abs_shift"]
     assert large > small > 0
 
 
 async def test_forecast_views_stay_off_when_forecaster_has_no_skill(client, db, monkeypatch):
-    monkeypatch.setattr(opt_service, "get_ohlcv_cached", fake_ohlcv_factory())
+    monkeypatch.setattr(opt_service, "get_ohlcv_cached_inr", fake_ohlcv_factory())
     monkeypatch.setattr(opt_service, "get_forecast_models", lambda: type("M", (), {"meta_has_skill": False})())
 
     async def must_not_run(*a, **k):
@@ -248,7 +248,7 @@ def spiked_ohlcv(ticker_to_spike="TCS.NS", at=200):
 async def test_corrupt_tick_is_removed_reported_and_does_not_poison_risk(client, db, bl_env, monkeypatch):
     clean = (await post_bl(client)).json()
 
-    monkeypatch.setattr(opt_service, "get_ohlcv_cached", spiked_ohlcv())
+    monkeypatch.setattr(opt_service, "get_ohlcv_cached_inr", spiked_ohlcv())
     spiked = (await post_bl(client)).json()
 
     assert any("corrupt price tick" in n and "TCS.NS" in n for n in spiked["notes"])
@@ -269,6 +269,25 @@ async def test_genuine_crash_that_does_not_reverse_is_kept(client, db, bl_env, m
                 resp.bars[i] = type(bar)(date=bar.date, adj_close=bar.adj_close * 0.7)
         return resp
 
-    monkeypatch.setattr(opt_service, "get_ohlcv_cached", crash)
+    monkeypatch.setattr(opt_service, "get_ohlcv_cached_inr", crash)
     body = (await post_bl(client)).json()
     assert not any("corrupt price tick" in n for n in body["notes"])
+
+
+async def test_prior_uses_the_reference_mix_not_equal_weights(client, db, bl_env):
+    """With no views the prior weights equal Markowitz on pi = delta*Sigma*w_reference."""
+    from modules.market_data import reference_weights
+    from modules.optimization.internal.black_litterman import equilibrium_returns
+    from modules.optimization.internal.solver import solve_markowitz
+    from tests.test_optimization import stats
+
+    _aligned, _mean, cov = stats()
+    expected = solve_markowitz(equilibrium_returns(cov, reference_weights(TICKERS)), cov, 2.5).weights
+    equal_prior = solve_markowitz(equilibrium_returns(cov), cov, 2.5).weights
+    assert abs(expected - equal_prior).max() > 0.01  # the choice of prior is not cosmetic
+
+    body = (await post_bl(client)).json()
+    got = {s["ticker"]: s["prior_weight"] for s in body["weight_shifts"]}
+    for ticker, w in zip(TICKERS, expected):
+        assert got[ticker] == pytest.approx(float(w), abs=1e-4)
+    assert any("reference mix" in n for n in body["notes"])

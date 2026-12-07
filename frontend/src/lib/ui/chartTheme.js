@@ -16,8 +16,10 @@ export const CHART = {
   genai: 'var(--color-genai)',
 };
 
-// Eight allocation slices, in a fixed order so a ticker keeps its colour.
-export const SLICE_COLORS = [
+// Allocation slices, in a fixed order so a ticker keeps its colour. The first eight are the
+// theme colours; the next eight are softer mixes of the same hues so sixteen assets stay
+// distinguishable in both themes.
+const BASE_SLICES = [
   'var(--color-math)',
   'var(--color-secondary)',
   'var(--color-success)',
@@ -26,6 +28,10 @@ export const SLICE_COLORS = [
   'var(--color-genai)',
   'var(--color-warning)',
   'var(--color-border)',
+];
+export const SLICE_COLORS = [
+  ...BASE_SLICES,
+  ...BASE_SLICES.map((c) => `color-mix(in srgb, ${c} 55%, var(--color-surface-raised))`),
 ];
 
 export const AXIS_PROPS = { stroke: CHART.axis, fontSize: 12, tickLine: false };

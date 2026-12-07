@@ -13,7 +13,9 @@ from modules.market_data.internal import (
     fundamentals_repository,
     history_repository,
 )
+from modules.market_data.internal.fx import FX_TICKER, convert_bars_to_inr
 from modules.market_data.internal.schemas import FundamentalsResponse, OHLCVResponse
+from modules.market_data.internal.universe import USD_TICKERS
 from modules.market_data.internal.yfinance_client import (
     fetch_fundamentals,
     fetch_ohlcv,
@@ -69,6 +71,29 @@ async def get_ohlcv_range(
     await history_repository.upsert_bars(db, ticker, live)
     window = [bar for bar in live if start <= bar.date <= end]
     return OHLCVResponse(ticker=ticker, source="live", bar_count=len(window), bars=window)
+
+
+async def get_ohlcv_cached_inr(db: AsyncIOMotorDatabase, ticker: str, years: int) -> OHLCVResponse:
+    """Like get_ohlcv_cached, but USD-listed assets are converted to rupees (see fx.py)."""
+    response = await get_ohlcv_cached(db, ticker, years)
+    if ticker not in USD_TICKERS:
+        return response
+    fx = await get_ohlcv_cached(db, FX_TICKER, years + 1)
+    bars = convert_bars_to_inr(response.bars, fx.bars)
+    return OHLCVResponse(ticker=ticker, source=response.source, bar_count=len(bars), bars=bars)
+
+
+async def get_ohlcv_range_inr(
+    db: AsyncIOMotorDatabase, ticker: str, start: date, end: date
+) -> OHLCVResponse:
+    """Like get_ohlcv_range, but USD-listed assets are converted to rupees (see fx.py)."""
+    response = await get_ohlcv_range(db, ticker, start, end)
+    if ticker not in USD_TICKERS:
+        return response
+    # Start the rate series earlier so the first bars have a prior rate to carry forward.
+    fx = await get_ohlcv_range(db, FX_TICKER, start - timedelta(days=10), end)
+    bars = convert_bars_to_inr(response.bars, fx.bars)
+    return OHLCVResponse(ticker=ticker, source=response.source, bar_count=len(bars), bars=bars)
 
 
 async def get_fundamentals_cached(db: AsyncIOMotorDatabase, ticker: str) -> FundamentalsResponse:

@@ -26,7 +26,7 @@ from tests.test_simulation import sim_env  # noqa: F401  (fixture: synthetic pri
 from tests.test_optimization import TICKERS
 
 BODY = {
-    "allocations": [{"ticker": "TCS.NS", "weight": 0.5}, {"ticker": "AAPL", "weight": 0.5}],
+    "allocations": [{"ticker": "TCS.NS", "weight": 0.5}, {"ticker": "SPY", "weight": 0.5}],
     "initial_amount": 100_000_000,
     "monthly_contribution": 1_000_000,
     "target_amount": 300_000_000,
@@ -331,7 +331,7 @@ async def test_ambiguous_or_out_of_range_requests_get_a_question_and_no_simulati
 async def test_unsupported_requests_get_fixed_text(client, db, sim_env, use_llm, monkeypatch):
     monkeypatch.setattr(ex_service, "simulate_portfolio", no_simulation)
     use_llm(EchoFacts({"action": "unsupported"}))
-    body = (await client.post("/chat/what-if", json=chat("will NVDA go up tomorrow?"))).json()
+    body = (await client.post("/chat/what-if", json=chat("will GLD go up tomorrow?"))).json()
     assert body["action"] == "unsupported" and "monthly investment" in body["reply"]
 
 
