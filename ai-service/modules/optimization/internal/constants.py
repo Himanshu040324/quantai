@@ -11,6 +11,13 @@ MAX_SINGLE_ASSET_WEIGHT = 0.25
 # 25% cap: fixed for now, not exposed as a request parameter.
 CVAR_CONFIDENCE_LEVEL = 0.95
 
+# Annual risk-free rate in rupees, a STATED ASSUMPTION (roughly the Indian 10-year government
+# bond yield). Black-Litterman equilibrium returns are EXCESS returns (above the risk-free rate);
+# this is added back wherever a total expected return is shown or simulated. Adding one constant
+# to every asset's expected return does not change the optimal weights (the budget is fixed at
+# 100%), so allocations and backtests are unaffected by this value.
+RISK_FREE_RATE = 0.065
+
 # --- Black-Litterman (Step 4.8) -------------------------------------------
 # Market risk-aversion used to back out equilibrium returns: pi = delta * Sigma * w_mkt.
 # 2.5 is the conventional market value; it is deliberately NOT the user's lambda,

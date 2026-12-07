@@ -76,7 +76,7 @@ These are the numbers as measured. None of them is cherry-picked, and several ar
 - Sentiment views cannot be backtested (only ~30 days of headlines exist), so the backtested platform allocation is the production allocation *without* sentiment.
 - The ML models were trained and tested on the earlier eight-asset universe. Forecasts for assets outside that data are labelled **unvalidated** in the app until retraining (a later chunk).
 
-**Monte Carlo and stress tests** are scenario statements, not predictions: returns are jointly normal (real tails are fatter) and expected returns equal the equilibrium prior when no views apply. Historical replays are run on the current universe in rupees; every asset has data back to 2005, so no proxies are needed. For example a 30% Sensex / 30% S&P 500 / 20% Treasuries / 20% gold mix lost 4% in the 2008 crisis (equities −41% to −55%, bonds and gold +59% to +64% in rupees) and 17% in the COVID crash.
+**Monte Carlo and stress tests** are scenario statements, not predictions: returns are jointly normal (real tails are fatter) and expected returns equal the equilibrium prior plus a stated 6.5% risk-free rate when no views apply. Historical replays are run on the current universe in rupees; every asset has data back to 2005, so no proxies are needed. For example a 30% Sensex / 30% S&P 500 / 20% Treasuries / 20% gold mix lost 4% in the 2008 crisis (equities −41% to −55%, bonds and gold +59% to +64% in rupees) and 17% in the COVID crash.
 
 ## Run it locally
 
@@ -110,7 +110,7 @@ The first simulation or backtest downloads about 16 years of prices and takes a 
 
 | Suite | Command | Needs |
 |---|---|---|
-| AI service (offline, 398 tests) | `cd ai-service && python -m pytest` | MongoDB (uses the `quantai_test` database only) |
+| AI service (offline, 401 tests) | `cd ai-service && python -m pytest` | MongoDB (uses the `quantai_test` database only) |
 | AI service, real Groq | `python -m pytest -m llm` | Groq key; sends synthetic data only |
 | Gateway + auth | `cd backend && npm test` | nothing |
 | Full user journey on the live stack | `cd backend && E2E=1 npx jest tests/e2e.live.test.js --runInBand` | both servers running, Groq key |
@@ -123,7 +123,7 @@ Free-tier deployment (Vercel + Render + Atlas M0 + Groq) is in [docs/Deployment.
 ## Known limitations
 
 - Expected returns are the equilibrium prior plus gentle sentiment views; the ML forecaster does not move them (no measured skill).
-- The Black-Litterman prior uses a stated asset-class reference mix (30% India equity, 20% US, 15% international, 25% bonds, 10% gold) because market-cap weights do not exist for ETFs and indices. Its influence is tested in a later chunk. With no views, the implied expected returns are low (about 2% a year) because the reference mix is low-risk; Monte Carlo growth projections inherit this and are conservative.
+- The Black-Litterman prior uses a stated asset-class reference mix (30% India equity, 20% US, 15% international, 25% bonds, 10% gold) because market-cap weights do not exist for ETFs and indices. Its influence is tested in a later chunk. The prior gives excess returns, so a stated risk-free rate of 6.5% a year (roughly the Indian 10-year yield, an assumption set in `optimization/internal/constants.py`) is added to get the expected returns shown and simulated. It shifts every asset equally, so it does not change the allocation or any backtest number. The prior's own level is still low (a low-risk reference mix), so the projected growth of a typical portfolio is about 8-9% a year in rupees.
 - Sentiment is scored offline from your machine (`python -m scripts.score_sentiment --refresh-news`). Scores older than 3 days are flagged stale and ignored by the optimizer; daily snapshots are kept in `sentiment_history`.
 - The 20-day forecast cone on the price chart is a model range, not a promise; its centre line is a historical average.
 - Explanations cover the Black-Litterman allocation only. The number check cannot catch a loosely worded causal claim that uses correct numbers.

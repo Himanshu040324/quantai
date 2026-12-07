@@ -91,7 +91,7 @@ describeLive('end-to-end user journey (live stack)', () => {
       expect(a.weight).toBeGreaterThanOrEqual(0);
       expect(a.weight).toBeLessThanOrEqual(0.25 + 1e-6);
     }
-  });
+  }, 60000); // loads sixteen assets plus USD/INR: 3-5 s warm, longer cold
 
   test('simulation starts from the stored capital even if the client lies', async () => {
     const res = await api('POST', '/api/ai-gateway/simulate', {

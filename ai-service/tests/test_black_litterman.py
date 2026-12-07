@@ -291,3 +291,48 @@ async def test_prior_uses_the_reference_mix_not_equal_weights(client, db, bl_env
     for ticker, w in zip(TICKERS, expected):
         assert got[ticker] == pytest.approx(float(w), abs=1e-4)
     assert any("reference mix" in n for n in body["notes"])
+
+
+# ----------------------------------------------------------------- risk-free rate
+
+def test_adding_the_risk_free_rate_cannot_change_the_weights():
+    """The rate shifts every expected return equally, so a fully invested optimum is unchanged."""
+    from modules.market_data import reference_weights
+    from modules.optimization.internal.black_litterman import equilibrium_returns
+    from modules.optimization.internal.constants import RISK_FREE_RATE
+    from modules.optimization.internal.solver import solve_markowitz
+    from tests.test_optimization import stats
+
+    _aligned, _mean, cov = stats()
+    excess = equilibrium_returns(cov, reference_weights(TICKERS))
+    for lam in (1.2, 2.5, 4.0):
+        a = solve_markowitz(excess, cov, lam).weights
+        b = solve_markowitz(excess + RISK_FREE_RATE, cov, lam).weights
+        assert abs(a - b).max() < 1e-5
+
+
+async def test_return_assumptions_are_excess_returns_plus_the_stated_rate(db, bl_env):
+    from modules.market_data import reference_weights
+    from modules.optimization import get_return_assumptions
+    from modules.optimization.internal.black_litterman import equilibrium_returns
+    from modules.optimization.internal.constants import RISK_FREE_RATE
+    from tests.test_optimization import stats
+
+    assert 0.04 <= RISK_FREE_RATE <= 0.09  # a stated rupee rate, not zero and not absurd
+    _aligned, _mean, cov = stats()
+    got = await get_return_assumptions(db, 5)
+    assert got.n_views == 0
+    expected = equilibrium_returns(cov, reference_weights(TICKERS)) + RISK_FREE_RATE
+    assert got.expected_returns == pytest.approx(expected, abs=1e-4)
+    assert (got.expected_returns > RISK_FREE_RATE).all()
+
+
+async def test_black_litterman_response_reports_total_return_and_says_so(client, db, bl_env):
+    from modules.optimization.internal.constants import RISK_FREE_RATE
+
+    body = (await post_bl(client)).json()
+    assert any("risk-free" in n for n in body["notes"])
+    # weights are those of the excess-return problem; the reported return is that plus the rate
+    w = np.array([a["weight"] for a in body["allocations"]])
+    assert body["expected_return"] > RISK_FREE_RATE
+    assert w.sum() == pytest.approx(1.0, abs=1e-4)

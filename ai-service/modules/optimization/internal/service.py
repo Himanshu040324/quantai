@@ -36,6 +36,7 @@ from modules.optimization.internal.constants import (
     BL_MARKET_DELTA,
     BL_TAU,
     CVAR_CONFIDENCE_LEVEL,
+    RISK_FREE_RATE,
 )
 from modules.optimization.internal.covariance import (
     align_returns,
@@ -68,7 +69,8 @@ logger = logging.getLogger("quantai.optimization.service")
 class ReturnAssumptions:
     """Public output contract consumed by the simulation module.
 
-    expected_returns are the Black-Litterman posterior (annual, arithmetic);
+    expected_returns are the Black-Litterman posterior excess returns PLUS the stated risk-free
+    rate (annual, arithmetic, total return);
     covariance is the annualised sample covariance of daily log returns. When no
     views apply the posterior equals the equilibrium prior - callers should say so.
     """
@@ -332,7 +334,7 @@ async def get_return_assumptions(db: AsyncIOMotorDatabase, years: int = 5) -> Re
     posterior = posterior_returns(prior, cov_matrix, views)
     return ReturnAssumptions(
         tickers=tickers,
-        expected_returns=posterior,
+        expected_returns=posterior + RISK_FREE_RATE,
         covariance=cov_matrix,
         historical_mean_returns=historical_mean,
         n_views=len(views),
@@ -366,9 +368,9 @@ async def compute_black_litterman_allocation(
         ViewInfo(
             ticker=tickers[v.index],
             source=v.source,
-            prior_return=float(prior[v.index]),
-            view_return=float(v.q),
-            posterior_return=float(posterior[v.index]),
+            prior_return=float(prior[v.index]) + RISK_FREE_RATE,
+            view_return=float(v.q) + RISK_FREE_RATE,
+            posterior_return=float(posterior[v.index]) + RISK_FREE_RATE,
             view_std=float(np.sqrt(v.omega)),
             sentiment_score=sentiment_meta.get(tickers[v.index], (None, None))[0],
             n_headlines=sentiment_meta.get(tickers[v.index], (None, None))[1],
@@ -392,6 +394,11 @@ async def compute_black_litterman_allocation(
         "for ETFs and indices. It is an assumption, not a measurement."
     )
     notes.append(
+        f"Expected returns are the equilibrium (excess) returns plus an assumed risk-free rate of "
+        f"{RISK_FREE_RATE:.1%} a year. The rate is a stated assumption; it shifts every asset's expected "
+        "return equally and does not change the allocation."
+    )
+    notes.append(
         "All figures are in rupees: US-listed assets are converted with the daily USD/INR "
         "rate, so currency moves count as return and risk."
     )
@@ -399,7 +406,7 @@ async def compute_black_litterman_allocation(
 
     return BlackLittermanResponse(
         allocations=_to_allocations(tickers, bl),
-        expected_return=bl.expected_return,
+        expected_return=bl.expected_return + RISK_FREE_RATE,
         expected_variance=bl.expected_variance,
         risk_lambda=risk_lambda,
         tau=BL_TAU,
