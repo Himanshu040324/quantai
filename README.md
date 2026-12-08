@@ -45,7 +45,7 @@ Each backend module exposes a public contract through its `__init__` / `index.js
 | Component | Status |
 |---|---|
 | 2-layer LSTM (return/volatility), XGBoost trend + volatility, Ridge meta-model | **Trained here** on 5 years of the original eight tickers (four of which are still in the universe); exported as small arrays and served in NumPy (no PyTorch at runtime). The XGBoost volatility model is used because it beat the persistence baseline in the 16-asset ML study (95% CI of the error reduction above zero, 39 of 39 folds; recorded in `models/manifest.json`). The return forecast showed no skill, so it is shown as a labelled historical average, never as a prediction |
-| FinBERT sentiment (`ProsusAI/finbert`) | **Pre-built**, inference only. Run offline; scores are stored in MongoDB. Not deployed (does not fit 512 MB) |
+| FinBERT sentiment (`ProsusAI/finbert`) | **Pre-built**, inference only. Scored daily by a GitHub Actions job (`.github/workflows/sentiment.yml`) and stored in MongoDB. Not deployed in the API (does not fit 512 MB) |
 | Language model (Groq `openai/gpt-oss-20b`) | **Pre-built API**, narration and request parsing only |
 | Black-Litterman, optimizers, Monte Carlo, backtest | **Mathematics**, nothing is learned |
 
@@ -141,7 +141,7 @@ Every report carries a `run_manifest`: the git commit and whether the tree had u
 
 | Suite | Command | Needs |
 |---|---|---|
-| AI service (offline, 488 tests) | `cd ai-service && python -m pytest` | MongoDB (uses the `quantai_test` database only) |
+| AI service (offline, 493 tests) | `cd ai-service && python -m pytest` | MongoDB (uses the `quantai_test` database only) |
 | AI service, real Groq | `python -m pytest -m llm` | Groq key; sends synthetic data only |
 | Gateway + auth | `cd backend && npm test` | nothing |
 | Full user journey on the live stack | `cd backend && E2E=1 npx jest tests/e2e.live.test.js --runInBand` | both servers running, Groq key |
@@ -155,7 +155,7 @@ Free-tier deployment (Vercel + Render + Atlas M0 + Groq) is in [docs/Deployment.
 
 - Expected returns are the equilibrium prior plus gentle sentiment views; the ML forecaster does not move them (no measured skill).
 - The Black-Litterman prior uses a stated asset-class reference mix (30% India equity, 20% US, 15% international, 25% bonds, 10% gold) because market-cap weights do not exist for ETFs and indices. Its influence is tested in the backtest robustness study: an equal-weight or randomly perturbed prior gives similar results. The prior gives excess returns, so a stated risk-free rate of 6.5% a year (roughly the Indian 10-year yield, an assumption set in `optimization/internal/constants.py`) is added to get the expected returns shown and simulated. It shifts every asset equally, so it does not change the allocation or any backtest number. The prior's own level is still low (a low-risk reference mix), so the projected growth of a typical portfolio is about 8-9% a year in rupees.
-- Sentiment is scored offline from your machine (`python -m scripts.score_sentiment --refresh-news`). Scores older than 3 days are flagged stale and ignored by the optimizer; daily snapshots are kept in `sentiment_history`.
+- Sentiment for all 16 assets is scored every morning (07:00 IST) by a GitHub Actions job, so it stays fresh with no machine running. It needs the repository secret `MONGODB_URI`, and Atlas must accept connections from GitHub's runners. A failed run opens a GitHub issue (labelled `sentiment-job-failure`), and the next successful run closes it. Meanwhile the app keeps working: each asset shows when it was last scored, and scores older than 3 days are flagged stale and ignored by the optimizer. It can also be run by hand: `python -m scripts.score_sentiment --refresh-news`. Daily snapshots are kept in `sentiment_history`. GitHub pauses scheduled workflows after 60 days without repository activity.
 - The 20-day forecast cone on the price chart is a model range, not a promise; its centre line is a historical average.
 - Explanations cover the Black-Litterman allocation only. The number check cannot catch a loosely worded causal claim that uses correct numbers.
 - No taxes, fees beyond the backtest's flat cost, or inflation. The price chart shows each asset in its listing currency; every optimisation, simulation and backtest figure is in rupees.

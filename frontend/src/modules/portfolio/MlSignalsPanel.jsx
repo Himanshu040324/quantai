@@ -46,6 +46,15 @@ function Badge({ tone, children, title }) {
   );
 }
 
+// How long ago the stored score was computed (the daily scoring job refreshes it).
+function scoredAgo(days) {
+  if (days == null) return null;
+  const hours = days * 24;
+  if (hours < 1) return 'under an hour ago';
+  if (hours < 48) return `${Math.round(hours)} h ago`;
+  return `${Math.floor(days)} days ago`;
+}
+
 function SentimentSection({ s, state }) {
   if (state === 'loading') return <Skeleton className="h-14" label="Loading" />;
   if (!s) return <p className="text-xs text-text-muted">No sentiment stored for this asset.</p>;
@@ -66,10 +75,12 @@ function SentimentSection({ s, state }) {
             low sample
           </Badge>
         )}
-        {s.stale && (
+        {s.stale ? (
           <Badge tone="warn" title="Older than 3 days: not used as an allocation view">
-            stale {Math.floor(s.age_days)}d
+            stale: scored {scoredAgo(s.age_days)}
           </Badge>
+        ) : (
+          <span title={s.as_of ? `Scored at ${s.as_of}` : undefined}>scored {scoredAgo(s.age_days)}</span>
         )}
       </div>
     </div>
