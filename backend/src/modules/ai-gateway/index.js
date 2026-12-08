@@ -24,6 +24,7 @@ const {
   chatWhatIf,
   runBacktest,
   getBacktestStudy,
+  getEvidence,
   getSentimentUniverse,
   getTickerSentiment,
   getTickerSentimentHistory,
@@ -63,6 +64,8 @@ router.post('/chat/what-if', chatWhatIf);
 router.post('/backtest', runBacktest);
 // Phase 9.3c — the saved sensitivity/ablation/robustness study.
 router.get('/backtest/study', getBacktestStudy);
+// Phase 9.6c — Methodology and Evidence page.
+router.get('/evidence', getEvidence);
 // Phase 8 — ML outputs made reachable from the browser.
 router.get('/sentiment', getSentimentUniverse);
 router.get('/sentiment/:ticker/history', getTickerSentimentHistory);

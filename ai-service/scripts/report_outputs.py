@@ -168,6 +168,20 @@ def ml_tables(ml: dict, out_dir: Path = TABLES) -> None:
                 rows, out_dir=out_dir)
 
 
+def guard_table(out_dir: Path = TABLES) -> None:
+    from modules.explainability import evaluate_guard_cases  # noqa: PLC0415
+
+    ev = evaluate_guard_cases()
+    rows = [[c["id"], c["category"], c["reply"], "yes" if c["reply_is_wrong"] else "no",
+             "yes" if c["guard_flagged"] else "no", c["outcome"]] for c in ev["cases"]]
+    counts = ", ".join(f"{k}: {v}" for k, v in ev["counts"].items())
+    write_table(
+        "T8_guard_evidence", "Table 8. Explanation guard on adversarial replies (real guard, fixed facts)",
+        ["Case", "Category", "Reply", "Reply wrong?", "Guard flagged?", "Outcome"], rows,
+        ["Facts: " + " ".join(f"[{f['id']}] {f['text']}" for f in ev["facts"]), f"Counts: {counts}.",
+         ev["what_happens_on_a_flag"], ev["not_caught"]], out_dir)
+
+
 # ---------------------------------------------------------------- SVG figures
 
 def _f(x: float) -> str:
@@ -373,6 +387,7 @@ def main(reports_dir: Path = REPORTS) -> None:
     strategy_tables(bt, tables)
     study_tables(st, tables)
     ml_tables(ml, tables)
+    guard_table(tables)
     names = figures(bt, st, ml, figs)
     print(f"tables -> {tables}/ ({len(list(tables.glob('*.md')))}); figures -> {figs}/ ({', '.join(names)})")
 

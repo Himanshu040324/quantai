@@ -11,6 +11,7 @@ import ErrorBoundary from './lib/ErrorBoundary';
 
 // The dashboard pulls in the chart library; load it only once the user is signed in.
 const DashboardPage = lazy(() => import('./modules/portfolio/DashboardPage'));
+const MethodologyPage = lazy(() => import('./modules/portfolio/MethodologyPage'));
 
 export default function App() {
   return (
@@ -28,6 +29,18 @@ export default function App() {
                     fallback={<p className="p-8 text-sm text-text-muted">Loading your dashboard...</p>}
                   >
                     <DashboardPage />
+                  </Suspense>
+                </ErrorBoundary>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/methodology"
+            element={
+              <ProtectedRoute>
+                <ErrorBoundary name="The methodology page">
+                  <Suspense fallback={<p className="p-8 text-sm text-text-muted">Loading...</p>}>
+                    <MethodologyPage />
                   </Suspense>
                 </ErrorBoundary>
               </ProtectedRoute>

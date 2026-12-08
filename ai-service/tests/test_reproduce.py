@@ -46,10 +46,11 @@ def test_report_outputs_are_deterministic_and_well_formed(tmp_path):
         report_outputs.strategy_tables(bt, out / "tables")
         report_outputs.study_tables(st, out / "tables")
         report_outputs.ml_tables(ml, out / "tables")
+        report_outputs.guard_table(out / "tables")
         report_outputs.figures(bt, st, ml, out / "figures")
         runs.append({p.relative_to(out).as_posix(): p.read_bytes() for p in sorted(out.rglob("*.*"))})
     assert runs[0] == runs[1]
-    assert len([k for k in runs[0] if k.endswith(".md")]) == 7
+    assert len([k for k in runs[0] if k.endswith(".md")]) == 8
     assert len([k for k in runs[0] if k.endswith(".svg")]) == 6
 
     platform = next(s for s in bt["strategies"] if s["id"] == "platform")

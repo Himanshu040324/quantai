@@ -3,6 +3,7 @@
 // Sticky glass top bar: brand, theme toggle, account, and pill navigation. On narrow screens the
 // section links become a horizontally scrollable strip under the bar (no hidden menu to find).
 
+import { Link } from 'react-router-dom';
 import ThemeToggle from '../../lib/theme/ThemeToggle';
 import { Button, Logo } from '../../lib/ui';
 import { SECTIONS } from './internal/sections';
@@ -24,6 +25,12 @@ export default function DashboardHeader({ email, onLogout }) {
           >
             {email}
           </span>
+          <Link
+            to="/methodology"
+            className="rounded-full px-3 py-1.5 text-sm text-text-muted hover:bg-surface-raised hover:text-text-main"
+          >
+            Methodology
+          </Link>
           <ThemeToggle />
           <Button variant="danger" onClick={onLogout} className="px-3 py-1.5">
             Log out

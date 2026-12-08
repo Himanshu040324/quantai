@@ -245,6 +245,16 @@ describe('Phase 7 gateway route: POST /backtest', () => {
     expect(res.body).toEqual({ detail: 'bad window' });
   });
 
+  test('GET /evidence requires authentication and forwards to the read-only route', async () => {
+    const anon = await request(app).get('/api/ai-gateway/evidence');
+    expect(anon.status).toBe(401);
+    expect(global.fetch).not.toHaveBeenCalled();
+    const token = await signupToken();
+    await request(app).get('/api/ai-gateway/evidence').set('Authorization', `Bearer ${token}`);
+    expect(new URL(calls[0].url).pathname).toBe('/evidence');
+    expect(calls[0].options.method).toBe('GET');
+  });
+
   test('GET /backtest/study requires authentication', async () => {
     const res = await request(app).get('/api/ai-gateway/backtest/study');
     expect(res.status).toBe(401);
