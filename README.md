@@ -1,5 +1,7 @@
 # QuantAI
 
+[![CI](https://github.com/Himanshu040324/quantai/actions/workflows/ci.yml/badge.svg)](https://github.com/Himanshu040324/quantai/actions/workflows/ci.yml)
+
 An explainable portfolio-optimization platform for Indian investors:
 
 > **ML forecasts the inputs → Math decides the allocation → Gen AI explains it.**
@@ -146,6 +148,8 @@ Every report carries a `run_manifest`: the git commit and whether the tree had u
 | Gateway + auth | `cd backend && npm test` | nothing |
 | Full user journey on the live stack | `cd backend && E2E=1 npx jest tests/e2e.live.test.js --runInBand` | both servers running, Groq key |
 | Frontend | `cd frontend && npm run lint && npm run build` | nothing |
+
+All three suites run on every push in GitHub Actions (`.github/workflows/ci.yml`), against a throwaway MongoDB container, so no secrets are needed. CI also regenerates `reports/tables` and `reports/figures` from the committed reports and fails if they differ from the committed files.
 
 ## Deploy
 

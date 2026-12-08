@@ -13,9 +13,11 @@
 
 require('dotenv').config({ quiet: true });
 const mongoose = require('mongoose');
-const { User } = require('../src/modules/users');
 
 const RUN = process.env.E2E === '1';
+// Loaded only for a live run: the users module validates required env vars (MONGODB_URI, JWT
+// secrets) at import, which would fail the skipped suite on a fresh checkout or in CI.
+const { User } = RUN ? require('../src/modules/users') : {};
 const BASE = process.env.E2E_BASE_URL || 'http://localhost:5000';
 const describeLive = RUN ? describe : describe.skip;
 

@@ -1,0 +1,86 @@
+# Continuous integration (Phase 9.6a): every push and pull request runs the three test suites,
+# plus a check that the committed tables and figures still match the committed reports.
+#
+# No secrets needed: the ai-service tests run against a throwaway MongoDB service container
+# (database quantai_test only, enforced by tests/conftest.py); the backend tests mock MongoDB and
+# ai-service; tests that need the network, a HuggingFace model or Groq are excluded by marker.
+
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ai-service:
+    name: ai-service tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      mongo:
+        image: mongo:7
+        ports:
+          - 27017:27017
+    defaults:
+      run:
+        working-directory: ai-service
+    env:
+      MONGODB_URI: mongodb://localhost:27017
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: ai-service/requirements.lock.txt
+      - name: Install the locked dependencies
+        run: python -m pip install -r requirements.lock.txt
+      - name: Run the tests
+        run: python -m pytest -q
+      - name: Tables and figures match the committed reports
+        run: |
+          python -m scripts.reproduce --only-outputs
+          git diff --exit-code -- reports/tables reports/figures
+
+  backend:
+    name: gateway tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci
+      - run: npm test
+
+  frontend:
+    name: frontend lint and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
