@@ -419,6 +419,23 @@ async def compute_black_litterman_allocation(
     )
 
 
+TRADING_DAYS = 252
+EWMA_LAMBDA = 0.94
+
+
+def _ewma_covariance(aligned: pd.DataFrame, sample_cov: np.ndarray) -> np.ndarray:
+    """Sample correlations rescaled to EWMA volatilities (annualised), using only window data."""
+    r = aligned.to_numpy()
+    var = np.zeros(r.shape[1])
+    var[:] = r[: min(20, len(r))].var(axis=0)
+    for row in r:
+        var = EWMA_LAMBDA * var + (1 - EWMA_LAMBDA) * row**2
+    ewma_sd = np.sqrt(var * TRADING_DAYS)
+    sd = np.sqrt(np.diag(sample_cov))
+    corr = sample_cov / np.outer(sd, sd)
+    return corr * np.outer(ewma_sd, ewma_sd)
+
+
 POINT_IN_TIME_MODES = ("equilibrium", "historical", "min_cvar", "min_variance", "risk_parity")
 
 
@@ -428,8 +445,21 @@ def point_in_time_weights(
     lookback_days: int,
     risk_lambda: float,
     mode: str,
+    *,
+    reference_mix: dict[str, float] | None = None,
+    delta: float | str = BL_MARKET_DELTA,
+    vol_source: str = "sample",
+    risk_free: float = 0.0,
 ) -> dict[str, float]:
     """Optimal weights using ONLY prices dated on or before `as_of` (walk-forward safe).
+
+    Keyword options exist for the sensitivity study (defaults = production):
+      reference_mix  BL reference weights per ticker (default: the stated asset-class mix)
+      delta          BL risk aversion of the reference investor, or "calibrated": estimated in the
+                     window as (reference-mix mean return - risk_free) / its variance, clipped to [0.5, 10]
+      vol_source     "sample" or "ewma" (RiskMetrics lambda 0.94 volatilities with the window's
+                     sample correlations; a causal stand-in for a volatility forecast)
+      risk_free      added to every expected return; cannot change budget-constrained weights
 
     mode "equilibrium": Black-Litterman with no views, i.e. the prior pi = delta*Sigma*w_eq,
     which is what the live platform serves whenever sentiment views are absent (history of
@@ -452,6 +482,10 @@ def point_in_time_weights(
     if excluded or aligned.empty or len(aligned) < 30:
         raise ValueError(f"insufficient history at {as_of.date()} (excluded: {excluded})")
     historical_mean, covariance = compute_annualized_stats(aligned)
+    if vol_source == "ewma":
+        covariance = _ewma_covariance(aligned, covariance)
+    elif vol_source != "sample":
+        raise ValueError(f"unknown vol_source: {vol_source}")
     if mode == "risk_parity":
         weights = risk_parity_weights(covariance)
         return {t: float(w) for t, w in zip(aligned.columns, weights)}
@@ -461,6 +495,21 @@ def point_in_time_weights(
     if mode == "min_cvar":
         result, _cvar = solve_min_cvar(to_scenario_matrix(aligned), historical_mean, covariance)
         return {t: float(w) for t, w in zip(aligned.columns, result.weights)}
-    mean = equilibrium_returns(covariance, reference_weights(list(aligned.columns))) if mode == "equilibrium" else historical_mean
-    result = solve_markowitz(mean, covariance, risk_lambda)
+    cols = list(aligned.columns)
+    if mode == "equilibrium":
+        ref = (
+            reference_weights(cols)
+            if reference_mix is None
+            else np.array([reference_mix[t] for t in cols], dtype=float) / sum(reference_mix[t] for t in cols)
+        )
+        if delta == "calibrated":
+            log_ret = aligned.to_numpy() @ ref
+            d = (log_ret.mean() * TRADING_DAYS - risk_free) / (log_ret.var(ddof=1) * TRADING_DAYS)
+            delta_value = float(np.clip(d, 0.5, 10.0))
+        else:
+            delta_value = float(delta)
+        mean = equilibrium_returns(covariance, ref, delta_value)
+    else:
+        mean = historical_mean
+    result = solve_markowitz(mean + risk_free, covariance, risk_lambda)
     return {t: float(w) for t, w in zip(aligned.columns, result.weights)}

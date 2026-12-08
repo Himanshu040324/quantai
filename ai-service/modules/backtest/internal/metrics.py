@@ -150,3 +150,54 @@ def paired_bootstrap_difference(
         "sharpe": (sharpe(a, risk_free_annual) - sharpe(b, risk_free_annual), float(sh_lo), float(sh_hi)),
         "annual_return": (float((a.mean() - b.mean()) * TRADING_DAYS_PER_YEAR), float(rt_lo), float(rt_hi)),
     }
+
+
+def _rowwise_max_drawdown(r: np.ndarray) -> np.ndarray:
+    wealth = np.cumprod(1.0 + r, axis=1)
+    peak = np.maximum.accumulate(np.concatenate([np.ones((len(r), 1)), wealth], axis=1), axis=1)[:, 1:]
+    return (wealth / peak - 1.0).min(axis=1)
+
+
+def _rowwise_expected_shortfall(r: np.ndarray, level: float = 0.95) -> np.ndarray:
+    k = max(int(math.floor(r.shape[1] * (1.0 - level))), 1)
+    return np.sort(r, axis=1)[:, :k].mean(axis=1)
+
+
+ROWWISE_METRICS = {
+    "max_drawdown": _rowwise_max_drawdown,
+    "cvar_95_daily": _rowwise_expected_shortfall,
+}
+
+
+def paired_bootstrap_tail(
+    a: np.ndarray,
+    b: np.ndarray,
+    metric: str,
+    seed: int = BOOTSTRAP_SEED,
+    block_len: int = BOOTSTRAP_BLOCK_DAYS,
+    n_boot: int = BOOTSTRAP_RESAMPLES,
+    alpha: float = 0.05,
+) -> tuple[float, float, float]:
+    """a-minus-b for max drawdown or daily CVaR, with a paired moving-block bootstrap CI.
+
+    Both are negative numbers, so a POSITIVE difference means `a` lost less. Resampled blocks
+    break up long drawdowns, so the interval is approximate (resampled drawdowns are shallower);
+    the point estimate is the real one.
+    """
+    fn = ROWWISE_METRICS[metric]
+    a = np.asarray(a, dtype=float)
+    b = np.asarray(b, dtype=float)
+    if a.shape != b.shape:
+        raise ValueError("series must be the same length")
+    n = len(a)
+    n_blocks = int(math.ceil(n / block_len))
+    rng = np.random.default_rng(seed)
+    starts = rng.integers(0, n - block_len + 1, size=(n_boot, n_blocks))
+    diffs = np.empty(n_boot)
+    for lo in range(0, n_boot, BOOTSTRAP_CHUNK):
+        chunk = starts[lo : lo + BOOTSTRAP_CHUNK]
+        idx = (chunk[:, :, None] + np.arange(block_len)).reshape(len(chunk), -1)[:, :n]
+        diffs[lo : lo + len(chunk)] = fn(a[idx]) - fn(b[idx])
+    point = float(fn(a[None, :])[0] - fn(b[None, :])[0])
+    q_lo, q_hi = np.quantile(diffs, [alpha / 2.0, 1.0 - alpha / 2.0])
+    return point, float(q_lo), float(q_hi)

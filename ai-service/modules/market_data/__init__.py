@@ -44,6 +44,7 @@ from modules.market_data.internal.universe import (
     SELECTION_RULE_SUMMARY,
     asset_class_of,
     reference_weights,
+    REFERENCE_CLASS_MIX,
     universe_description,
 )
 
@@ -60,6 +61,7 @@ __all__ = [
     "SELECTION_RULE_SUMMARY",
     "asset_class_of",
     "reference_weights",
+    "REFERENCE_CLASS_MIX",
     "universe_description",
     "repair_price_spikes",
     "describe_repairs",

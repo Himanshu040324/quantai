@@ -1,0 +1,1504 @@
+{
+  "generated_at": "2026-12-08T08:15:03.314565+00:00",
+  "frozen_on": "2026-12-08",
+  "production_config_sha256": "980b08d4fe74c562c79bb8b8cff7ae5b3ed590521855fc093e1b29a1369deac8",
+  "universe": [
+    "^BSESN",
+    "RELIANCE.NS",
+    "TCS.NS",
+    "INFY.NS",
+    "HDFCBANK.NS",
+    "ICICIBANK.NS",
+    "HINDUNILVR.NS",
+    "ITC.NS",
+    "LT.NS",
+    "SPY",
+    "QQQ",
+    "EFA",
+    "EEM",
+    "TLT",
+    "IEF",
+    "GLD"
+  ],
+  "method": "Backtest sensitivity, ablation and robustness study (Phase 9.3b) -> reports/backtest_study.json.\n\nFrom ai-service/ (needs MongoDB with cached prices):\n    python -m scripts.backtest_study\n\nEach row replays the platform allocation and equal weight on identical dates, window and costs,\nchanging ONE setting from production. Intervals are paired moving-block bootstrap 95% intervals\n(21-day blocks, 2000 resamples, seed 42). Differences are platform minus equal weight: for\ndrawdown and CVaR (negative numbers) a positive difference means the platform lost less.",
+  "variants": [
+    {
+      "variant": {
+        "id": "production",
+        "group": "production",
+        "label": "Production settings",
+        "lookback_years": 3,
+        "cost_bps": 10.0,
+        "risk_lambda": 2.5,
+        "rebalance": "monthly",
+        "currency": "INR",
+        "reference_mix": null,
+        "delta": 2.5,
+        "vol_source": "sample",
+        "risk_free": 0.0,
+        "notes": ""
+      },
+      "start": "2008-02-01",
+      "end": "2026-12-07",
+      "n_rebalances": 227,
+      "platform": {
+        "cagr": 0.12625618370619685,
+        "annual_volatility": 0.09192626785009471,
+        "sharpe": 1.3045735896851036,
+        "max_drawdown": -0.16159162404592453,
+        "cvar_95_daily": -0.012471779774677828,
+        "avg_turnover": 0.0537203601908877
+      },
+      "equal_weight": {
+        "cagr": 0.14241138582074897,
+        "annual_volatility": 0.1306428732859471,
+        "sharpe": 1.057058695948789,
+        "max_drawdown": -0.34888767001381515,
+        "cvar_95_daily": -0.018668748249305384,
+        "avg_turnover": 0.04079516495098561
+      },
+      "platform_vs_equal": {
+        "sharpe": {
+          "difference": 0.24751489373631452,
+          "ci95": [
+            -0.0035657117369442375,
+            0.5053212048255394
+          ],
+          "verdict": "indistinguishable"
+        },
+        "max_drawdown": {
+          "difference": 0.18729604596789062,
+          "ci95": [
+            0.048086391799005375,
+            0.2339232478726374
+          ],
+          "verdict": "platform better"
+        },
+        "cvar_95_daily": {
+          "difference": 0.006196968474627557,
+          "ci95": [
+            0.00464033916537098,
+            0.007876908532265223
+          ],
+          "verdict": "platform better"
+        }
+      }
+    },
+    {
+      "variant": {
+        "id": "cost_0",
+        "group": "transaction cost",
+        "label": "0 bps",
+        "lookback_years": 3,
+        "cost_bps": 0,
+        "risk_lambda": 2.5,
+        "rebalance": "monthly",
+        "currency": "INR",
+        "reference_mix": null,
+        "delta": 2.5,
+        "vol_source": "sample",
+        "risk_free": 0.0,
+        "notes": ""
+      },
+      "start": "2008-02-01",
+      "end": "2026-12-07",
+      "n_rebalances": 227,
+      "platform": {
+        "cagr": 0.12704176753284302,
+        "annual_volatility": 0.09192245238804421,
+        "sharpe": 1.312006682040521,
+        "max_drawdown": -0.16154248910949986,
+        "cvar_95_daily": -0.012467141767677827,
+        "avg_turnover": 0.0537203601908877
+      },
+      "equal_weight": {
+        "cagr": 0.1430310536534416,
+        "annual_volatility": 0.13065113140153814,
+        "sharpe": 1.0610397719559266,
+        "max_drawdown": -0.3484314189463078,
+        "cvar_95_daily": -0.018665428916163847,
+        "avg_turnover": 0.04079516495098561
+      },
+      "platform_vs_equal": {
+        "sharpe": {
+          "difference": 0.2509669100845944,
+          "ci95": [
+            -0.00030718492310494194,
+            0.5087023620025205
+          ],
+          "verdict": "indistinguishable"
+        },
+        "max_drawdown": {
+          "difference": 0.18688892983680794,
+          "ci95": [
+            0.048421831052496284,
+            0.23395507849428393
+          ],
+          "verdict": "platform better"
+        },
+        "cvar_95_daily": {
+          "difference": 0.006198287148486021,
+          "ci95": [
+            0.004641925425008957,
+            0.007877682641865507
+          ],
+          "verdict": "platform better"
+        }
+      }
+    },
+    {
+      "variant": {
+        "id": "cost_25",
+        "group": "transaction cost",
+        "label": "25 bps",
+        "lookback_years": 3,
+        "cost_bps": 25,
+        "risk_lambda": 2.5,
+        "rebalance": "monthly",
+        "currency": "INR",
+        "reference_mix": null,
+        "delta": 2.5,
+        "vol_source": "sample",
+        "risk_free": 0.0,
+        "notes": ""
+      },
+      "start": "2008-02-01",
+      "end": "2026-12-07",
+      "n_rebalances": 227,
+      "platform": {
+        "cagr": 0.1250786127681156,
+        "annual_volatility": 0.09193404859267158,
+        "sharpe": 1.2933961602378636,
+        "max_drawdown": -0.16166532645056175,
+        "cvar_95_daily": -0.01247873678517783,
+        "avg_turnover": 0.0537203601908877
+      },
+      "equal_weight": {
+        "cagr": 0.14148234881521882,
+        "annual_volatility": 0.13063157646143223,
+        "sharpe": 1.051077365012474,
+        "max_drawdown": -0.3495715116474122,
+        "cvar_95_daily": -0.018673727249017693,
+        "avg_turnover": 0.04079516495098561
+      },
+      "platform_vs_equal": {
+        "sharpe": {
+          "difference": 0.24231879522538957,
+          "ci95": [
+            -0.008720314638602483,
+            0.49942017773811725
+          ],
+          "verdict": "indistinguishable"
+        },
+        "max_drawdown": {
+          "difference": 0.18790618519685043,
+          "ci95": [
+            0.04784950503235206,
+            0.23424973596338677
+          ],
+          "verdict": "platform better"
+        },
+        "cvar_95_daily": {
+          "difference": 0.006194990463839863,
+          "ci95": [
+            0.0046392862525194405,
+            0.007875736129369858
+          ],
+          "verdict": "platform better"
+        }
+      }
+    },
+    {
+      "variant": {
+        "id": "cost_50",
+        "group": "transaction cost",
+        "label": "50 bps",
+        "lookback_years": 3,
+        "cost_bps": 50,
+        "risk_lambda": 2.5,
+        "rebalance": "monthly",
+        "currency": "INR",
+        "reference_mix": null,
+        "delta": 2.5,
+        "vol_source": "sample",
+        "risk_free": 0.0,
+        "notes": ""
+      },
+      "start": "2008-02-01",
+      "end": "2026-12-07",
+      "n_rebalances": 227,
+      "platform": {
+        "cagr": 0.12311813838549424,
+        "annual_volatility": 0.09195250162527464,
+        "sharpe": 1.2746952726175969,
+        "max_drawdown": -0.16178816379162342,
+        "cvar_95_daily": -0.012490331802677836,
+        "avg_turnover": 0.0537203601908877
+      },
+      "equal_weight": {
+        "cagr": 0.1399351917561953,
+        "annual_volatility": 0.1306156568315446,
+        "sharpe": 1.0410829986202925,
+        "max_drawdown": -0.35070982243422755,
+        "cvar_95_daily": -0.018682025581871535,
+        "avg_turnover": 0.04079516495098561
+      },
+      "platform_vs_equal": {
+        "sharpe": {
+          "difference": 0.23361227399730433,
+          "ci95": [
+            -0.017311124320061926,
+            0.4907771202684616
+          ],
+          "verdict": "indistinguishable"
+        },
+        "max_drawdown": {
+          "difference": 0.18892165864260413,
+          "ci95": [
+            0.04764558672611045,
+            0.23481426310087133
+          ],
+          "verdict": "platform better"
+        },
+        "cvar_95_daily": {
+          "difference": 0.006191693779193699,
+          "ci95": [
+            0.00464234937287337,
+            0.00787072497099133
+          ],
+          "verdict": "platform better"
+        }
+      }
+    },
+    {
+      "variant": {
+        "id": "rebalance_quarterly",
+        "group": "rebalance frequency",
+        "label": "quarterly",
+        "lookback_years": 3,
+        "cost_bps": 10.0,
+        "risk_lambda": 2.5,
+        "rebalance": "quarterly",
+        "currency": "INR",
+        "reference_mix": null,
+        "delta": 2.5,
+        "vol_source": "sample",
+        "risk_free": 0.0,
+        "notes": ""
+      },
+      "start": "2008-02-01",
+      "end": "2026-12-07",
+      "n_rebalances": 76,
+      "platform": {
+        "cagr": 0.12471741590526908,
+        "annual_volatility": 0.09155816989611648,
+        "sharpe": 1.2949108503201079,
+        "max_drawdown": -0.15737074856354538,
+        "cvar_95_daily": -0.012443254550692779,
+        "avg_turnover": 0.09646440786451893
+      },
+      "equal_weight": {
+        "cagr": 0.13823248880862105,
+        "annual_volatility": 0.12902281565935936,
+        "sharpe": 1.0410426820422884,
+        "max_drawdown": -0.3484034942324389,
+        "cvar_95_daily": -0.01840995616094303,
+        "avg_turnover": 0.06394268534491024
+      },
+      "platform_vs_equal": {
+        "sharpe": {
+          "difference": 0.25386816827781944,
+          "ci95": [
+            0.0002215274552670259,
+            0.5195436074344401
+          ],
+          "verdict": "platform better"
+        },
+        "max_drawdown": {
+          "difference": 0.1910327456688935,
+          "ci95": [
+            0.04683799408313484,
+            0.24011264104006055
+          ],
+          "verdict": "platform better"
+        },
+        "cvar_95_daily": {
+          "difference": 0.005966701610250253,
+          "ci95": [
+            0.004473253831866563,
+            0.007584974673936034
+          ],
+          "verdict": "platform better"
+        }
+      }
+    },
+    {
+      "variant": {
+        "id": "rebalance_annual",
+        "group": "rebalance frequency",
+        "label": "annual",
+        "lookback_years": 3,
+        "cost_bps": 10.0,
+        "risk_lambda": 2.5,
+        "rebalance": "annual",
+        "currency": "INR",
+        "reference_mix": null,
+        "delta": 2.5,
+        "vol_source": "sample",
+        "risk_free": 0.0,
+        "notes": ""
+      },
+      "start": "2008-02-01",
+      "end": "2026-12-07",
+      "n_rebalances": 19,
+      "platform": {
+        "cagr": 0.12954581476756655,
+        "annual_volatility": 0.09229186582696443,
+        "sharpe": 1.3305200834694393,
+        "max_drawdown": -0.15737074856354538,
+        "cvar_95_daily": -0.012572326048422938,
+        "avg_turnover": 0.24104200912079207
+      },
+      "equal_weight": {
+        "cagr": 0.14238312147464427,
+        "annual_volatility": 0.1272838803572413,
+        "sharpe": 1.0813107037646603,
+        "max_drawdown": -0.320357901613912,
+        "cvar_95_daily": -0.017989030722691056,
+        "avg_turnover": 0.14594133472085435
+      },
+      "platform_vs_equal": {
+        "sharpe": {
+          "difference": 0.24920937970477897,
+          "ci95": [
+            -0.0036841937733932757,
+            0.5108401728973191
+          ],
+          "verdict": "indistinguishable"
+        },
+        "max_drawdown": {
+          "difference": 0.1629871530503666,
+          "ci95": [
+            0.04357541346001926,
+            0.2230896984710119
+          ],
+          "verdict": "platform better"
+        },
+        "cvar_95_daily": {
+          "difference": 0.005416704674268118,
+          "ci95": [
+            0.0040616991764239945,
+            0.006852073255509912
+          ],
+          "verdict": "platform better"
+        }
+      }
+    },
+    {
+      "variant": {
+        "id": "window_1y",
+        "group": "estimation window",
+        "label": "1 years",
+        "lookback_years": 1,
+        "cost_bps": 10.0,
+        "risk_lambda": 2.5,
+        "rebalance": "monthly",
+        "currency": "INR",
+        "reference_mix": null,
+        "delta": 2.5,
+        "vol_source": "sample",
+        "risk_free": 0.0,
+        "notes": ""
+      },
+      "start": "2006-02-01",
+      "end": "2026-12-07",
+      "n_rebalances": 251,
+      "platform": {
+        "cagr": 0.12384608314907797,
+        "annual_volatility": 0.0915482637398411,
+        "sharpe": 1.2869696278066238,
+        "max_drawdown": -0.16735266612583288,
+        "cvar_95_daily": -0.012415290154478793,
+        "avg_turnover": 0.1052850225441415
+      },
+      "equal_weight": {
+        "cagr": 0.14960704831751515,
+        "annual_volatility": 0.1336736114422831,
+        "sharpe": 1.0819358433636377,
+        "max_drawdown": -0.3551027343157328,
+        "cvar_95_daily": -0.01932752903767237,
+        "avg_turnover": 0.04105801926474677
+      },
+      "platform_vs_equal": {
+        "sharpe": {
+          "difference": 0.20503378444298614,
+          "ci95": [
+            -0.04832837455875636,
+            0.45162661357367917
+          ],
+          "verdict": "indistinguishable"
+        },
+        "max_drawdown": {
+          "difference": 0.18775006818989992,
+          "ci95": [
+            0.05300099896886817,
+            0.23643419320739972
+          ],
+          "verdict": "platform better"
+        },
+        "cvar_95_daily": {
+          "difference": 0.006912238883193578,
+          "ci95": [
+            0.005447767955783112,
+            0.008468781942320707
+          ],
+          "verdict": "platform better"
+        }
+      }
+    },
+    {
+      "variant": {
+        "id": "window_2y",
+        "group": "estimation window",
+        "label": "2 years",
+        "lookback_years": 2,
+        "cost_bps": 10.0,
+        "risk_lambda": 2.5,
+        "rebalance": "monthly",
+        "currency": "INR",
+        "reference_mix": null,
+        "delta": 2.5,
+        "vol_source": "sample",
+        "risk_free": 0.0,
+        "notes": ""
+      },
+      "start": "2007-02-01",
+      "end": "2026-12-07",
+      "n_rebalances": 239,
+      "platform": {
+        "cagr": 0.12021715172903447,
+        "annual_volatility": 0.09157713586644589,
+        "sharpe": 1.2520225938745548,
+        "max_drawdown": -0.16253651809907876,
+        "cvar_95_daily": -0.012440317957483526,
+        "avg_turnover": 0.06656319225425143
+      },
+      "equal_weight": {
+        "cagr": 0.14219020782244352,
+        "annual_volatility": 0.13229728116522357,
+        "sharpe": 1.0440305827685084,
+        "max_drawdown": -0.35510273431573247,
+        "cvar_95_daily": -0.01905438962083124,
+        "avg_turnover": 0.041136615622823974
+      },
+      "platform_vs_equal": {
+        "sharpe": {
+          "difference": 0.20799201110604648,
+          "ci95": [
+            -0.027546322772962293,
+            0.45672002399949113
+          ],
+          "verdict": "indistinguishable"
+        },
+        "max_drawdown": {
+          "difference": 0.1925662162166537,
+          "ci95": [
+            0.050169753265266584,
+            0.23127387178916534
+          ],
+          "verdict": "platform better"
+        },
+        "cvar_95_daily": {
+          "difference": 0.006614071663347713,
+          "ci95": [
+            0.005163848246285701,
+            0.008216126779606826
+          ],
+          "verdict": "platform better"
+        }
+      }
+    },
+    {
+      "variant": {
+        "id": "window_5y",
+        "group": "estimation window",
+        "label": "5 years",
+        "lookback_years": 5,
+        "cost_bps": 10.0,
+        "risk_lambda": 2.5,
+        "rebalance": "monthly",
+        "currency": "INR",
+        "reference_mix": null,
+        "delta": 2.5,
+        "vol_source": "sample",
+        "risk_free": 0.0,
+        "notes": ""
+      },
+      "start": "2010-02-01",
+      "end": "2026-12-07",
+      "n_rebalances": 203,
+      "platform": {
+        "cagr": 0.12814611411134735,
+        "annual_volatility": 0.08792640221202962,
+        "sharpe": 1.3773633151019928,
+        "max_drawdown": -0.15649495908825284,
+        "cvar_95_daily": -0.011840712423658363,
+        "avg_turnover": 0.04146644961040922
+      },
+      "equal_weight": {
+        "cagr": 0.14794247308607988,
+        "annual_volatility": 0.11157813377440731,
+        "sharpe": 1.2582900740137606,
+        "max_drawdown": -0.24596176590954233,
+        "cvar_95_daily": -0.01552890253877983,
+        "avg_turnover": 0.038297469395944125
+      },
+      "platform_vs_equal": {
+        "sharpe": {
+          "difference": 0.11907324108823225,
+          "ci95": [
+            -0.17003954970494767,
+            0.3975490385077174
+          ],
+          "verdict": "indistinguishable"
+        },
+        "max_drawdown": {
+          "difference": 0.08946680682128949,
+          "ci95": [
+            0.012635551519723924,
+            0.1537885101236808
+          ],
+          "verdict": "platform better"
+        },
+        "cvar_95_daily": {
+          "difference": 0.003688190115121467,
+          "ci95": [
+            0.0027364306058833402,
+            0.004757279280465045
+          ],
+          "verdict": "platform better"
+        }
+      }
+    },
+    {
+      "variant": {
+        "id": "lambda_1.2",
+        "group": "risk aversion",
+        "label": "lambda 1.2",
+        "lookback_years": 3,
+        "cost_bps": 10.0,
+        "risk_lambda": 1.2,
+        "rebalance": "monthly",
+        "currency": "INR",
+        "reference_mix": null,
+        "delta": 2.5,
+        "vol_source": "sample",
+        "risk_free": 0.0,
+        "notes": ""
+      },
+      "start": "2008-02-01",
+      "end": "2026-12-07",
+      "n_rebalances": 227,
+      "platform": {
+        "cagr": 0.1367932235849385,
+        "annual_volatility": 0.11447819488092607,
+        "sharpe": 1.147095325394069,
+        "max_drawdown": -0.25837351892843097,
+        "cvar_95_daily": -0.016028630665723652,
+        "avg_turnover": 0.037507679019885394
+      },
+      "equal_weight": {
+        "cagr": 0.14241138582074897,
+        "annual_volatility": 0.1306428732859471,
+        "sharpe": 1.057058695948789,
+        "max_drawdown": -0.34888767001381515,
+        "cvar_95_daily": -0.018668748249305384,
+        "avg_turnover": 0.04079516495098561
+      },
+      "platform_vs_equal": {
+        "sharpe": {
+          "difference": 0.0900366294452799,
+          "ci95": [
+            -0.07078781038480744,
+            0.2632635733470456
+          ],
+          "verdict": "indistinguishable"
+        },
+        "max_drawdown": {
+          "difference": 0.09051415108538419,
+          "ci95": [
+            0.019755188521244343,
+            0.15403731174265392
+          ],
+          "verdict": "platform better"
+        },
+        "cvar_95_daily": {
+          "difference": 0.0026401175835817324,
+          "ci95": [
+            0.0016225133299875296,
+            0.003651448461683562
+          ],
+          "verdict": "platform better"
+        }
+      }
+    },
+    {
+      "variant": {
+        "id": "lambda_4.0",
+        "group": "risk aversion",
+        "label": "lambda 4.0",
+        "lookback_years": 3,
+        "cost_bps": 10.0,
+        "risk_lambda": 4.0,
+        "rebalance": "monthly",
+        "currency": "INR",
+        "reference_mix": null,
+        "delta": 2.5,
+        "vol_source": "sample",
+        "risk_free": 0.0,
+        "notes": ""
+      },
+      "start": "2008-02-01",
+      "end": "2026-12-07",
+      "n_rebalances": 227,
+      "platform": {
+        "cagr": 0.12521878322168667,
+        "annual_volatility": 0.08934918894597182,
+        "sharpe": 1.329539585755715,
+        "max_drawdown": -0.15598952947114564,
+        "cvar_95_daily": -0.011997578832197512,
+        "avg_turnover": 0.055851421081170895
+      },
+      "equal_weight": {
+        "cagr": 0.14241138582074897,
+        "annual_volatility": 0.1306428732859471,
+        "sharpe": 1.057058695948789,
+        "max_drawdown": -0.34888767001381515,
+        "cvar_95_daily": -0.018668748249305384,
+        "avg_turnover": 0.04079516495098561
+      },
+      "platform_vs_equal": {
+        "sharpe": {
+          "difference": 0.272480889806926,
+          "ci95": [
+            -0.030177753572406985,
+            0.5807996529275781
+          ],
+          "verdict": "indistinguishable"
+        },
+        "max_drawdown": {
+          "difference": 0.19289814054266952,
+          "ci95": [
+            0.04824113871931975,
+            0.2573785965673845
+          ],
+          "verdict": "platform better"
+        },
+        "cvar_95_daily": {
+          "difference": 0.006671169417107872,
+          "ci95": [
+            0.004935405327520533,
+            0.008594999726699077
+          ],
+          "verdict": "platform better"
+        }
+      }
+    },
+    {
+      "variant": {
+        "id": "lambda_8.0",
+        "group": "risk aversion",
+        "label": "lambda 8.0",
+        "lookback_years": 3,
+        "cost_bps": 10.0,
+        "risk_lambda": 8.0,
+        "rebalance": "monthly",
+        "currency": "INR",
+        "reference_mix": null,
+        "delta": 2.5,
+        "vol_source": "sample",
+        "risk_free": 0.0,
+        "notes": ""
+      },
+      "start": "2008-02-01",
+      "end": "2026-12-07",
+      "n_rebalances": 227,
+      "platform": {
+        "cagr": 0.12418671773977619,
+        "annual_volatility": 0.08873926788318409,
+        "sharpe": 1.3279936878991097,
+        "max_drawdown": -0.151361380483783,
+        "cvar_95_daily": -0.011851709682379639,
+        "avg_turnover": 0.05971430211818952
+      },
+      "equal_weight": {
+        "cagr": 0.14241138582074897,
+        "annual_volatility": 0.1306428732859471,
+        "sharpe": 1.057058695948789,
+        "max_drawdown": -0.34888767001381515,
+        "cvar_95_daily": -0.018668748249305384,
+        "avg_turnover": 0.04079516495098561
+      },
+      "platform_vs_equal": {
+        "sharpe": {
+          "difference": 0.27093499195032056,
+          "ci95": [
+            -0.06734514428862451,
+            0.6289641382457436
+          ],
+          "verdict": "indistinguishable"
+        },
+        "max_drawdown": {
+          "difference": 0.19752628953003215,
+          "ci95": [
+            0.04527339321780377,
+            0.27269416070624125
+          ],
+          "verdict": "platform better"
+        },
+        "cvar_95_daily": {
+          "difference": 0.006817038566925745,
+          "ci95": [
+            0.004974093960476385,
+            0.008906173999104875
+          ],
+          "verdict": "platform better"
+        }
+      }
+    },
+    {
+      "variant": {
+        "id": "currency_local",
+        "group": "currency",
+        "label": "listing currency (no INR conversion, ~hedged)",
+        "lookback_years": 3,
+        "cost_bps": 10.0,
+        "risk_lambda": 2.5,
+        "rebalance": "monthly",
+        "currency": "local",
+        "reference_mix": null,
+        "delta": 2.5,
+        "vol_source": "sample",
+        "risk_free": 0.0,
+        "notes": ""
+      },
+      "start": "2008-02-01",
+      "end": "2026-12-07",
+      "n_rebalances": 227,
+      "platform": {
+        "cagr": 0.08582483684504427,
+        "annual_volatility": 0.07745829851203319,
+        "sharpe": 1.0730922047636575,
+        "max_drawdown": -0.21994658709780535,
+        "cvar_95_daily": -0.011090187625180773,
+        "avg_turnover": 0.044224732344216394
+      },
+      "equal_weight": {
+        "cagr": 0.11841736004730663,
+        "annual_volatility": 0.1318471160456379,
+        "sharpe": 0.8918706484228197,
+        "max_drawdown": -0.4057952919433392,
+        "cvar_95_daily": -0.01911392322627031,
+        "avg_turnover": 0.03911177254635506
+      },
+      "platform_vs_equal": {
+        "sharpe": {
+          "difference": 0.1812215563408378,
+          "ci95": [
+            -0.03553329155972599,
+            0.41860434062215435
+          ],
+          "verdict": "indistinguishable"
+        },
+        "max_drawdown": {
+          "difference": 0.18584870484553384,
+          "ci95": [
+            0.05322043314902957,
+            0.2374045370349554
+          ],
+          "verdict": "platform better"
+        },
+        "cvar_95_daily": {
+          "difference": 0.008023735601089536,
+          "ci95": [
+            0.0063239059871502135,
+            0.009855169680299763
+          ],
+          "verdict": "platform better"
+        }
+      }
+    },
+    {
+      "variant": {
+        "id": "prior_equal",
+        "group": "reference-mix prior",
+        "label": "equal weights (1/N)",
+        "lookback_years": 3,
+        "cost_bps": 10.0,
+        "risk_lambda": 2.5,
+        "rebalance": "monthly",
+        "currency": "INR",
+        "reference_mix": {
+          "^BSESN": 0.0625,
+          "RELIANCE.NS": 0.0625,
+          "TCS.NS": 0.0625,
+          "INFY.NS": 0.0625,
+          "HDFCBANK.NS": 0.0625,
+          "ICICIBANK.NS": 0.0625,
+          "HINDUNILVR.NS": 0.0625,
+          "ITC.NS": 0.0625,
+          "LT.NS": 0.0625,
+          "SPY": 0.0625,
+          "QQQ": 0.0625,
+          "EFA": 0.0625,
+          "EEM": 0.0625,
+          "TLT": 0.0625,
+          "IEF": 0.0625,
+          "GLD": 0.0625
+        },
+        "delta": 2.5,
+        "vol_source": "sample",
+        "risk_free": 0.0,
+        "notes": ""
+      },
+      "start": "2008-02-01",
+      "end": "2026-12-07",
+      "n_rebalances": 227,
+      "platform": {
+        "cagr": 0.12916149254255616,
+        "annual_volatility": 0.09629933627569416,
+        "sharpe": 1.275667304981067,
+        "max_drawdown": -0.18803558332794468,
+        "cvar_95_daily": -0.01326923071473207,
+        "avg_turnover": 0.05547584264630244
+      },
+      "equal_weight": {
+        "cagr": 0.14241138582074897,
+        "annual_volatility": 0.1306428732859471,
+        "sharpe": 1.057058695948789,
+        "max_drawdown": -0.34888767001381515,
+        "cvar_95_daily": -0.018668748249305384,
+        "avg_turnover": 0.04079516495098561
+      },
+      "platform_vs_equal": {
+        "sharpe": {
+          "difference": 0.21860860903227786,
+          "ci95": [
+            0.0675216331842199,
+            0.3804081956283546
+          ],
+          "verdict": "platform better"
+        },
+        "max_drawdown": {
+          "difference": 0.16085208668587048,
+          "ci95": [
+            0.041411302845319665,
+            0.18238725040571183
+          ],
+          "verdict": "platform better"
+        },
+        "cvar_95_daily": {
+          "difference": 0.005399517534573314,
+          "ci95": [
+            0.004213147563209069,
+            0.006720842399534123
+          ],
+          "verdict": "platform better"
+        }
+      }
+    },
+    {
+      "variant": {
+        "id": "prior_perturbed",
+        "group": "reference-mix prior",
+        "label": "stated mix perturbed +/-30% (seed 7)",
+        "lookback_years": 3,
+        "cost_bps": 10.0,
+        "risk_lambda": 2.5,
+        "rebalance": "monthly",
+        "currency": "INR",
+        "reference_mix": {
+          "^BSESN": 0.03439790528532666,
+          "RELIANCE.NS": 0.03439790528532666,
+          "TCS.NS": 0.03439790528532666,
+          "INFY.NS": 0.03439790528532666,
+          "HDFCBANK.NS": 0.03439790528532666,
+          "ICICIBANK.NS": 0.03439790528532666,
+          "HINDUNILVR.NS": 0.03439790528532666,
+          "ITC.NS": 0.03439790528532666,
+          "LT.NS": 0.03439790528532666,
+          "SPY": 0.11886594240559785,
+          "QQQ": 0.11886594240559785,
+          "EFA": 0.08390004181752161,
+          "EEM": 0.08390004181752161,
+          "TLT": 0.10020347609493854,
+          "IEF": 0.10020347609493854,
+          "GLD": 0.08447993179594403
+        },
+        "delta": 2.5,
+        "vol_source": "sample",
+        "risk_free": 0.0,
+        "notes": "",
+        "perturbed_class_mix": {
+          "india_equity": 0.3095811475679399,
+          "us_equity": 0.2377318848111957,
+          "intl_equity": 0.16780008363504323,
+          "bonds": 0.20040695218987709,
+          "gold": 0.08447993179594403
+        }
+      },
+      "start": "2008-02-01",
+      "end": "2026-12-07",
+      "n_rebalances": 227,
+      "platform": {
+        "cagr": 0.12808067708426818,
+        "annual_volatility": 0.09432220032551548,
+        "sharpe": 1.2905127387148896,
+        "max_drawdown": -0.16853654518534367,
+        "cvar_95_daily": -0.012891677974758244,
+        "avg_turnover": 0.05453576391185252
+      },
+      "equal_weight": {
+        "cagr": 0.14241138582074897,
+        "annual_volatility": 0.1306428732859471,
+        "sharpe": 1.057058695948789,
+        "max_drawdown": -0.34888767001381515,
+        "cvar_95_daily": -0.018668748249305384,
+        "avg_turnover": 0.04079516495098561
+      },
+      "platform_vs_equal": {
+        "sharpe": {
+          "difference": 0.2334540427661005,
+          "ci95": [
+            0.00495409848120985,
+            0.4655853279727174
+          ],
+          "verdict": "platform better"
+        },
+        "max_drawdown": {
+          "difference": 0.1803511248284715,
+          "ci95": [
+            0.047028905520144604,
+            0.222130386913171
+          ],
+          "verdict": "platform better"
+        },
+        "cvar_95_daily": {
+          "difference": 0.005777070274547141,
+          "ci95": [
+            0.004353833602147385,
+            0.0072448822388455
+          ],
+          "verdict": "platform better"
+        }
+      }
+    },
+    {
+      "variant": {
+        "id": "delta_calibrated",
+        "group": "BL delta",
+        "label": "delta calibrated in each window",
+        "lookback_years": 3,
+        "cost_bps": 10.0,
+        "risk_lambda": 2.5,
+        "rebalance": "monthly",
+        "currency": "INR",
+        "reference_mix": null,
+        "delta": "calibrated",
+        "vol_source": "sample",
+        "risk_free": 0.065,
+        "notes": "delta = (reference-mix return - 6.5%) / variance in the window, clipped to [0.5, 10]"
+      },
+      "start": "2008-02-01",
+      "end": "2026-12-07",
+      "n_rebalances": 227,
+      "platform": {
+        "cagr": 0.1175053481475572,
+        "annual_volatility": 0.11241084876580076,
+        "sharpe": 1.0180490538847151,
+        "max_drawdown": -0.27229618793848087,
+        "cvar_95_daily": -0.015956155951988498,
+        "avg_turnover": 0.17645948692947833
+      },
+      "equal_weight": {
+        "cagr": 0.14241138582074897,
+        "annual_volatility": 0.1306428732859471,
+        "sharpe": 1.057058695948789,
+        "max_drawdown": -0.34888767001381515,
+        "cvar_95_daily": -0.018668748249305384,
+        "avg_turnover": 0.04079516495098561
+      },
+      "platform_vs_equal": {
+        "sharpe": {
+          "difference": -0.03900964206407398,
+          "ci95": [
+            -0.30428097987441,
+            0.2588076714552592
+          ],
+          "verdict": "indistinguishable"
+        },
+        "max_drawdown": {
+          "difference": 0.07659148207533428,
+          "ci95": [
+            -0.010496479279864584,
+            0.16786367994482926
+          ],
+          "verdict": "indistinguishable"
+        },
+        "cvar_95_daily": {
+          "difference": 0.002712592297316886,
+          "ci95": [
+            0.001258397878750583,
+            0.004416363488935003
+          ],
+          "verdict": "platform better"
+        }
+      }
+    },
+    {
+      "variant": {
+        "id": "delta_5",
+        "group": "BL delta",
+        "label": "delta 5.0",
+        "lookback_years": 3,
+        "cost_bps": 10.0,
+        "risk_lambda": 2.5,
+        "rebalance": "monthly",
+        "currency": "INR",
+        "reference_mix": null,
+        "delta": 5.0,
+        "vol_source": "sample",
+        "risk_free": 0.0,
+        "notes": ""
+      },
+      "start": "2008-02-01",
+      "end": "2026-12-07",
+      "n_rebalances": 227,
+      "platform": {
+        "cagr": 0.13516200369691767,
+        "annual_volatility": 0.11165674195829882,
+        "sharpe": 1.1607043870756082,
+        "max_drawdown": -0.24802932835952085,
+        "cvar_95_daily": -0.01561022359758416,
+        "avg_turnover": 0.03610437557994412
+      },
+      "equal_weight": {
+        "cagr": 0.14241138582074897,
+        "annual_volatility": 0.1306428732859471,
+        "sharpe": 1.057058695948789,
+        "max_drawdown": -0.34888767001381515,
+        "cvar_95_daily": -0.018668748249305384,
+        "avg_turnover": 0.04079516495098561
+      },
+      "platform_vs_equal": {
+        "sharpe": {
+          "difference": 0.1036456911268191,
+          "ci95": [
+            -0.06290002228187962,
+            0.28233180961582327
+          ],
+          "verdict": "indistinguishable"
+        },
+        "max_drawdown": {
+          "difference": 0.1008583416542943,
+          "ci95": [
+            0.026025356183776684,
+            0.16491121726543184
+          ],
+          "verdict": "platform better"
+        },
+        "cvar_95_daily": {
+          "difference": 0.003058524651721224,
+          "ci95": [
+            0.0020065979933584334,
+            0.004127329827942905
+          ],
+          "verdict": "platform better"
+        }
+      }
+    },
+    {
+      "variant": {
+        "id": "risk_free_6.5",
+        "group": "risk-free rate",
+        "label": "+6.5% on every expected return",
+        "lookback_years": 3,
+        "cost_bps": 10.0,
+        "risk_lambda": 2.5,
+        "rebalance": "monthly",
+        "currency": "INR",
+        "reference_mix": null,
+        "delta": 2.5,
+        "vol_source": "sample",
+        "risk_free": 0.065,
+        "notes": "a constant added to all expected returns cannot change budget-constrained weights"
+      },
+      "start": "2008-02-01",
+      "end": "2026-12-07",
+      "n_rebalances": 227,
+      "platform": {
+        "cagr": 0.12625618370619618,
+        "annual_volatility": 0.09192626785009471,
+        "sharpe": 1.3045735896850992,
+        "max_drawdown": -0.16159162404592464,
+        "cvar_95_daily": -0.01247177977467784,
+        "avg_turnover": 0.05372036019088798
+      },
+      "equal_weight": {
+        "cagr": 0.14241138582074897,
+        "annual_volatility": 0.1306428732859471,
+        "sharpe": 1.057058695948789,
+        "max_drawdown": -0.34888767001381515,
+        "cvar_95_daily": -0.018668748249305384,
+        "avg_turnover": 0.04079516495098561
+      },
+      "platform_vs_equal": {
+        "sharpe": {
+          "difference": 0.24751489373631008,
+          "ci95": [
+            -0.003565711736950158,
+            0.505321204825538
+          ],
+          "verdict": "indistinguishable"
+        },
+        "max_drawdown": {
+          "difference": 0.1872960459678905,
+          "ci95": [
+            0.04808639179900255,
+            0.23392324787263902
+          ],
+          "verdict": "platform better"
+        },
+        "cvar_95_daily": {
+          "difference": 0.0061969684746275445,
+          "ci95": [
+            0.0046403391653709715,
+            0.007876908532265223
+          ],
+          "verdict": "platform better"
+        }
+      }
+    },
+    {
+      "variant": {
+        "id": "vol_ewma",
+        "group": "ablation",
+        "label": "EWMA volatilities in the covariance (proxy for a volatility forecast)",
+        "lookback_years": 3,
+        "cost_bps": 10.0,
+        "risk_lambda": 2.5,
+        "rebalance": "monthly",
+        "currency": "INR",
+        "reference_mix": null,
+        "delta": 2.5,
+        "vol_source": "ewma",
+        "risk_free": 0.0,
+        "notes": "Production feeds NO forecast into the optimizer. This asks whether a better volatility estimate would change the allocation's results; EWMA beats persistence in the ML study too."
+      },
+      "start": "2008-02-01",
+      "end": "2026-12-07",
+      "n_rebalances": 227,
+      "platform": {
+        "cagr": 0.12615430343364875,
+        "annual_volatility": 0.09134373120485607,
+        "sharpe": 1.3113473485049698,
+        "max_drawdown": -0.17036683876655934,
+        "cvar_95_daily": -0.012515162764495822,
+        "avg_turnover": 0.31409770405705567
+      },
+      "equal_weight": {
+        "cagr": 0.14241138582074897,
+        "annual_volatility": 0.1306428732859471,
+        "sharpe": 1.057058695948789,
+        "max_drawdown": -0.34888767001381515,
+        "cvar_95_daily": -0.018668748249305384,
+        "avg_turnover": 0.04079516495098561
+      },
+      "platform_vs_equal": {
+        "sharpe": {
+          "difference": 0.2542886525561807,
+          "ci95": [
+            0.02778050487991239,
+            0.5009711965103119
+          ],
+          "verdict": "platform better"
+        },
+        "max_drawdown": {
+          "difference": 0.17852083124725582,
+          "ci95": [
+            0.04982539902999989,
+            0.22112578731312063
+          ],
+          "verdict": "platform better"
+        },
+        "cvar_95_daily": {
+          "difference": 0.006153585484809562,
+          "ci95": [
+            0.0046568521713879945,
+            0.007783448250274706
+          ],
+          "verdict": "platform better"
+        }
+      }
+    }
+  ],
+  "sub_periods": [
+    {
+      "period": "2008 global financial crisis",
+      "start": "2008-02-01",
+      "end": "2009-03-31",
+      "n_days": 300,
+      "platform": {
+        "total_return": 0.04761783809794906,
+        "max_drawdown": -0.137384896350076,
+        "cvar_95_daily": -0.020607986224691687
+      },
+      "equal_weight": {
+        "total_return": -0.19747606289314457,
+        "max_drawdown": -0.34888767001381515,
+        "cvar_95_daily": -0.03742961103403771
+      },
+      "platform_vs_equal": {
+        "sharpe": {
+          "difference": 0.8954382679759993,
+          "ci95": [
+            0.11396747176732976,
+            2.0060936934056643
+          ],
+          "verdict": "platform better"
+        },
+        "max_drawdown": {
+          "difference": 0.21150277366373915,
+          "ci95": [
+            0.08607329933707968,
+            0.3569831272717112
+          ],
+          "verdict": "platform better"
+        },
+        "cvar_95_daily": {
+          "difference": 0.016821624809346025,
+          "ci95": [
+            0.011785350026666528,
+            0.021113035075370674
+          ],
+          "verdict": "platform better"
+        }
+      }
+    },
+    {
+      "period": "2015-16 China / oil slump",
+      "start": "2015-01-01",
+      "end": "2016-12-31",
+      "n_days": 518,
+      "platform": {
+        "total_return": 0.09875396551517657,
+        "max_drawdown": -0.057829279425844815,
+        "cvar_95_daily": -0.01006590142961806
+      },
+      "equal_weight": {
+        "total_return": 0.08555542514800507,
+        "max_drawdown": -0.10018274586587672,
+        "cvar_95_daily": -0.01498493254573948
+      },
+      "platform_vs_equal": {
+        "sharpe": {
+          "difference": 0.2584192652717701,
+          "ci95": [
+            -0.30725371494688286,
+            0.8700478723551505
+          ],
+          "verdict": "indistinguishable"
+        },
+        "max_drawdown": {
+          "difference": 0.042353466440031906,
+          "ci95": [
+            0.012016208443963733,
+            0.12532491213019198
+          ],
+          "verdict": "platform better"
+        },
+        "cvar_95_daily": {
+          "difference": 0.0049190311161214206,
+          "ci95": [
+            0.0031751309221501474,
+            0.006716543408815974
+          ],
+          "verdict": "platform better"
+        }
+      }
+    },
+    {
+      "period": "2018 volatility shock",
+      "start": "2018-01-01",
+      "end": "2018-12-31",
+      "n_days": 259,
+      "platform": {
+        "total_return": 0.10453805050624942,
+        "max_drawdown": -0.06931399514274028,
+        "cvar_95_daily": -0.010466111707251063
+      },
+      "equal_weight": {
+        "total_return": 0.14219668138502706,
+        "max_drawdown": -0.07809866802555421,
+        "cvar_95_daily": -0.012314334065525559
+      },
+      "platform_vs_equal": {
+        "sharpe": {
+          "difference": -0.18818384979741154,
+          "ci95": [
+            -0.954116741338294,
+            0.8406053978614422
+          ],
+          "verdict": "indistinguishable"
+        },
+        "max_drawdown": {
+          "difference": 0.008784672882813926,
+          "ci95": [
+            -0.0037440460985619373,
+            0.05603574389696604
+          ],
+          "verdict": "indistinguishable"
+        },
+        "cvar_95_daily": {
+          "difference": 0.0018482223582744952,
+          "ci95": [
+            0.00042024030615294235,
+            0.0033371440650536996
+          ],
+          "verdict": "platform better"
+        }
+      }
+    },
+    {
+      "period": "2020 COVID crash and recovery",
+      "start": "2020-01-01",
+      "end": "2020-12-31",
+      "n_days": 260,
+      "platform": {
+        "total_return": 0.18014230778632068,
+        "max_drawdown": -0.16159162404592442,
+        "cvar_95_daily": -0.02408037991536227
+      },
+      "equal_weight": {
+        "total_return": 0.2490659780255453,
+        "max_drawdown": -0.24596176590954189,
+        "cvar_95_daily": -0.036524460830062416
+      },
+      "platform_vs_equal": {
+        "sharpe": {
+          "difference": 0.030456147568104885,
+          "ci95": [
+            -0.8887440213640396,
+            0.6059157905188216
+          ],
+          "verdict": "indistinguishable"
+        },
+        "max_drawdown": {
+          "difference": 0.08437014186361746,
+          "ci95": [
+            0.010553345333197281,
+            0.15680973049987126
+          ],
+          "verdict": "platform better"
+        },
+        "cvar_95_daily": {
+          "difference": 0.012444080914700145,
+          "ci95": [
+            0.0059656481833258454,
+            0.019238162584036475
+          ],
+          "verdict": "platform better"
+        }
+      }
+    },
+    {
+      "period": "2022 rate shock",
+      "start": "2022-01-01",
+      "end": "2022-12-31",
+      "n_days": 259,
+      "platform": {
+        "total_return": -0.019518828397000365,
+        "max_drawdown": -0.10163957145916169,
+        "cvar_95_daily": -0.012997138062436667
+      },
+      "equal_weight": {
+        "total_return": 0.010669731843440777,
+        "max_drawdown": -0.12843195677481967,
+        "cvar_95_daily": -0.016694528323603335
+      },
+      "platform_vs_equal": {
+        "sharpe": {
+          "difference": -0.27860800816223963,
+          "ci95": [
+            -1.1027123227070041,
+            0.698394838607457
+          ],
+          "verdict": "indistinguishable"
+        },
+        "max_drawdown": {
+          "difference": 0.026792385315657974,
+          "ci95": [
+            -0.02016595151556836,
+            0.08838304201524039
+          ],
+          "verdict": "indistinguishable"
+        },
+        "cvar_95_daily": {
+          "difference": 0.003697390261166668,
+          "ci95": [
+            0.00021908487973825165,
+            0.007335512127245339
+          ],
+          "verdict": "platform better"
+        }
+      }
+    }
+  ],
+  "holdout": {
+    "start": "2025-01-01",
+    "end": "2026-12-07",
+    "n_days": 502,
+    "status": "seen (not untouched); reported separately for transparency",
+    "platform": {
+      "total_return": 0.1822000579769567,
+      "max_drawdown": -0.07341381506058375,
+      "cvar_95_daily": -0.011078963367566015
+    },
+    "equal_weight": {
+      "total_return": 0.14844081533771436,
+      "max_drawdown": -0.10499869936176032,
+      "cvar_95_daily": -0.013385744100798975
+    },
+    "platform_vs_equal": {
+      "sharpe": {
+        "difference": 0.30340482442533234,
+        "ci95": [
+          -0.1701860929974356,
+          0.8514854671740827
+        ],
+        "verdict": "indistinguishable"
+      },
+      "max_drawdown": {
+        "difference": 0.03158488430117656,
+        "ci95": [
+          0.005877111179531306,
+          0.09146823490900263
+        ],
+        "verdict": "platform better"
+      },
+      "cvar_95_daily": {
+        "difference": 0.00230678073323296,
+        "ci95": [
+          0.0011936983474724288,
+          0.00375005414565526
+        ],
+        "verdict": "platform better"
+      }
+    }
+  },
+  "write_up_notes": [
+    "DeMiguel, Garlappi and Uppal (2009, Review of Financial Studies) find that none of 14 optimised portfolios reliably beats 1/N out of sample, because estimation error in expected returns swamps the gains from optimisation. This study agrees on Sharpe ratio; the platform's measurable advantage is lower drawdown and tail loss, not higher risk-adjusted return.",
+    "Which parameters were set on which data: the 25% cap and the lambda presets were fixed in Phase 3, before any backtest existed. The 3-year window and monthly rebalance were fixed in Phase 7 without a search. The reference mix (30/20/15/25/10) was stated in Phase 9.1 AFTER earlier backtests on a different universe had been seen, so it is not free of data snooping; the prior-sensitivity rows show how much it matters. Nothing was tuned on the rows below.",
+    "No untouched holdout exists: every date up to today has been seen. The holdout row reports 2025 onward separately, and the configuration hash below is frozen so that data after `frozen_on` is a genuine forward holdout for any later re-run."
+  ]
+}

@@ -77,6 +77,16 @@ Every strategy uses the same dates, data window, 10 bps cost and monthly rebalan
 - The platform beats the Sensex benchmark with statistical confidence (Sharpe difference +0.80, 95% CI [+0.42, +1.18]) and beats historical-mean Markowitz (+0.40, CI [+0.10, +0.70]).
 - It does **not** beat equal weight on Sharpe with confidence: +0.25 with an interval [−0.00, +0.51] that only just includes zero. Equal weight earns a higher CAGR (14.2% vs 12.6%). What the platform delivers is lower risk: volatility 9.2% against 13.1%, and a maximum drawdown of −16% against −35%.
 - **The platform is statistically indistinguishable from the simple risk-based baselines.** Its Sharpe ratio minus minimum variance is +0.00 (CI [−0.15, +0.15]); minus risk parity +0.02 (CI [−0.08, +0.14]); minus minimum CVaR +0.02 (CI [−0.16, +0.21]). So the benefit comes from diversifying risk across asset classes, not from the Black-Litterman return estimates. Of all strategies, only risk parity beats equal weight with confidence, and only just (+0.22, CI [+0.00, +0.47]).
+**Sensitivity and robustness** (`ai-service/reports/backtest_study.json`, `python -m scripts.backtest_study`; 19 variants, each changing one setting, platform minus equal weight with 95% block-bootstrap intervals):
+
+- **Where the platform wins: drawdown and tail loss.** Production: maximum drawdown −16.2% vs −34.9% (difference +18.7 points, CI [+4.8, +23.4]); daily CVaR 95% better by 0.62 points (CI [+0.46, +0.79]). The drawdown advantage holds in 18 of 19 variants (costs 0-50 bps, quarterly/annual rebalance, 1-5 year windows, risk aversion 1.2-8, listing currency, equal-weight or perturbed prior, EWMA volatilities). It disappears only when delta is calibrated from each window's own returns, which makes the prior more aggressive (drawdown −27%).
+- **Where it does not win: Sharpe ratio.** The Sharpe difference is +0.09 to +0.27 in every variant except calibrated delta (−0.04), but the interval includes zero in 15 of 19; the four rows that exclude it only just do, which is what chance alone would produce across this many rows. This matches DeMiguel, Garlappi and Uppal (2009): optimised portfolios rarely beat 1/N on risk-adjusted return out of sample.
+- **Crisis sub-periods:** 2008 +4.8% vs −19.7% (drawdown −13.7% vs −34.9%); 2015-16 drawdown −5.8% vs −10.0%; COVID 2020 drawdown −16.2% vs −24.6%. In 2018 and 2022 the drawdown difference is not significant, and the platform's return trailed equal weight in 2018, 2020 and 2022.
+- **Currency:** in each asset's listing currency (no INR conversion, roughly a hedged investor) the platform's CAGR falls from 12.6% to 8.6% and equal weight's from 14.2% to 11.8%. Rupee depreciation is a large part of the headline returns; the drawdown advantage survives.
+- **Prior and parameters:** the stated reference mix is not special. An equal-weight or randomly perturbed (±30%) prior gives similar results. Weights depend on delta and lambda only through their ratio, and adding the 6.5% risk-free rate changes nothing (both are checked by tests).
+- **Ablation:** sentiment cannot be backtested (about 30 days of headlines), and production feeds no ML forecast into the optimizer. Replacing sample volatilities with EWMA (a causal volatility forecast that also beats persistence in the ML study) leaves the result unchanged (Sharpe +0.25, drawdown −17.0%). A better volatility forecast would not improve this allocation.
+- **Holdout:** no untouched data exists (every date has been seen). 2025 onward, reported separately: +18.2% vs +14.8%, Sharpe difference not significant. The production configuration hash is frozen in the report, so data after 8 Dec 2026 is a genuine forward holdout.
+
 - The risk dial is real but uneven: conservative (risk-aversion 4.0) / moderate (2.5) / aggressive (1.2) give volatility 8.9% / 9.2% / 11.4% and maximum drawdown −15.6% / −16.2% / −25.8%. Conservative and moderate are close because the 25% single-asset cap binds on bonds.
 - Part of the diversification benefit is the rupee: bonds and gold are US-listed here, and the rupee depreciated against the dollar over the period. Reporting a local-currency version is part of a later chunk.
 - Survivorship bias remains for the eight Indian single stocks (today's large caps that were listed in 2005). The Sensex benchmark is a price index, so it omits about 1% a year of dividends and is understated.
@@ -117,7 +127,7 @@ The first simulation or backtest downloads about 16 years of prices and takes a 
 
 | Suite | Command | Needs |
 |---|---|---|
-| AI service (offline, 461 tests) | `cd ai-service && python -m pytest` | MongoDB (uses the `quantai_test` database only) |
+| AI service (offline, 470 tests) | `cd ai-service && python -m pytest` | MongoDB (uses the `quantai_test` database only) |
 | AI service, real Groq | `python -m pytest -m llm` | Groq key; sends synthetic data only |
 | Gateway + auth | `cd backend && npm test` | nothing |
 | Full user journey on the live stack | `cd backend && E2E=1 npx jest tests/e2e.live.test.js --runInBand` | both servers running, Groq key |
