@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-08T08:15:03.314565+00:00",
+  "generated_at": "2026-12-08T15:52:21.091921+00:00",
   "frozen_on": "2026-12-08",
   "production_config_sha256": "980b08d4fe74c562c79bb8b8cff7ae5b3ed590521855fc093e1b29a1369deac8",
   "universe": [
@@ -20,7 +20,7 @@
     "IEF",
     "GLD"
   ],
-  "method": "Backtest sensitivity, ablation and robustness study (Phase 9.3b) -> reports/backtest_study.json.\n\nFrom ai-service/ (needs MongoDB with cached prices):\n    python -m scripts.backtest_study\n\nEach row replays the platform allocation and equal weight on identical dates, window and costs,\nchanging ONE setting from production. Intervals are paired moving-block bootstrap 95% intervals\n(21-day blocks, 2000 resamples, seed 42). Differences are platform minus equal weight: for\ndrawdown and CVaR (negative numbers) a positive difference means the platform lost less.",
+  "method": "Backtest sensitivity, ablation and robustness study (Phase 9.3b) -> reports/backtest_study.json.\n\nFrom ai-service/ (needs MongoDB with cached prices, or a snapshot from scripts.snapshot_data):\n    python -m scripts.backtest_study [--snapshot data_snapshot]\n\nEach row replays the platform allocation and equal weight on identical dates, window and costs,\nchanging ONE setting from production. Intervals are paired moving-block bootstrap 95% intervals\n(21-day blocks, 2000 resamples, seed 42). Differences are platform minus equal weight: for\ndrawdown and CVaR (negative numbers) a positive difference means the platform lost less.",
   "variants": [
     {
       "variant": {
@@ -1500,5 +1500,103 @@
     "DeMiguel, Garlappi and Uppal (2009, Review of Financial Studies) find that none of 14 optimised portfolios reliably beats 1/N out of sample, because estimation error in expected returns swamps the gains from optimisation. This study agrees on Sharpe ratio; the platform's measurable advantage is lower drawdown and tail loss, not higher risk-adjusted return.",
     "Which parameters were set on which data: the 25% cap and the lambda presets were fixed in Phase 3, before any backtest existed. The 3-year window and monthly rebalance were fixed in Phase 7 without a search. The reference mix (30/20/15/25/10) was stated in Phase 9.1 AFTER earlier backtests on a different universe had been seen, so it is not free of data snooping; the prior-sensitivity rows show how much it matters. Nothing was tuned on the rows below.",
     "No untouched holdout exists: every date up to today has been seen. The holdout row reports 2025 onward separately, and the configuration hash below is frozen so that data after `frozen_on` is a genuine forward holdout for any later re-run."
-  ]
+  ],
+  "run_manifest": {
+    "script": "scripts.backtest_study",
+    "generated_at": "2026-12-08T15:52:21.464761+00:00",
+    "git": {
+      "commit": "882c40462083310db7cb7313b74dff0f4b15c4d8",
+      "dirty": true
+    },
+    "python": "3.13.15",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "packages": {
+      "numpy": "2.5.3",
+      "pandas": "3.0.5",
+      "scipy": "1.18.1",
+      "scikit-learn": "1.9.1",
+      "xgboost": "3.4.1",
+      "cvxpy": "1.9.2",
+      "yfinance": "1.7.0",
+      "torch": "2.15.0+cpu",
+      "transformers": "5.26.0",
+      "pydantic": "2.13.5",
+      "fastapi": "0.141.1",
+      "motor": "3.7.1"
+    },
+    "seeds": {
+      "global": 42,
+      "block_bootstrap": 42,
+      "xgboost": 42,
+      "perturbed_prior": 7
+    },
+    "data": {
+      "source": "snapshot",
+      "sha256": "7dd5aa746b71738a9f0e0897badb748bad758b62e87fecbac83d2c36cc67f9ae",
+      "sets": {
+        "INR": {
+          "source": "snapshot",
+          "currency": "INR",
+          "snapshot_dir": "data_snapshot",
+          "snapshot_created_at": "2026-12-08T15:46:46.565096+00:00",
+          "snapshot_file_sha256": "51e301fdd66bf3ab09b4c9302ba8679e38e54bafbb3657a6efbff47150f34389",
+          "sha256": "51e301fdd66bf3ab09b4c9302ba8679e38e54bafbb3657a6efbff47150f34389",
+          "tickers": [
+            "EEM",
+            "EFA",
+            "GLD",
+            "HDFCBANK.NS",
+            "HINDUNILVR.NS",
+            "ICICIBANK.NS",
+            "IEF",
+            "INFY.NS",
+            "ITC.NS",
+            "LT.NS",
+            "QQQ",
+            "RELIANCE.NS",
+            "SPY",
+            "TCS.NS",
+            "TLT",
+            "^BSESN"
+          ],
+          "rows": 87298,
+          "first_date": "2005-01-03",
+          "last_date": "2026-12-07"
+        },
+        "local": {
+          "source": "snapshot",
+          "currency": "local",
+          "snapshot_dir": "data_snapshot",
+          "snapshot_created_at": "2026-12-08T15:46:46.565096+00:00",
+          "snapshot_file_sha256": "1ba880cc6e9f5f60c8f2cb7eea98493b4d45fd0ba161443166903ce9544c0e86",
+          "sha256": "1ba880cc6e9f5f60c8f2cb7eea98493b4d45fd0ba161443166903ce9544c0e86",
+          "tickers": [
+            "EEM",
+            "EFA",
+            "GLD",
+            "HDFCBANK.NS",
+            "HINDUNILVR.NS",
+            "ICICIBANK.NS",
+            "IEF",
+            "INFY.NS",
+            "ITC.NS",
+            "LT.NS",
+            "QQQ",
+            "RELIANCE.NS",
+            "SPY",
+            "TCS.NS",
+            "TLT",
+            "^BSESN"
+          ],
+          "rows": 87298,
+          "first_date": "2005-01-03",
+          "last_date": "2026-12-07"
+        }
+      }
+    },
+    "params": {
+      "history_start": "2005-01-01",
+      "holdout_start": "2025-01-01"
+    }
+  }
 }

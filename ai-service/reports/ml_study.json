@@ -4468,7 +4468,7 @@
   },
   "stage": "9.2b baselines, linear candidates, XGBoost and ensemble (LSTM pending)",
   "protocol": "docs/ML_Study_Protocol.md",
-  "generated_at": "2026-12-07T10:45:18.128661+00:00",
+  "generated_at": "2026-12-08T16:06:08.933101+00:00",
   "universe": [
     "^BSESN",
     "RELIANCE.NS",
@@ -4491,5 +4491,68 @@
     "RELIANCE.NS 2005-07-28..2005-07-28",
     "TCS.NS 2005-07-28..2005-07-28",
     "LT.NS 2006-09-27..2006-09-28"
-  ]
+  ],
+  "run_manifest": {
+    "script": "scripts.ml_study",
+    "generated_at": "2026-12-08T16:06:08.933189+00:00",
+    "git": {
+      "commit": "882c40462083310db7cb7313b74dff0f4b15c4d8",
+      "dirty": true
+    },
+    "python": "3.13.15",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "packages": {
+      "numpy": "2.5.3",
+      "pandas": "3.0.5",
+      "scipy": "1.18.1",
+      "scikit-learn": "1.9.1",
+      "xgboost": "3.4.1",
+      "cvxpy": "1.9.2",
+      "yfinance": "1.7.0",
+      "torch": "2.15.0+cpu",
+      "transformers": "5.26.0",
+      "pydantic": "2.13.5",
+      "fastapi": "0.141.1",
+      "motor": "3.7.1"
+    },
+    "seeds": {
+      "global": 42,
+      "block_bootstrap": 42,
+      "xgboost": 42,
+      "perturbed_prior": 7
+    },
+    "data": {
+      "source": "snapshot",
+      "currency": "local",
+      "snapshot_dir": "data_snapshot",
+      "snapshot_created_at": "2026-12-08T15:46:46.565096+00:00",
+      "snapshot_file_sha256": "1ba880cc6e9f5f60c8f2cb7eea98493b4d45fd0ba161443166903ce9544c0e86",
+      "sha256": "1ba880cc6e9f5f60c8f2cb7eea98493b4d45fd0ba161443166903ce9544c0e86",
+      "tickers": [
+        "EEM",
+        "EFA",
+        "GLD",
+        "HDFCBANK.NS",
+        "HINDUNILVR.NS",
+        "ICICIBANK.NS",
+        "IEF",
+        "INFY.NS",
+        "ITC.NS",
+        "LT.NS",
+        "QQQ",
+        "RELIANCE.NS",
+        "SPY",
+        "TCS.NS",
+        "TLT",
+        "^BSESN"
+      ],
+      "rows": 87298,
+      "first_date": "2005-01-03",
+      "last_date": "2026-12-07"
+    },
+    "params": {
+      "history_start": "2005-01-01",
+      "config": "StudyConfig(min_train_dates=750, test_block=126, val_fraction=0.15, embargo=20)"
+    }
+  }
 }

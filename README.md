@@ -123,11 +123,26 @@ npm run dev                     # http://localhost:5173
 
 The first simulation or backtest downloads about 16 years of prices and takes a minute; later runs read from MongoDB.
 
+## Reproducing the reported numbers
+
+Every study report (`reports/backtest_study.json`, `ml_study.json`, `walk_forward_volatility.json`) carries a `run_manifest`: git commit and whether the tree had uncommitted changes, Python and library versions, the fixed seeds, and a SHA-256 of the exact price bars used. Yahoo Finance revises history, so the studies can also run from a frozen snapshot instead of live data:
+
+```bash
+cd ai-service
+pip install -r requirements.lock.txt              # exact versions the reports were produced with
+python -m scripts.snapshot_data                   # freeze prices -> data_snapshot/ (hash per file)
+python -m scripts.backtest_study --snapshot data_snapshot
+python -m scripts.walk_forward_volatility --snapshot data_snapshot
+python -m scripts.ml_study --snapshot data_snapshot   # slowest, about 11 minutes
+```
+
+A snapshot whose files no longer match their recorded hash is refused. The same prices give the same data hash whether they come from MongoDB or a snapshot, so two manifests with equal `data.sha256` used identical inputs.
+
 ## Tests
 
 | Suite | Command | Needs |
 |---|---|---|
-| AI service (offline, 473 tests) | `cd ai-service && python -m pytest` | MongoDB (uses the `quantai_test` database only) |
+| AI service (offline, 484 tests) | `cd ai-service && python -m pytest` | MongoDB (uses the `quantai_test` database only) |
 | AI service, real Groq | `python -m pytest -m llm` | Groq key; sends synthetic data only |
 | Gateway + auth | `cd backend && npm test` | nothing |
 | Full user journey on the live stack | `cd backend && E2E=1 npx jest tests/e2e.live.test.js --runInBand` | both servers running, Groq key |

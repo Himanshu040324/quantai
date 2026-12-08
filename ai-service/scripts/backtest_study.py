@@ -1,8 +1,8 @@
 """
 Backtest sensitivity, ablation and robustness study (Phase 9.3b) -> reports/backtest_study.json.
 
-From ai-service/ (needs MongoDB with cached prices):
-    python -m scripts.backtest_study
+From ai-service/ (needs MongoDB with cached prices, or a snapshot from scripts.snapshot_data):
+    python -m scripts.backtest_study [--snapshot data_snapshot]
 
 Each row replays the platform allocation and equal weight on identical dates, window and costs,
 changing ONE setting from production. Intervals are paired moving-block bootstrap 95% intervals
@@ -11,6 +11,7 @@ drawdown and CVaR (negative numbers) a positive difference means the platform lo
 """
 from __future__ import annotations
 
+import argparse
 import asyncio
 import hashlib
 import json
@@ -24,19 +25,15 @@ import pandas as pd
 from modules.backtest.internal.constants import HISTORY_START
 from modules.backtest.internal.metrics import expected_shortfall, max_drawdown
 from modules.backtest.internal.study import compare, default_variants, run_variant, sub_period_rows
-from modules.market_data import (
-    REFERENCE_CLASS_MIX,
-    TICKER_UNIVERSE,
-    asset_class_of,
-    get_ohlcv_range,
-    get_ohlcv_range_inr,
-    repair_universe_spikes,
-)
-
-from shared.db.connection import close_mongo_connection, connect_to_mongo, get_database
+from modules.market_data import REFERENCE_CLASS_MIX, TICKER_UNIVERSE, asset_class_of
+from scripts.study_data import add_snapshot_argument, load_bars, repaired_frames
+from shared.reproducibility import STUDY_SEEDS, build_run_manifest, combined_sha256, set_global_seeds
 
 REPORT_PATH = Path("reports/backtest_study.json")
 HOLDOUT_START = "2025-01-01"
+# The production configuration was frozen when this study was first run (Phase 9.3b). Fixed, not
+# "today": data after this date is a forward holdout however often the study is re-run.
+CONFIG_FROZEN_ON = date(2026, 12, 8)
 
 WRITE_UP_NOTES = [
     "DeMiguel, Garlappi and Uppal (2009, Review of Financial Studies) find that none of 14 "
@@ -54,29 +51,21 @@ WRITE_UP_NOTES = [
 ]
 
 
-async def _load(currency: str) -> dict[str, pd.Series]:
-    db = get_database()
-    fetch = get_ohlcv_range_inr if currency == "INR" else get_ohlcv_range
-    raw = {}
-    for ticker in TICKER_UNIVERSE:
-        response = await fetch(db, ticker, HISTORY_START, date.today())
-        raw[ticker] = pd.Series(
-            [b.adj_close for b in response.bars], index=pd.DatetimeIndex([b.date for b in response.bars])
-        ).sort_index()
-    fixed, _repairs, _kept = repair_universe_spikes(raw)
-    return fixed
+async def _load(currency: str, snapshot: Path | None) -> tuple[dict[str, pd.Series], dict]:
+    raw, data_info = await load_bars(currency, HISTORY_START, snapshot)
+    frames, _repairs, _kept = repaired_frames(raw, ("adj_close",))
+    return {t: f["adj_close"] for t, f in frames.items()}, data_info
 
 
 def _strip(row: dict) -> dict:
     return {k: v for k, v in row.items() if not k.startswith("_")}
 
 
-async def main() -> None:
-    await connect_to_mongo()
-    try:
-        prices = {"INR": await _load("INR"), "local": await _load("local")}
-    finally:
-        await close_mongo_connection()
+async def main(snapshot: Path | None) -> None:
+    set_global_seeds()
+    prices, data_sets = {}, {}
+    for currency in ("INR", "local"):
+        prices[currency], data_sets[currency] = await _load(currency, snapshot)
 
     variants = default_variants(list(TICKER_UNIVERSE), asset_class_of, REFERENCE_CLASS_MIX)
     rows = []
@@ -107,7 +96,7 @@ async def main() -> None:
     config = json.dumps(rows[0]["variant"], sort_keys=True)
     report = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
-        "frozen_on": str(date.today()),
+        "frozen_on": str(CONFIG_FROZEN_ON),
         "production_config_sha256": hashlib.sha256(config.encode()).hexdigest(),
         "universe": list(TICKER_UNIVERSE),
         "method": __doc__.strip(),
@@ -115,6 +104,16 @@ async def main() -> None:
         "sub_periods": sub_period_rows(p_ret, e_ret),
         "holdout": holdout,
         "write_up_notes": WRITE_UP_NOTES,
+        "run_manifest": build_run_manifest(
+            "scripts.backtest_study",
+            data={
+                "source": data_sets["INR"]["source"],
+                "sha256": combined_sha256({c: d["sha256"] for c, d in data_sets.items()}),
+                "sets": data_sets,
+            },
+            seeds=STUDY_SEEDS,
+            params={"history_start": str(HISTORY_START), "holdout_start": HOLDOUT_START},
+        ),
     }
     REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
     REPORT_PATH.write_text(json.dumps(report, indent=2, default=float), encoding="utf-8")
@@ -131,4 +130,6 @@ async def main() -> None:
 
 if __name__ == "__main__":
     logging.basicConfig(level=logging.WARNING)
-    asyncio.run(main())
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    add_snapshot_argument(parser)
+    asyncio.run(main(parser.parse_args().snapshot))

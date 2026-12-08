@@ -21,3 +21,7 @@ to activate frontend -> cd frontend -> npm run dev
 
 # Raw ML-study predictions (regenerate with: python -m scripts.ml_study)
 ai-service/reports/ml_study_*_predictions.csv.gz
+
+# Frozen price data for reproducible studies (python -m scripts.snapshot_data). Raw Yahoo Finance
+# bars: not committed by default (redistribution terms); share it alongside the report instead.
+ai-service/data_snapshot/

@@ -1,7 +1,7 @@
 """Run the ML study (docs/ML_Study_Protocol.md) on the 16-asset universe.
 
 From ai-service/:
-    python -m scripts.ml_study
+    python -m scripts.ml_study [--snapshot data_snapshot]
 
 Stage 9.2a: baselines and the two linear candidates. Reads daily bars through market_data's
 public contract (listing currency, which is what the served forecasts see), repairs corrupt
@@ -10,6 +10,7 @@ and writes reports/ml_study.json. It never touches the exported models or manife
 
 Run it only after the protocol file has been committed: the rules must predate the results.
 """
+import argparse
 import asyncio
 import json
 import logging
@@ -20,40 +21,23 @@ import pandas as pd
 
 from modules.forecasting.internal.study import StudyConfig, run_study
 from modules.forecasting.internal.study_compare import build_stage_report
-from modules.market_data import (
-    TICKER_UNIVERSE,
-    describe_kept,
-    get_ohlcv_range,
-    repair_universe_spikes,
-)
-from shared.db.connection import close_mongo_connection, connect_to_mongo, get_database
+from modules.market_data import TICKER_UNIVERSE, describe_kept
+from scripts.study_data import add_snapshot_argument, load_bars, repaired_frames
+from shared.reproducibility import STUDY_SEEDS, build_run_manifest, set_global_seeds
 
 HISTORY_START = date(2005, 1, 1)
 REPORT_PATH = Path("reports/ml_study.json")
 PROTOCOL = "docs/ML_Study_Protocol.md"
 
 
-async def _load_frames() -> tuple[dict[str, pd.DataFrame], list[str]]:
-    db = get_database()
-    frames: dict[str, pd.DataFrame] = {}
-    repairs: list[str] = []
-    for ticker in TICKER_UNIVERSE:
-        response = await get_ohlcv_range(db, ticker, HISTORY_START, date.today())
-        frame = pd.DataFrame(
-            {
-                "adj_close": [b.adj_close for b in response.bars],
-                "high": [b.high for b in response.bars],
-                "low": [b.low for b in response.bars],
-                "volume": [b.volume for b in response.bars],
-            },
-            index=pd.DatetimeIndex([b.date for b in response.bars]),
-        ).sort_index()
-        frames[ticker] = frame
-    fixed, found, kept = repair_universe_spikes({t: f["adj_close"] for t, f in frames.items()})
-    frames = {t: f.loc[fixed[t].index] for t, f in frames.items()}
-    repairs = [f"{r.ticker} {r.first_date.date()}..{r.last_date.date()}" for r in found]
+ML_COLUMNS = ("adj_close", "high", "low", "volume")
+
+
+async def _load_frames(snapshot: Path | None) -> tuple[dict[str, pd.DataFrame], list[str], dict]:
+    raw, data_info = await load_bars("local", HISTORY_START, snapshot)
+    frames, repairs, kept = repaired_frames(raw, ML_COLUMNS)
     print("kept as real market moves:", describe_kept(kept) or "none")
-    return frames, repairs
+    return frames, repairs, data_info
 
 
 def _print_summary(report: dict) -> None:
@@ -83,20 +67,21 @@ def _print_summary(report: dict) -> None:
         print(f"  -> {name}: {v['beats_reference']}")
 
 
-async def main() -> None:
-    await connect_to_mongo()
-    try:
-        frames, repairs = await _load_frames()
-    finally:
-        await close_mongo_connection()
+async def main(snapshot: Path | None) -> None:
+    set_global_seeds()
+    frames, repairs, data_info = await _load_frames(snapshot)
 
-    result = run_study(frames, StudyConfig())
+    config = StudyConfig()
+    result = run_study(frames, config)
     report = build_stage_report(result)
     report["stage"] = "9.2b baselines, linear candidates, XGBoost and ensemble (LSTM pending)"
     report["protocol"] = PROTOCOL
     report["generated_at"] = datetime.now(timezone.utc).isoformat()
     report["universe"] = list(TICKER_UNIVERSE)
     report["data_repairs"] = repairs
+    report["run_manifest"] = build_run_manifest(
+        "scripts.ml_study", data=data_info, seeds=STUDY_SEEDS, params={"history_start": str(HISTORY_START), "config": repr(config)}
+    )
     REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
     result.returns.to_csv(REPORT_PATH.with_name("ml_study_return_predictions.csv.gz"), index=False)
     result.vol.to_csv(REPORT_PATH.with_name("ml_study_vol_predictions.csv.gz"), index=False)
@@ -108,4 +93,6 @@ async def main() -> None:
 
 if __name__ == "__main__":
     logging.basicConfig(level=logging.WARNING)
-    asyncio.run(main())
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    add_snapshot_argument(parser)
+    asyncio.run(main(parser.parse_args().snapshot))

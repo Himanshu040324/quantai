@@ -2,13 +2,14 @@
 Walk-forward evaluation of the XGBoost volatility model against persistence (Phase 7).
 
 From ai-service/:
-    python -m scripts.walk_forward_volatility
+    python -m scripts.walk_forward_volatility [--snapshot data_snapshot]
 
 Reads ~16 years of daily bars through market_data's public contract (fetching and caching them
 the first time), removes corrupt provider ticks, runs the expanding-window evaluation in
 modules.forecasting, and writes reports/walk_forward_volatility.json. It never touches the
 exported models or manifest: opening the production gate is a separate, deliberate step.
 """
+import argparse
 import asyncio
 import json
 import logging
@@ -18,8 +19,8 @@ from pathlib import Path
 import pandas as pd
 
 from modules.forecasting import walk_forward_volatility
-from modules.market_data import TICKER_UNIVERSE, get_ohlcv_range, repair_universe_spikes
-from shared.db.connection import close_mongo_connection, connect_to_mongo, get_database
+from scripts.study_data import add_snapshot_argument, load_bars, repaired_frames
+from shared.reproducibility import STUDY_SEEDS, build_run_manifest, set_global_seeds
 
 logger = logging.getLogger("quantai.forecasting.walk_forward_script")
 
@@ -27,37 +28,22 @@ HISTORY_START = date(2010, 1, 1)
 REPORT_PATH = Path("reports/walk_forward_volatility.json")
 
 
-async def _load_frames() -> tuple[dict[str, pd.DataFrame], list[str]]:
-    db = get_database()
-    frames: dict[str, pd.DataFrame] = {}
-    repairs: list[str] = []
-    for ticker in TICKER_UNIVERSE:
-        response = await get_ohlcv_range(db, ticker, HISTORY_START, date.today())
-        frame = pd.DataFrame(
-            {
-                "adj_close": [b.adj_close for b in response.bars],
-                "high": [b.high for b in response.bars],
-                "low": [b.low for b in response.bars],
-                "volume": [b.volume for b in response.bars],
-            },
-            index=pd.DatetimeIndex([b.date for b in response.bars]),
-        ).sort_index()
-        frames[ticker] = frame
-    fixed, found, _kept = repair_universe_spikes({t: f["adj_close"] for t, f in frames.items()})
-    frames = {t: f.loc[fixed[t].index] for t, f in frames.items()}
-    repairs = [f"{r.ticker} {r.first_date.date()}..{r.last_date.date()}" for r in found]
-    return frames, repairs
+async def _load_frames(snapshot: Path | None) -> tuple[dict[str, pd.DataFrame], list[str], dict]:
+    raw, data_info = await load_bars("local", HISTORY_START, snapshot)
+    frames, repairs, _kept = repaired_frames(raw, ("adj_close", "high", "low", "volume"))
+    return frames, repairs, data_info
 
 
-async def main() -> None:
-    await connect_to_mongo()
-    try:
-        frames, repairs = await _load_frames()
-    finally:
-        await close_mongo_connection()
+async def main(snapshot: Path | None) -> None:
+    set_global_seeds()
+    frames, repairs, data_info = await _load_frames(snapshot)
 
     report = walk_forward_volatility(frames)
     report["data_repairs"] = repairs
+    report["run_manifest"] = build_run_manifest(
+        "scripts.walk_forward_volatility", data=data_info, seeds=STUDY_SEEDS,
+        params={"history_start": str(HISTORY_START)},
+    )
     REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
     REPORT_PATH.write_text(json.dumps(report, indent=2), encoding="utf-8")
 
@@ -78,4 +64,6 @@ async def main() -> None:
 
 if __name__ == "__main__":
     logging.basicConfig(level=logging.WARNING)
-    asyncio.run(main())
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    add_snapshot_argument(parser)
+    asyncio.run(main(parser.parse_args().snapshot))
