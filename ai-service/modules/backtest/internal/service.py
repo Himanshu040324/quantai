@@ -229,6 +229,17 @@ def _comparison(
 
 async def run_backtest(db: AsyncIOMotorDatabase, request: BacktestRequest) -> BacktestResponse:
     prices, repairs = await _load_prices(db, date.today())
+    return backtest_from_prices(prices, repairs, request)
+
+
+def backtest_from_prices(
+    prices: dict[str, pd.Series], repairs: list[PriceRepair], request: BacktestRequest
+) -> BacktestResponse:
+    """The whole walk-forward comparison on already-loaded (and repaired) INR prices.
+
+    Pure and synchronous, so the offline reproduction (scripts.backtest_main) can run it on a
+    frozen snapshot and get exactly what the API would return for the same prices.
+    """
     if BENCHMARK_TICKER not in prices:
         raise BacktestError(f"benchmark {BENCHMARK_TICKER} missing from the universe")
     frame = _union_frame(prices)

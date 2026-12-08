@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="338" viewBox="0 0 900 338" role="img" aria-label="20-day volatility: reduction in mean absolute error">
+<title>20-day volatility: reduction in mean absolute error</title>
+<rect width="900" height="338" fill="#ffffff"/>
+<text x="16.0" y="26.0" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#191919" text-anchor="start" font-weight="bold">20-day volatility: reduction in mean absolute error</text>
+<text x="16.0" y="46.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#666666" text-anchor="start" font-weight="normal">Positive = the model&#x27;s error is smaller than the baseline&#x27;s.</text>
+<line x1="382.7" x2="382.7" y1="68" y2="282.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="382.7" y="300.0" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#666666" text-anchor="middle" font-weight="normal">+0.0000</text>
+<line x1="471.0" x2="471.0" y1="68" y2="282.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="471.0" y="300.0" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#666666" text-anchor="middle" font-weight="normal">+0.0025</text>
+<line x1="559.4" x2="559.4" y1="68" y2="282.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="559.4" y="300.0" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#666666" text-anchor="middle" font-weight="normal">+0.0050</text>
+<line x1="647.7" x2="647.7" y1="68" y2="282.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="647.7" y="300.0" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#666666" text-anchor="middle" font-weight="normal">+0.0075</text>
+<line x1="736.0" x2="736.0" y1="68" y2="282.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="736.0" y="300.0" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#666666" text-anchor="middle" font-weight="normal">+0.0100</text>
+<line x1="824.3" x2="824.3" y1="68" y2="282.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="824.3" y="300.0" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#666666" text-anchor="middle" font-weight="normal">+0.0125</text>
+<line x1="382.7" x2="382.7" y1="68" y2="282.0" stroke="#191919" stroke-width="1.5"/>
+<text x="610.0" y="322.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#666666" text-anchor="middle" font-weight="normal">MAE gain (annualised volatility units)</text>
+<text x="348.0" y="91.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#191919" text-anchor="end" font-weight="normal">ar1_logvol vs persistence</text>
+<line x1="514.4" x2="650.8" y1="87.0" y2="87.0" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
+<circle cx="576.0" cy="87.0" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="348.0" y="117.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#191919" text-anchor="end" font-weight="normal">ewma vs persistence</text>
+<line x1="516.5" x2="604.4" y1="113.0" y2="113.0" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
+<circle cx="558.0" cy="113.0" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="348.0" y="143.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#191919" text-anchor="end" font-weight="normal">ridge vs persistence</text>
+<line x1="590.2" x2="794.9" y1="139.0" y2="139.0" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
+<circle cx="679.8" cy="139.0" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="348.0" y="169.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#191919" text-anchor="end" font-weight="normal">elastic_net vs persistence</text>
+<line x1="567.2" x2="778.5" y1="165.0" y2="165.0" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
+<circle cx="660.1" cy="165.0" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="348.0" y="195.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#191919" text-anchor="end" font-weight="bold">xgboost vs persistence</text>
+<line x1="636.7" x2="834.7" y1="191.0" y2="191.0" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
+<circle cx="722.8" cy="191.0" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="348.0" y="221.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#191919" text-anchor="end" font-weight="normal">ensemble vs persistence</text>
+<line x1="623.6" x2="837.3" y1="217.0" y2="217.0" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
+<circle cx="716.4" cy="217.0" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="348.0" y="247.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#191919" text-anchor="end" font-weight="normal">xgboost vs ar1_logvol</text>
+<line x1="494.2" x2="574.7" y1="243.0" y2="243.0" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
+<circle cx="529.5" cy="243.0" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="348.0" y="273.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#191919" text-anchor="end" font-weight="normal">xgboost vs ewma</text>
+<line x1="472.7" x2="640.4" y1="269.0" y2="269.0" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
+<circle cx="547.6" cy="269.0" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="16.0" y="328.0" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#666666" text-anchor="start" font-weight="normal">Blue: 95% interval excludes zero. Grey: it includes zero.</text>
+</svg>

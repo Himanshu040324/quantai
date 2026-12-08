@@ -61,7 +61,7 @@ These are the numbers as measured. None of them is cherry-picked, and several ar
 
 **Strategy backtest** (walk-forward, monthly rebalance, 3-year estimation window, 10 bps cost, Feb 2008 to Dec 2026, 227 rebalances, so the 2008 crisis is out-of-sample; moderate risk, risk-aversion 2.5):
 
-Every strategy uses the same dates, data window, 10 bps cost and monthly rebalance. "Under water" is the longest stretch below a previous peak.
+Every strategy uses the same dates, data window, 10 bps cost and monthly rebalance. "Under water" is the longest stretch below a previous peak. Source: `ai-service/reports/backtest_main.json` (Table 1 in `reports/tables/`).
 
 | Strategy | CAGR | Volatility | Sharpe | Sortino | Max drawdown | CVaR 95% (daily) | Worst full year | Longest under water | Turnover / month |
 |---|---|---|---|---|---|---|---|---|---|
@@ -125,24 +125,23 @@ The first simulation or backtest downloads about 16 years of prices and takes a 
 
 ## Reproducing the reported numbers
 
-Every study report (`reports/backtest_study.json`, `ml_study.json`, `walk_forward_volatility.json`) carries a `run_manifest`: git commit and whether the tree had uncommitted changes, Python and library versions, the fixed seeds, and a SHA-256 of the exact price bars used. Yahoo Finance revises history, so the studies can also run from a frozen snapshot instead of live data:
+One command regenerates every study, table and figure from a frozen price snapshot:
 
 ```bash
 cd ai-service
-pip install -r requirements.lock.txt              # exact versions the reports were produced with
-python -m scripts.snapshot_data                   # freeze prices -> data_snapshot/ (hash per file)
-python -m scripts.backtest_study --snapshot data_snapshot
-python -m scripts.walk_forward_volatility --snapshot data_snapshot
-python -m scripts.ml_study --snapshot data_snapshot   # slowest, about 11 minutes
+pip install -r requirements.lock.txt   # exact versions the reports were produced with
+python -m scripts.reproduce            # about 20 minutes; creates data_snapshot/ first if absent (needs MongoDB)
 ```
 
-A snapshot whose files no longer match their recorded hash is refused. The same prices give the same data hash whether they come from MongoDB or a snapshot, so two manifests with equal `data.sha256` used identical inputs.
+It runs the ML study (which retrains every candidate model in each of the 39 folds), the volatility walk-forward, the main backtest (`reports/backtest_main.json`, the strategy table above) and the robustness study. It then writes `reports/tables/` (Markdown and CSV) and `reports/figures/` (SVG) directly from those reports, so no number is typed by hand. Finally it compares 632 headline numbers with the previous run in `reports/reproduce_check.json`. With the same snapshot they must agree to within 1e-6, and verdicts must match exactly; otherwise the command fails. It does not retrain the served model bundle in `models/`: that is a gated step, and it would spend the once-only test split.
+
+Every report carries a `run_manifest`: the git commit and whether the tree had uncommitted changes, Python and library versions, the fixed seeds, and a SHA-256 of the exact price bars used. The snapshot (`python -m scripts.snapshot_data`) stores each file's hash and is refused if a file no longer matches. The same prices give the same hash whether they come from MongoDB or a snapshot. The snapshot is raw Yahoo Finance data, so it is not committed; without it, the first run re-downloads prices, which Yahoo may since have revised, and the data hash in the manifest shows whether the inputs match.
 
 ## Tests
 
 | Suite | Command | Needs |
 |---|---|---|
-| AI service (offline, 484 tests) | `cd ai-service && python -m pytest` | MongoDB (uses the `quantai_test` database only) |
+| AI service (offline, 488 tests) | `cd ai-service && python -m pytest` | MongoDB (uses the `quantai_test` database only) |
 | AI service, real Groq | `python -m pytest -m llm` | Groq key; sends synthetic data only |
 | Gateway + auth | `cd backend && npm test` | nothing |
 | Full user journey on the live stack | `cd backend && E2E=1 npx jest tests/e2e.live.test.js --runInBand` | both servers running, Groq key |

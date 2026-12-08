@@ -348,9 +348,9 @@
   "data_repairs": [],
   "run_manifest": {
     "script": "scripts.walk_forward_volatility",
-    "generated_at": "2026-12-08T15:54:58.289275+00:00",
+    "generated_at": "2026-12-08T18:06:02.910459+00:00",
     "git": {
-      "commit": "882c40462083310db7cb7313b74dff0f4b15c4d8",
+      "commit": "76f6bae4f37d2cf499e13967718c596e59aeb071",
       "dirty": true
     },
     "python": "3.13.15",

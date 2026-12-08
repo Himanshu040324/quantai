@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-08T15:52:21.091921+00:00",
+  "generated_at": "2026-12-08T18:08:34.446305+00:00",
   "frozen_on": "2026-12-08",
   "production_config_sha256": "980b08d4fe74c562c79bb8b8cff7ae5b3ed590521855fc093e1b29a1369deac8",
   "universe": [
@@ -1503,9 +1503,9 @@
   ],
   "run_manifest": {
     "script": "scripts.backtest_study",
-    "generated_at": "2026-12-08T15:52:21.464761+00:00",
+    "generated_at": "2026-12-08T18:08:34.692820+00:00",
     "git": {
-      "commit": "882c40462083310db7cb7313b74dff0f4b15c4d8",
+      "commit": "76f6bae4f37d2cf499e13967718c596e59aeb071",
       "dirty": true
     },
     "python": "3.13.15",

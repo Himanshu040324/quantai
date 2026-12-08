@@ -4468,7 +4468,7 @@
   },
   "stage": "9.2b baselines, linear candidates, XGBoost and ensemble (LSTM pending)",
   "protocol": "docs/ML_Study_Protocol.md",
-  "generated_at": "2026-12-08T16:06:08.933101+00:00",
+  "generated_at": "2026-12-08T18:04:23.527068+00:00",
   "universe": [
     "^BSESN",
     "RELIANCE.NS",
@@ -4494,9 +4494,9 @@
   ],
   "run_manifest": {
     "script": "scripts.ml_study",
-    "generated_at": "2026-12-08T16:06:08.933189+00:00",
+    "generated_at": "2026-12-08T18:04:23.530130+00:00",
     "git": {
-      "commit": "882c40462083310db7cb7313b74dff0f4b15c4d8",
+      "commit": "76f6bae4f37d2cf499e13967718c596e59aeb071",
       "dirty": true
     },
     "python": "3.13.15",

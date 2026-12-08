@@ -1,0 +1,56 @@
+{
+  "agree_with_previous_run": true,
+  "n_headline_numbers": 632,
+  "abs_tolerance": 1e-06,
+  "differences": [],
+  "snapshot_refreshed": false,
+  "skipped_steps": [],
+  "only_outputs": false,
+  "seconds": {
+    "snapshot": 0.6,
+    "ml_study": 988.3,
+    "walk_forward_volatility": 93.1,
+    "backtest_main": 27.1,
+    "backtest_study": 124.7,
+    "outputs": 0.0
+  },
+  "run_manifest": {
+    "script": "scripts.reproduce",
+    "generated_at": "2026-12-08T18:08:34.844343+00:00",
+    "git": {
+      "commit": "76f6bae4f37d2cf499e13967718c596e59aeb071",
+      "dirty": true
+    },
+    "python": "3.13.15",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "packages": {
+      "numpy": "2.5.3",
+      "pandas": "3.0.5",
+      "scipy": "1.18.1",
+      "scikit-learn": "1.9.1",
+      "xgboost": "3.4.1",
+      "cvxpy": "1.9.2",
+      "yfinance": "1.7.0",
+      "torch": "2.15.0+cpu",
+      "transformers": "5.26.0",
+      "pydantic": "2.13.5",
+      "fastapi": "0.141.1",
+      "motor": "3.7.1"
+    },
+    "seeds": {
+      "global": 42,
+      "block_bootstrap": 42,
+      "xgboost": 42,
+      "perturbed_prior": 7
+    },
+    "data": {
+      "source": "snapshot",
+      "sha256": "51e301fdd66bf3ab09b4c9302ba8679e38e54bafbb3657a6efbff47150f34389",
+      "snapshot_sha256": {
+        "INR": "51e301fdd66bf3ab09b4c9302ba8679e38e54bafbb3657a6efbff47150f34389",
+        "local": "1ba880cc6e9f5f60c8f2cb7eea98493b4d45fd0ba161443166903ce9544c0e86"
+      }
+    },
+    "params": {}
+  }
+}

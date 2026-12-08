@@ -2,8 +2,8 @@
 // NEW FILE (Phase 9.3c)
 //
 // Drawdown and recovery: how far each strategy sat below its previous high at every date, plus
-// a table of each one's worst fall and how long it took to climb back. Computed in the browser
-// from the same equity curves as the growth chart, so the two always agree.
+// a table of each one's worst fall and how long it took to climb back. Uses the daily drawdown
+// the API samples at month ends, and each strategy's true (daily) maximum drawdown as the depth.
 
 import { useState } from 'react';
 import {
@@ -64,7 +64,7 @@ function RecoveryTable({ strategies }) {
                 </td>
                 {e ? (
                   <>
-                    <td className="px-3 py-2 text-text-main">{pct(e.depth)}</td>
+                    <td className="px-3 py-2 text-text-main">{pct(s.metrics.max_drawdown)}</td>
                     <td className="px-3 py-2 text-text-muted">
                       {e.peakDate} to {e.troughDate}
                     </td>
