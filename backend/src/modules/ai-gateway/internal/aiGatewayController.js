@@ -262,6 +262,16 @@ async function runBacktest(req, res, next) {
   }
 }
 
+// Phase 9.3c — the saved robustness study (19 variants, crisis windows, 2025+ period).
+// Read-only and the same for every user, so nothing from the profile is forwarded.
+async function getBacktestStudy(req, res, next) {
+  try {
+    relay(res, await proxyRequest('GET', '/backtest/study'));
+  } catch (err) {
+    next(err);
+  }
+}
+
 // Phase 8 — ML outputs (FinBERT sentiment, volatility/return forecasts). All read-only:
 // scores are produced offline and stored, so none of these runs a model on the request path
 // except the lightweight NumPy/XGBoost forecast.
@@ -347,4 +357,5 @@ module.exports = {
   explainAllocation,
   chatWhatIf,
   runBacktest,
+  getBacktestStudy,
 };

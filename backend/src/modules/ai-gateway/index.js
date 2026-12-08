@@ -23,6 +23,7 @@ const {
   explainAllocation,
   chatWhatIf,
   runBacktest,
+  getBacktestStudy,
   getSentimentUniverse,
   getTickerSentiment,
   getTickerSentimentHistory,
@@ -60,6 +61,8 @@ router.post('/explain/allocation', explainAllocation);
 router.post('/chat/what-if', chatWhatIf);
 // Phase 7 — walk-forward backtest of the platform allocation versus benchmarks.
 router.post('/backtest', runBacktest);
+// Phase 9.3c — the saved sensitivity/ablation/robustness study.
+router.get('/backtest/study', getBacktestStudy);
 // Phase 8 — ML outputs made reachable from the browser.
 router.get('/sentiment', getSentimentUniverse);
 router.get('/sentiment/:ticker/history', getTickerSentimentHistory);

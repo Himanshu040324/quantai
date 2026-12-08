@@ -98,3 +98,39 @@ def test_default_grid_starts_with_production_and_has_every_group():
               "currency", "reference-mix prior", "BL delta", "risk-free rate", "ablation"):
         assert g in groups
     assert len({v.id for v in vs}) == len(vs)
+
+
+# ---- 9.3c: the saved study is served read-only --------------------------------------------
+
+from modules.backtest.internal import study_report  # noqa: E402
+
+
+def test_load_study_report_rejects_missing_and_malformed(tmp_path):
+    with pytest.raises(study_report.StudyReportMissing, match="not been generated"):
+        study_report.load_study_report(tmp_path / "absent.json")
+    bad = tmp_path / "bad.json"
+    bad.write_text("{not json", encoding="utf-8")
+    with pytest.raises(study_report.StudyReportMissing, match="could not be read"):
+        study_report.load_study_report(bad)
+    partial = tmp_path / "partial.json"
+    partial.write_text('{"generated_at": "x", "variants": []}', encoding="utf-8")
+    with pytest.raises(study_report.StudyReportMissing, match="sub_periods"):
+        study_report.load_study_report(partial)
+
+
+async def test_study_endpoint_serves_the_saved_report(client):
+    res = await client.get("/backtest/study")
+    assert res.status_code == 200
+    body = res.json()
+    on_disk = study_report.load_study_report()
+    assert body["generated_at"] == on_disk["generated_at"]
+    assert [v["variant"]["id"] for v in body["variants"]][0] == "production"
+    assert len(body["variants"]) == len(on_disk["variants"])
+    assert {"platform", "equal_weight", "platform_vs_equal"} <= set(body["holdout"])
+
+
+async def test_study_endpoint_404_when_report_missing(client, monkeypatch, tmp_path):
+    monkeypatch.setattr(study_report, "DEFAULT_STUDY_PATH", tmp_path / "absent.json")
+    res = await client.get("/backtest/study")
+    assert res.status_code == 404
+    assert "backtest_study" in res.json()["detail"]

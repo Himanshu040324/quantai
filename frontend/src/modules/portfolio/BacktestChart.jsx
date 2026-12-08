@@ -14,34 +14,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-
-// Platform = the Math category colour; the others use neutral tokens so the recommended
-// strategy is the one that stands out.
-const STRATEGY_COLORS = {
-  platform: 'var(--color-math)',
-  historical: 'var(--color-secondary)',
-  min_cvar: 'var(--color-primary)',
-  min_variance: 'var(--color-success)',
-  risk_parity: 'color-mix(in oklab, var(--color-secondary) 50%, var(--color-warning))',
-  sixty_forty: 'color-mix(in oklab, var(--color-primary) 45%, var(--color-text-muted))',
-  equal: 'var(--color-warning)',
-  benchmark: 'var(--color-text-muted)',
-};
-
-// Simple rule-based baselines are dashed so the optimizers stand apart.
-const DASHED = new Set(['min_variance', 'risk_parity', 'sixty_forty', 'equal', 'benchmark']);
-
-function mergeCurves(strategies) {
-  const rows = new Map();
-  for (const s of strategies) {
-    for (const p of s.curve) {
-      const row = rows.get(p.date) ?? { date: p.date };
-      row[s.id] = p.value;
-      rows.set(p.date, row);
-    }
-  }
-  return [...rows.values()].sort((a, b) => a.date.localeCompare(b.date));
-}
+import { DASHED, STRATEGY_COLORS, mergeCurves } from './internal/backtestStyle';
 
 function CurveTooltip({ active, payload, label, names }) {
   if (!active || !payload?.length) return null;

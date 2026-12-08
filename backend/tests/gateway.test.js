@@ -244,6 +244,21 @@ describe('Phase 7 gateway route: POST /backtest', () => {
     expect(res.status).toBe(422);
     expect(res.body).toEqual({ detail: 'bad window' });
   });
+
+  test('GET /backtest/study requires authentication', async () => {
+    const res = await request(app).get('/api/ai-gateway/backtest/study');
+    expect(res.status).toBe(401);
+    expect(global.fetch).not.toHaveBeenCalled();
+  });
+
+  test('GET /backtest/study forwards to the read-only study route with no body', async () => {
+    const token = await signupToken();
+    await request(app).get('/api/ai-gateway/backtest/study').set('Authorization', `Bearer ${token}`);
+    expect(calls).toHaveLength(1);
+    expect(new URL(calls[0].url).pathname).toBe('/backtest/study');
+    expect(calls[0].options.method).toBe('GET');
+    expect(calls[0].options.body).toBeUndefined();
+  });
 });
 
 

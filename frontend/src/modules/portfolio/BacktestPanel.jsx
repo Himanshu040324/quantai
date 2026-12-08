@@ -7,6 +7,8 @@
 
 import { Button, Section, ErrorBanner, SlowHint } from '../../lib/ui';
 import BacktestChart from './BacktestChart';
+import BacktestStudy from './BacktestStudy';
+import DrawdownChart from './DrawdownChart';
 import { useBacktest } from './internal/useBacktest';
 
 const pct = (v, digits = 1) => (v == null ? '-' : `${(v * 100).toFixed(digits)}%`);
@@ -81,6 +83,54 @@ function Comparisons({ comparisons }) {
   );
 }
 
+// Every strategy (the platform included) against the naive 1/N portfolio, the standard bar an
+// optimizer has to clear (DeMiguel, Garlappi and Uppal, 2009).
+function VersusEqualWeight({ rows }) {
+  if (!rows?.length) return null;
+  return (
+    <div className="space-y-2">
+      <div>
+        <h3 className="text-sm font-semibold text-text-main">Every strategy against equal weight</h3>
+        <p className="text-xs text-text-muted">
+          Equal weight (1/N) is the bar optimizers most often fail to clear. Differences are strategy minus equal weight,
+          with 95% paired block-bootstrap intervals.
+        </p>
+      </div>
+      <div className="overflow-x-auto rounded-lg border border-border">
+        <table className="w-full min-w-[44rem] text-sm">
+          <thead>
+            <tr className="border-b border-border text-left text-text-muted">
+              <th className="px-3 py-2 font-medium">Strategy</th>
+              <th className="px-3 py-2 font-medium">Sharpe difference [95% interval]</th>
+              <th className="px-3 py-2 font-medium">Return difference a year [95% interval]</th>
+              <th className="px-3 py-2 font-medium">Verdict</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((c) => (
+              <tr key={c.strategy_id} className="border-b border-border last:border-0">
+                <td className={`px-3 py-2 ${c.strategy_id === 'platform' ? 'font-semibold text-math-text' : 'text-text-main'}`}>
+                  {c.strategy_name}
+                </td>
+                <td className="px-3 py-2 text-text-main">
+                  {c.sharpe_difference >= 0 ? '+' : ''}
+                  {num(c.sharpe_difference)} [{num(c.sharpe_ci_low)}, {num(c.sharpe_ci_high)}]
+                </td>
+                <td className="px-3 py-2 text-text-main">
+                  {pct(c.annual_return_difference)} [{pct(c.annual_return_ci_low)}, {pct(c.annual_return_ci_high)}]
+                </td>
+                <td className={`px-3 py-2 font-medium ${VERDICT_STYLE[c.verdict]}`}>
+                  {c.verdict === 'indistinguishable' ? 'no clear difference' : c.verdict}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
 export default function BacktestPanel() {
   const bt = useBacktest();
   const r = bt.result;
@@ -107,7 +157,9 @@ export default function BacktestPanel() {
           </p>
           <BacktestChart strategies={r.strategies} />
           <MetricsTable strategies={r.strategies} />
+          <DrawdownChart strategies={r.strategies} />
           <Comparisons comparisons={r.comparisons} />
+          <VersusEqualWeight rows={r.versus_equal_weight} />
           <div className="rounded-lg border border-border bg-surface p-4">
             <h3 className="mb-2 text-sm font-semibold text-text-main">What this does and does not show</h3>
             <ul className="list-disc space-y-1 pl-5 text-xs text-text-muted">
@@ -118,6 +170,9 @@ export default function BacktestPanel() {
           </div>
         </div>
       )}
+      <div className="mt-8 border-t border-border pt-6">
+        <BacktestStudy />
+      </div>
     </Section>
   );
 }
