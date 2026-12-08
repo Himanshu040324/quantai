@@ -10,9 +10,11 @@ ML (FinBERT sentiment, and the forecaster when it has demonstrated skill).
 Views are absolute (one asset each, P rows are unit vectors). With no views
 the posterior is exactly the prior.
 
-w_mkt: market-cap weights are not available for this universe, so equal
-weights are used as the market portfolio proxy. That is a stated
-simplification, not a market-implied truth.
+w_mkt: market-cap weights are not available for this universe (ETFs and an index), so the
+callers pass a stated asset-class reference mix (market_data.reference_weights: 30% India
+equity, 20% US, 15% international, 25% bonds, 10% gold, split equally within each class).
+That is a stated assumption, not a market-implied truth; the backtest robustness study shows
+an equal-weight or randomly perturbed prior gives similar results.
 """
 from __future__ import annotations
 
