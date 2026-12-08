@@ -11,7 +11,8 @@ Steps, in order (about 20 minutes on a laptop; the ML study is most of it):
   3. walk_forward_volatility   the Phase 7 volatility evaluation on the same snapshot
   4. backtest_main             the 8-strategy walk-forward backtest (README Table 1)
   5. backtest_study            19 variants, crisis windows, 2025+ period
-  6. outputs     reports/tables/*.md|csv and reports/figures/*.svg, straight from the reports
+  6. outputs     reports/tables/*.md|csv and reports/figures/*.svg, straight from the reports,
+                then docs/report/report.md from its template (every number a placeholder)
   7. check       headline numbers vs the previous reports -> reports/reproduce_check.json
 
 What it does NOT do: retrain the served model bundle in <repo>/models. Serving models is a gated,
@@ -31,7 +32,15 @@ import sys
 import time
 from pathlib import Path
 
-from scripts import backtest_main, backtest_study, ml_study, report_outputs, snapshot_data, walk_forward_volatility
+from scripts import (
+    backtest_main,
+    backtest_study,
+    build_report,
+    ml_study,
+    report_outputs,
+    snapshot_data,
+    walk_forward_volatility,
+)
 from scripts.headlines import ABS_TOLERANCE, compare_headlines, headline_numbers
 from scripts.study_data import CURRENCIES, read_snapshot
 from shared.reproducibility import STUDY_SEEDS, build_run_manifest, set_global_seeds
@@ -83,6 +92,9 @@ async def run(snapshot: Path, refresh: bool, skip: set[str], only_outputs: bool)
 
     t0 = banner("outputs")
     report_outputs.main(REPORTS)
+    if build_report.main() != 0:
+        print("FAIL: the report template has placeholder problems (see above).", file=sys.stderr)
+        return 1
     timings["outputs"] = round(time.time() - t0, 1)
 
     banner("check")

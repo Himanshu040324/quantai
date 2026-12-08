@@ -5,20 +5,15 @@
   "differences": [],
   "snapshot_refreshed": false,
   "skipped_steps": [],
-  "only_outputs": false,
+  "only_outputs": true,
   "seconds": {
-    "snapshot": 0.6,
-    "ml_study": 988.3,
-    "walk_forward_volatility": 93.1,
-    "backtest_main": 27.1,
-    "backtest_study": 124.7,
-    "outputs": 0.0
+    "outputs": 0.2
   },
   "run_manifest": {
     "script": "scripts.reproduce",
-    "generated_at": "2026-12-08T18:08:34.844343+00:00",
+    "generated_at": "2026-12-08T20:22:56.758384+00:00",
     "git": {
-      "commit": "76f6bae4f37d2cf499e13967718c596e59aeb071",
+      "commit": "4d52e0e3f359b95acbeb0b89c1146cf3806c46f8",
       "dirty": true
     },
     "python": "3.13.15",

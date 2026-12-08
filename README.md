@@ -139,13 +139,15 @@ It runs the ML study (which retrains every candidate model in each of the 39 fol
 
 Every report carries a `run_manifest`: the git commit and whether the tree had uncommitted changes, Python and library versions, the fixed seeds, and a SHA-256 of the exact price bars used. The snapshot (`python -m scripts.snapshot_data`) stores each file's hash and is refused if a file no longer matches. The same prices give the same hash whether they come from MongoDB or a snapshot. The snapshot is raw Yahoo Finance data, so it is not committed; without it, the first run re-downloads prices, which Yahoo may since have revised, and the data hash in the manifest shows whether the inputs match.
 
+The project report is written in `docs/report/report_template.md`. Every number, table and figure in it is a placeholder filled from the reports by `python -m scripts.build_report` (also run by `reproduce`), which writes `docs/report/report.md`. An unknown placeholder stops the build, and CI fails if the built report is out of date.
+
 The app's **Methodology** page (`/methodology`) shows the same findings, each claim with its numbers and source report, plus the explanation-guard evidence (Table 8): 13 adversarial replies run through the real guard. It catches invented, misquoted and user-injected numbers. It wrongly rejects two true statements (a correct sum, a unit change). It misses four wrong ones, because it checks numbers, not meaning: a flipped sign, a real number attached to the wrong asset, a number spelled out in words, and a causal claim with no number.
 
 ## Tests
 
 | Suite | Command | Needs |
 |---|---|---|
-| AI service (offline, 497 tests) | `cd ai-service && python -m pytest` | MongoDB (uses the `quantai_test` database only) |
+| AI service (offline, 501 tests) | `cd ai-service && python -m pytest` | MongoDB (uses the `quantai_test` database only) |
 | AI service, real Groq | `python -m pytest -m llm` | Groq key; sends synthetic data only |
 | Gateway + auth | `cd backend && npm test` | nothing |
 | Full user journey on the live stack | `cd backend && E2E=1 npx jest tests/e2e.live.test.js --runInBand` | both servers running, Groq key |
